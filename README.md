@@ -114,8 +114,10 @@
 | 佐賀県 | 唐津市 | 45 | [japan/saga/](japan/saga/) |
 | 長崎県 | 長崎市 | 50 | [japan/nagasaki/](japan/nagasaki/) |
 | 長崎県 | 佐世保市 | 50 | [japan/nagasaki/](japan/nagasaki/) |
+| 熊本県 | 熊本市 | 72 | [japan/kumamoto/](japan/kumamoto/) |
+| 熊本県 | 八代市 | 45 | [japan/kumamoto/](japan/kumamoto/) |
 
-小計 86冊 / 4791店
+小計 88冊 / 4908店
 
 ## 欧州
 
@@ -167,7 +169,7 @@
 
 小計 6冊 / 272店
 
-**合計 104冊 / 5490店**（2026-11-12 時点。欧州・北米の店数は各冊の店カードを数え直した値。日本の小計は未検証のまま据え置き）
+**合計 117冊 / 6267店**（2026-11-29 時点。`notion/stores_extract.py` がガイド本文の店カードを数えた実測値。日本の小計は未検証のまま据え置き）
 
 ## 進行中の発注
 

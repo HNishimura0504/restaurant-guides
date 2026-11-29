@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八代美食ガイド(スマホ版)</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --ink3:#8a8880;
+    --blue:#2a78d6; --blue-d:#1c5cab; --blue-ll:#eaf3fd;
+    --aqua:#1baf7a; --aqua-d:#0d6647; --aqua-ll:#e9f7f1;
+    --yellow:#eda100; --yellow-d:#8a5d00; --yellow-ll:#fdf6e7;
+    --violet:#4a3aa7; --violet-ll:#efedfa;
+    --beer:#0d366b; --red:#e34948; --line:#e4e2dc;
+    /* 2026-10-10 追加: 政令指定都市は章が6つに収まらない（岡山市=8章）。
+       既存6色と彩度・明度の系統をそろえた2色を足す。既存の冊には影響しない。 */
+    --brown:#8a5a2b; --green:#3f7d20;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  @page{size:120mm 240mm; margin:7mm 7mm 8mm;}
+  html,body{background:var(--surface); color:var(--ink);
+    font-family:"IPAPGothic","IPAGothic",sans-serif; font-size:10.5pt; line-height:1.55;}
+  h1{font-size:17pt; line-height:1.4;}
+  /* break-after だけだと「見出しの中で」改ページされる。カテゴリ名が長くて2行に
+     なった見出しがページ境界に当たると、1行目とベタ塗りの背景だけが前ページに残り、
+     2行目が次ページに落ちて丸1ページが色板になる（2026-08-25 富山で発生）。
+     見出し自体を分割禁止にして、収まらなければ丸ごと次ページへ送る。 */
+  h2{font-size:13.5pt; margin:6mm 0 3mm; padding:1.6mm 3mm; border-radius:2mm; color:#fff;
+     background:var(--blue); break-after:avoid; break-inside:avoid;}
+  h2.c-aqua{background:var(--aqua);}
+  h2.c-yellow{background:var(--yellow);}
+  h2.c-violet{background:var(--violet);}
+  h2.c-beer{background:var(--beer);}
+  h2.c-red{background:var(--red);}
+  h2.c-brown{background:var(--brown);}
+  h2.c-green{background:var(--green);}
+  p{margin-bottom:2mm;}
+  .small{font-size:8.5pt; color:var(--ink2);}
+  .tiny{font-size:7.5pt; color:var(--ink3);}
+  .cover{background:linear-gradient(150deg,#0d366b,#2a78d6); color:#fff;
+    border-radius:4mm; padding:7mm 6mm; margin-bottom:4mm;}
+  .cover .sub{font-size:9.5pt; opacity:.92; margin-top:2.5mm; line-height:1.6;}
+  .cover .meta{margin-top:3.5mm; font-size:8.5pt; opacity:.85;}
+  .card{border:1px solid var(--line); border-radius:3mm; background:#fff;
+    overflow:hidden; margin-bottom:3.5mm; break-inside:avoid;}
+  .hero{display:block; width:100%; height:68mm; object-fit:cover;}
+  /* 外観写真（2026-10-19・外観写真の欠落3度目）: 料理・店内の hero の下に、店構えを1枚添える。
+     地図のポップアップと Notion 記事は <sid>_exterior.jpg を別に拾うので、ここは PDF・ガイド本文で見せるための行。 */
+  .extfig{position:relative; margin:0;}
+  /* 【2026-11-16 ユーザー指示・恒久】外観写真は切り取らず、元の縦横比のまま貼る。
+     原文「外観写真は勝手にトリミングしないで元画像を元の縦横比のまま貼り付けてよ？」。
+     以前は height:40mm + object-fit:cover で、**縦長の写真は上下が、横長は左右が切れていた**。
+     height:auto にすると比率が保たれる。max-height は縦長の1枚でカードが伸びすぎるのを抑える
+     だけの上限で、**切り取りではない**（幅が比率どおりに縮み、object-fit:contain が念押し）。 */
+  .extfig img{display:block; width:100%; height:auto; max-height:88mm; object-fit:contain;
+    margin:0 auto; border-top:2px solid #fff;}
+  .extfig figcaption{position:absolute; left:2mm; bottom:1.5mm; background:rgba(0,0,0,.55); color:#fff; font-size:7pt; padding:.3mm 1.6mm; border-radius:1mm;}
+  .hero-pending{display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:40mm; background:repeating-linear-gradient(45deg,#f2f1ec,#f2f1ec 6px,#eceae3 6px,#eceae3 12px); color:var(--ink3); font-size:9pt; text-align:center; padding:2mm;}
+  .hero-pending span{font-size:7.3pt; margin-top:1mm; max-width:78%;}
+  .body{padding:3mm 4mm 3.5mm;}
+  .nm{font-size:12pt; font-weight:bold; line-height:1.35;}
+  .yomi{font-size:8pt; color:var(--ink3); margin-left:1mm; font-weight:normal;}
+  .chips{margin:1.2mm 0 1.5mm;}
+  .chip{display:inline-block; font-size:7.5pt; border-radius:99px; padding:.3mm 2.6mm; margin:0 1mm .8mm 0; color:#fff; background:var(--ink3);}
+  .chip.blog{background:var(--blue);}
+  .chip.pop{background:var(--red);}
+  .chip.hist{background:var(--violet);}
+  .chip.local{background:var(--aqua);}
+  .chip.neighbor{background:var(--ink3);}
+  .chip.kids{background:#d06aa0;}
+  .desc{font-size:9.5pt; margin:1mm 0 2mm;}
+  .info{width:100%; border-collapse:collapse; margin:1mm 0 2mm; font-size:8.7pt;}
+  .info th{background:var(--blue-ll); color:var(--ink2); text-align:left; white-space:nowrap;
+    width:20mm; padding:1mm 2mm; border:1px solid var(--line); font-weight:bold; vertical-align:top;}
+  .info td{padding:1mm 2mm; border:1px solid var(--line); vertical-align:top;}
+  .info .off{color:var(--red);}
+  .reason{font-size:9pt; background:var(--yellow-ll); border-radius:2mm; padding:1.8mm 2.5mm; margin-bottom:2mm;}
+  .reason b{color:var(--yellow-d);}
+  .sig{font-size:8.6pt; color:var(--aqua-d); margin-bottom:2mm;}
+  /* 味の証拠（2026-09-24 追加・B-573「星や件数は味の証拠ではない」）: 第三者が味そのものに
+     言及した引用を1件、出典つきで置く。選定理由の直後。 */
+  .taste{font-size:8.4pt; color:var(--ink2); border-left:2.5px solid var(--aqua); padding:1mm 2.5mm; margin-bottom:2mm; background:var(--aqua-ll);}
+  .taste b{color:var(--aqua-d);}
+  .chip.warn{background:#d97706;}
+  .note.screen{border-left-color:#d97706; background:#fff4e5;}
+  .sig b{color:var(--aqua-d);}
+  /* 2026-09-24 追加（ベルギー2冊・B-573 の「味の証拠」）: 料理名つきで味を述べた第三者の引用を1つ添える行。 */
+  .taste{font-size:8.4pt; color:var(--ink2); background:var(--aqua-ll); border-radius:2mm; padding:1.6mm 2.5mm; margin-bottom:2mm;}
+  .taste b{color:var(--aqua-d);}
+  .taste a{color:var(--ink3);}
+  a.map{display:block; text-align:center; background:var(--blue); color:#fff;
+    text-decoration:none; font-size:10pt; padding:2.2mm 0; border-radius:2mm; font-weight:bold;}
+  a.map::before{content:"📍 ";}
+  .src{font-size:7.5pt; color:var(--ink3); margin-top:1.5mm; word-break:break-all;}
+  .src a{color:var(--ink3);}
+  .legend{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3mm 4mm; margin-bottom:3mm; font-size:8.5pt; color:var(--ink2);}
+  .legend .chip{vertical-align:1px;}
+  .toc{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3.5mm 4mm 2.5mm; margin-bottom:3mm;}
+  .toc .th{font-size:11pt; font-weight:bold; margin-bottom:1.5mm;}
+  .toc .sec{font-size:8.6pt; font-weight:bold; margin:1.8mm 0 .8mm; padding-left:2mm; border-left:3px solid var(--ink3);}
+  .toc .sec.blue{border-color:var(--blue); color:var(--blue-d);}
+  .toc .sec.aqua{border-color:var(--aqua); color:var(--aqua-d);}
+  .toc .sec.yellow{border-color:var(--yellow); color:var(--yellow-d);}
+  .toc .sec.violet{border-color:var(--violet); color:var(--violet);}
+  .toc .sec.beer{border-color:var(--beer); color:var(--beer);}
+  .toc .sec.red{border-color:var(--red); color:var(--red);}
+  .toc .links{display:grid; grid-template-columns:1fr 1fr; gap:.6mm 3mm;}
+  .toc a{display:block; font-size:9pt; color:var(--ink); text-decoration:none;
+    padding:1.1mm 1mm 1.1mm 2mm; border-bottom:1px dotted var(--line);}
+  .toc a::after{content:" ›"; color:var(--ink3);}
+  .toc a .tn{display:inline-block; min-width:4.6mm; text-align:center; color:#fff;
+    border-radius:99px; font-size:7.2pt; padding:.1mm 1mm; margin-right:1.2mm;
+    vertical-align:1px; font-weight:bold;}
+  .note{border-left:3.5px solid var(--red); background:#fdeeee; padding:2.2mm 3mm;
+    border-radius:0 2mm 2mm 0; margin:2mm 0 3mm; font-size:8.8pt; break-inside:avoid;}
+  .mapsec{break-inside:avoid; margin-bottom:3mm;}
+  .mapttl{font-size:10.5pt; font-weight:bold; margin:1mm 0 1.5mm;}
+  /* overflow:hidden にすると地図の縁に立つピンのタップ範囲が切られて 3mm を割るため、
+     画像側を角丸にして wrapper は overflow:visible のままにする。 */
+  /* 地図が1ページに収まらないと、ページ境界をまたいだピンのタップ範囲が
+     縦に切られて 3mm を割る（2026-08-25 白山で発生。縦長の合併市で顕在化）。
+     地図は必ず1ページに収める＝分割禁止にし、幅は下の map_w_mm 側で縮める。 */
+  .mapwrap{position:relative; border:1px solid var(--line); border-radius:2mm;
+           break-inside:avoid; margin-left:auto; margin-right:auto;}
+  .mapwrap img{display:block; width:100%; border-radius:2mm;}
+  .mapwrap a{position:absolute; display:block; transform:translate(-50%,-50%);
+    min-width:4.6mm; min-height:4.6mm;}
+  .mapnote{font-size:7.5pt; color:var(--ink3); margin-top:1mm;}
+  .pinno{display:inline-block; min-width:5.5mm; text-align:center; color:#fff; border-radius:99px;
+    font-size:8pt; padding:.2mm 1.4mm; margin-right:1.5mm; vertical-align:1.5px; font-weight:bold;}
+</style>
+<style id="rwd">
+@media screen and (max-width:640px){
+
+html:not(.vm-pc) body{font-size:11.5pt}
+html:not(.vm-pc) .cover{padding:5mm 4.5mm}
+html:not(.vm-pc) .cover h1{font-size:15pt}
+html:not(.vm-pc) .legend{font-size:10pt;padding:3mm}
+html:not(.vm-pc) .toc .links{grid-template-columns:1fr}
+html:not(.vm-pc) .toc .sec{font-size:10pt}
+html:not(.vm-pc) .toc .links > *{font-size:10pt;padding:.8mm 0}
+html:not(.vm-pc) .desc{font-size:11pt}
+html:not(.vm-pc) .reason,html:not(.vm-pc) .src{font-size:9.5pt}
+html:not(.vm-pc) .chip{font-size:9pt;padding:.6mm 3mm}
+html:not(.vm-pc) .info th{width:auto;white-space:normal}
+html:not(.vm-pc) .snav{font-size:12.5px}
+html:not(.vm-pc) .snav .sn-t{min-width:0}
+
+}
+@media screen{
+
+html.vm-phone body{font-size:11.5pt}
+html.vm-phone .cover{padding:5mm 4.5mm}
+html.vm-phone .cover h1{font-size:15pt}
+html.vm-phone .legend{font-size:10pt;padding:3mm}
+html.vm-phone .toc .links{grid-template-columns:1fr}
+html.vm-phone .toc .sec{font-size:10pt}
+html.vm-phone .toc .links > *{font-size:10pt;padding:.8mm 0}
+html.vm-phone .desc{font-size:11pt}
+html.vm-phone .reason,html.vm-phone .src{font-size:9.5pt}
+html.vm-phone .chip{font-size:9pt;padding:.6mm 3mm}
+html.vm-phone .info th{width:auto;white-space:normal}
+html.vm-phone .snav{font-size:12.5px}
+html.vm-phone .snav .sn-t{min-width:0}
+
+}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+</head>
+<body>
+<style>
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+<div class="snav"><button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button><span class="sn-t">八代美食ガイド<span class="sn-n">45店</span></span><span class="sn-r"><a class="sn-btn" href="../../map/yatsushiro.html">🗺️ 地図</a><a class="sn-btn" href="../../index.html">📖 一覧</a></span></div><div class="snavm" role="dialog" aria-label="八代ガイド メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">八代ガイド メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この記事</div><a href="../../map/yatsushiro.html"><span class="sn-e">🗺️</span>八代の地図で見る</a><a href="#"><span class="sn-e">⬆</span>記事の先頭へ</a><div class="sn-s">章へ移動</div><a href="#s-washoku"><span class="sn-e">・</span>和食・郷土料理</a><a href="#s-sakana"><span class="sn-e">・</span>八代海の魚・寿司・海鮮</a><a href="#s-izakaya"><span class="sn-e">・</span>居酒屋</a><a href="#s-men"><span class="sn-e">・</span>ラーメン・ちゃんぽん・麺</a><a href="#s-cafe"><span class="sn-e">・</span>喫茶・カフェ・洋食</a><div class="sn-s">ほかの都市</div><a href="../../index.html"><span class="sn-e">📖</span>全117都市の一覧</a><a href="../../map/index.html"><span class="sn-e">🗺️</span>全117都市の地図</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<script>
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+
+
+<div class="cover">
+  <div style="font-size:8.5pt; opacity:.85;">JAPAN / KUMAMOTO・熊本県八代市 🇯🇵</div>
+  <h1>八代美食ガイド</h1>
+  <div class="sub">球磨川が八代海（不知火海）に注ぐ河口に開けた熊本県第2の都市。畳表（い草）の国内生産の大半をここが担い、トマトと晩白柚（ばんぺいゆ）の産地でもある。河口の魚とちゃんぽんが日々の味。厳選45スポットに営業時間・定休日・予約情報・選定理由・参照元・Googleマップリンク付き。写真は料理・店内の実写(公式サイト・公式SNS等からの引用。出典は各カードに明記)。</div>
+  <div class="meta">2026年11月調査 / 営業時間は変動あり・訪問前にマップで最終確認を</div>
+</div>
+
+<div class="legend">
+  <b>タグの意味:</b><br>
+  <span class="chip blog">ブログ推薦</span>在住者・個人ブログやローカルメディアで名店として言及<br>
+  <span class="chip pop">口コミ突出</span>同カテゴリで口コミ・行列・百名店選出が突出<br>
+  <span class="chip hist">老舗・歴史</span>地元に根ざした歴史ある店<br>
+  <span class="chip local">地元密着</span>観光客より地元客に愛される店<br>
+  <span class="chip neighbor">隣接市</span>市外(隣接市)の店 — 本文に市名を明記<br>
+  <span class="chip kids">子連れ歓迎</span>ハイチェア・ベビーカー可などが出典に明記された店<br>
+  
+  <span style="display:inline-block;margin-top:1.5mm;">📷 写真は各店の<b>料理・店内の実写</b>(公式サイト・公式SNS・地域情報サイト等からの引用。出典は各カードに明記)です。<b>予約</b>は各カードの「予約」欄(電話/公式サイト)から。定休日・営業時間は必ずGoogleマップで最終確認を。</span>
+</div>
+
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 全域マップ（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/yatsushiro/_map.jpg" alt="全域マップ">
+<a href="#c-yatsushiro-washoku-unashin" style="left:17.82%;top:34.72%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-shunsai-tanba" style="left:18.86%;top:38.62%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-rotan" style="left:52.99%;top:9.58%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-tenryoan" style="left:93.14%;top:35.51%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-tozan-honten" style="left:80.24%;top:22.83%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-sanzai-shokudo" style="left:93.14%;top:38.79%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-sanfururu" style="left:39.8%;top:20.71%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-yokatoko" style="left:24.53%;top:30.77%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-washoku-sasuga" style="left:17.02%;top:29.87%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-munehiro" style="left:16.86%;top:37.31%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-issei" style="left:19.11%;top:35.57%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-ichigyoichie" style="left:16.86%;top:40.6%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-satsumaya" style="left:15.52%;top:30.81%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-jijiya-matsue" style="left:16.69%;top:32.44%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-toraya" style="left:11.56%;top:72.78%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-katayama" style="left:12.4%;top:75.77%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-ebisuya" style="left:19.9%;top:37.82%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-sakana-imadaya" style="left:6.86%;top:92.12%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-noraya" style="left:17.86%;top:32.86%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-fuudo" style="left:16.69%;top:35.73%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-kinnosuke" style="left:19.9%;top:40.6%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-danke" style="left:19.11%;top:42.85%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-choemon" style="left:17.82%;top:43.71%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-fukurouya" style="left:16.54%;top:42.85%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-kazuoudon" style="left:15.74%;top:40.6%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-tanpopo" style="left:23.55%;top:36.86%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-izakaya-hayato" style="left:17.88%;top:37.32%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-kenchan" style="left:17.78%;top:32.6%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-kadoman" style="left:15.73%;top:37.99%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-hirayamatei" style="left:18.85%;top:52.66%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-kentarou" style="left:19.59%;top:34.21%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-tarou" style="left:15.74%;top:37.82%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-wabisabi" style="left:38.21%;top:7.89%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-meisuitei" style="left:16.74%;top:29.55%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-kanji" style="left:16.54%;top:35.57%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-men-wanchan" style="left:19.64%;top:39.83%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-kataru-coffee" style="left:23.22%;top:38.91%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-endelea-coffee" style="left:16.18%;top:32.86%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-hinagu-coffee" style="left:10.72%;top:75.77%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-sawada-coffee-roasters" style="left:24.53%;top:34.05%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-garden-cafe-sugar" style="left:25.93%;top:39.1%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-agreable" style="left:17.45%;top:27.54%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-soushien" style="left:18.63%;top:40.55%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-espresso-d-works" style="left:29.87%;top:25.51%;width:2.36%;height:4.84%;"></a>
+<a href="#c-yatsushiro-cafe-base7141" style="left:20.0%;top:47.21%;width:2.36%;height:4.84%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（45店・番号はピンと同じ）</div>
+<div class="sec aqua">和食・郷土料理</div>
+<div class="links">
+<a href="#c-yatsushiro-washoku-unashin"><span class="tn" style="background:#1baf7a;">1</span>昭和57年創業、大隅産うなぎの老舗</a>
+<a href="#c-yatsushiro-washoku-shunsai-tanba"><span class="tn" style="background:#1baf7a;">2</span>住宅街の日本家屋で出す八代の家庭料理</a>
+<a href="#c-yatsushiro-washoku-rotan"><span class="tn" style="background:#1baf7a;">3</span>道の駅で出す五家荘の山の幸の定食</a>
+<a href="#c-yatsushiro-washoku-tenryoan"><span class="tn" style="background:#1baf7a;">4</span>五家荘の手打ちそばとやまめの食事処</a>
+<a href="#c-yatsushiro-washoku-tozan-honten"><span class="tn" style="background:#1baf7a;">5</span>二本杉峠のやまめそばと山菜の店</a>
+<a href="#c-yatsushiro-washoku-sanzai-shokudo"><span class="tn" style="background:#1baf7a;">6</span>茅葺きの古民家で食べる山菜と手打ちそば</a>
+<a href="#c-yatsushiro-washoku-sanfururu"><span class="tn" style="background:#1baf7a;">7</span>東陽町のしょうがを使い切る定食の店</a>
+<a href="#c-yatsushiro-washoku-yokatoko"><span class="tn" style="background:#1baf7a;">8</span>新八代駅前の物産館で八代産を食べる</a>
+<a href="#c-yatsushiro-washoku-sasuga"><span class="tn" style="background:#1baf7a;">9</span>八代の会席弁当を届ける仕出しの店</a>
+</div>
+<div class="sec blue">八代海の魚・寿司・海鮮</div>
+<div class="links">
+<a href="#c-yatsushiro-sakana-munehiro"><span class="tn" style="background:#2a78d6;">10</span>社長が漁師の巨大いけす店</a>
+<a href="#c-yatsushiro-sakana-issei"><span class="tn" style="background:#2a78d6;">11</span>本町アーケードの魚の和食店</a>
+<a href="#c-yatsushiro-sakana-ichigyoichie"><span class="tn" style="background:#2a78d6;">12</span>魚屋の店先で食べる海鮮丼</a>
+<a href="#c-yatsushiro-sakana-satsumaya"><span class="tn" style="background:#2a78d6;">13</span>創業80年超の江戸前寿司</a>
+<a href="#c-yatsushiro-sakana-jijiya-matsue"><span class="tn" style="background:#2a78d6;">14</span>熊本発の寿司店、持ち帰りも強い</a>
+<a href="#c-yatsushiro-sakana-toraya"><span class="tn" style="background:#2a78d6;">15</span>日奈久ちくわを揚げたてで買う</a>
+<a href="#c-yatsushiro-sakana-katayama"><span class="tn" style="background:#2a78d6;">16</span>八代海のハモを合わせるちくわ</a>
+<a href="#c-yatsushiro-sakana-ebisuya"><span class="tn" style="background:#2a78d6;">17</span>いけすの魚を注文後に調理</a>
+<a href="#c-yatsushiro-sakana-imadaya"><span class="tn" style="background:#2a78d6;">18</span>国道3号沿いの日奈久竹輪の蔵</a>
+</div>
+<div class="sec beer">居酒屋</div>
+<div class="links">
+<a href="#c-yatsushiro-izakaya-noraya"><span class="tn" style="background:#0d366b;">19</span>松江通りの78席。個室と創作料理</a>
+<a href="#c-yatsushiro-izakaya-fuudo"><span class="tn" style="background:#0d366b;">20</span>全席個室。和洋中なんでも揃う</a>
+<a href="#c-yatsushiro-izakaya-kinnosuke"><span class="tn" style="background:#0d366b;">21</span>本町の京町家風。個室120席</a>
+<a href="#c-yatsushiro-izakaya-danke"><span class="tn" style="background:#0d366b;">22</span>本町アーケード。締めは手打ちうどん</a>
+<a href="#c-yatsushiro-izakaya-choemon"><span class="tn" style="background:#0d366b;">23</span>岩手の銘柄鶏を炭火で焼く串屋</a>
+<a href="#c-yatsushiro-izakaya-fukurouya"><span class="tn" style="background:#0d366b;">24</span>34席の小箱。名物は福ろう家からあげ</a>
+<a href="#c-yatsushiro-izakaya-kazuoudon"><span class="tn" style="background:#0d366b;">25</span>本町で深夜2時まで。締めは職人のうどん</a>
+<a href="#c-yatsushiro-izakaya-tanpopo"><span class="tn" style="background:#0d366b;">26</span>創業42年。2026年12月1日に創業の地で再建開業</a>
+<a href="#c-yatsushiro-izakaya-hayato"><span class="tn" style="background:#0d366b;">27</span>通町19席。北海道ジンギスカンとうなぎ</a>
+</div>
+<div class="sec brown">ラーメン・ちゃんぽん・麺</div>
+<div class="links">
+<a href="#c-yatsushiro-men-kenchan"><span class="tn" style="background:#8a5a2b;">28</span>ちゃんぽん屋から育った八代の中国料理</a>
+<a href="#c-yatsushiro-men-kadoman"><span class="tn" style="background:#8a5a2b;">29</span>八代城址近くの熊本ラーメンの老舗</a>
+<a href="#c-yatsushiro-men-hirayamatei"><span class="tn" style="background:#8a5a2b;">30</span>毎日営業を告知する八代の二郎系</a>
+<a href="#c-yatsushiro-men-kentarou"><span class="tn" style="background:#8a5a2b;">31</span>香川で修行した店主の讃岐うどん</a>
+<a href="#c-yatsushiro-men-tarou"><span class="tn" style="background:#8a5a2b;">32</span>八代名産のい草を練り込んだ麺</a>
+<a href="#c-yatsushiro-men-wabisabi"><span class="tn" style="background:#8a5a2b;">33</span>震災から再開した47年目のうどん店</a>
+<a href="#c-yatsushiro-men-meisuitei"><span class="tn" style="background:#8a5a2b;">34</span>香川の名店で修行した手打ちうどん</a>
+<a href="#c-yatsushiro-men-kanji"><span class="tn" style="background:#8a5a2b;">35</span>本町アーケードに2026年開いたラーメン店</a>
+<a href="#c-yatsushiro-men-wanchan"><span class="tn" style="background:#8a5a2b;">36</span>ラーメン屋から始まった1971年創業の中華</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食</div>
+<div class="links">
+<a href="#c-yatsushiro-cafe-kataru-coffee"><span class="tn" style="background:#eda100;">37</span>新八代の田んぼ際、コンテナの自家焙煎スタンド</a>
+<a href="#c-yatsushiro-cafe-endelea-coffee"><span class="tn" style="background:#eda100;">38</span>レコードが鳴る6席の自家焙煎珈琲店</a>
+<a href="#c-yatsushiro-cafe-hinagu-coffee"><span class="tn" style="background:#eda100;">39</span>日奈久温泉街、土日祝だけ開く自家焙煎店</a>
+<a href="#c-yatsushiro-cafe-sawada-coffee-roasters"><span class="tn" style="background:#eda100;">40</span>新八代駅前、焙煎機の見える洋食カフェ</a>
+<a href="#c-yatsushiro-cafe-garden-cafe-sugar"><span class="tn" style="background:#eda100;">41</span>四季の花の庭と晩白柚饅頭のガーデンカフェ</a>
+<a href="#c-yatsushiro-cafe-agreable"><span class="tn" style="background:#eda100;">42</span>住宅街に移った自家製づくしのイタリアンカフェ</a>
+<a href="#c-yatsushiro-cafe-soushien"><span class="tn" style="background:#eda100;">43</span>前川沿いの煉瓦づくり、昭和の洋食店</a>
+<a href="#c-yatsushiro-cafe-espresso-d-works"><span class="tn" style="background:#eda100;">44</span>63席の大型ベーカリーカフェ。朝9時半から</a>
+<a href="#c-yatsushiro-cafe-base7141"><span class="tn" style="background:#eda100;">45</span>住宅地の一軒家。カレーとナポリタンだけ</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大1 本町アーケード・通町・市役所の周辺（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/yatsushiro/_map2.jpg" alt="中心部拡大1 本町アーケード・通町・市役所の周辺">
+<a href="#c-yatsushiro-washoku-unashin" style="left:40.58%;top:87.11%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-washoku-shunsai-tanba" style="left:82.25%;top:64.05%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-sakana-issei" style="left:32.95%;top:75.59%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-sakana-ichigyoichie" style="left:14.64%;top:63.57%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-sakana-ebisuya" style="left:43.98%;top:78.99%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-kinnosuke" style="left:47.97%;top:68.45%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-danke" style="left:40.69%;top:67.93%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-choemon" style="left:50.2%;top:80.52%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-fukurouya" style="left:50.91%;top:70.74%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-kazuoudon" style="left:50.2%;top:76.36%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-izakaya-hayato" style="left:45.27%;top:40.29%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-men-tarou" style="left:24.73%;top:74.76%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-men-kanji" style="left:48.79%;top:68.48%;width:2.78%;height:2.76%;"></a>
+<a href="#c-yatsushiro-cafe-soushien" style="left:73.68%;top:97.83%;width:2.78%;height:2.76%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（14店・番号はピンと同じ）</div>
+<div class="sec aqua">和食・郷土料理</div>
+<div class="links">
+<a href="#c-yatsushiro-washoku-unashin"><span class="tn" style="background:#1baf7a;">1</span>昭和57年創業、大隅産うなぎの老舗</a>
+<a href="#c-yatsushiro-washoku-shunsai-tanba"><span class="tn" style="background:#1baf7a;">2</span>住宅街の日本家屋で出す八代の家庭料理</a>
+</div>
+<div class="sec blue">八代海の魚・寿司・海鮮</div>
+<div class="links">
+<a href="#c-yatsushiro-sakana-issei"><span class="tn" style="background:#2a78d6;">11</span>本町アーケードの魚の和食店</a>
+<a href="#c-yatsushiro-sakana-ichigyoichie"><span class="tn" style="background:#2a78d6;">12</span>魚屋の店先で食べる海鮮丼</a>
+<a href="#c-yatsushiro-sakana-ebisuya"><span class="tn" style="background:#2a78d6;">17</span>いけすの魚を注文後に調理</a>
+</div>
+<div class="sec beer">居酒屋</div>
+<div class="links">
+<a href="#c-yatsushiro-izakaya-kinnosuke"><span class="tn" style="background:#0d366b;">21</span>本町の京町家風。個室120席</a>
+<a href="#c-yatsushiro-izakaya-danke"><span class="tn" style="background:#0d366b;">22</span>本町アーケード。締めは手打ちうどん</a>
+<a href="#c-yatsushiro-izakaya-choemon"><span class="tn" style="background:#0d366b;">23</span>岩手の銘柄鶏を炭火で焼く串屋</a>
+<a href="#c-yatsushiro-izakaya-fukurouya"><span class="tn" style="background:#0d366b;">24</span>34席の小箱。名物は福ろう家からあげ</a>
+<a href="#c-yatsushiro-izakaya-kazuoudon"><span class="tn" style="background:#0d366b;">25</span>本町で深夜2時まで。締めは職人のうどん</a>
+<a href="#c-yatsushiro-izakaya-hayato"><span class="tn" style="background:#0d366b;">27</span>通町19席。北海道ジンギスカンとうなぎ</a>
+</div>
+<div class="sec brown">ラーメン・ちゃんぽん・麺</div>
+<div class="links">
+<a href="#c-yatsushiro-men-tarou"><span class="tn" style="background:#8a5a2b;">32</span>八代名産のい草を練り込んだ麺</a>
+<a href="#c-yatsushiro-men-kanji"><span class="tn" style="background:#8a5a2b;">35</span>本町アーケードに2026年開いたラーメン店</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食</div>
+<div class="links">
+<a href="#c-yatsushiro-cafe-soushien"><span class="tn" style="background:#eda100;">43</span>前川沿いの煉瓦づくり、昭和の洋食店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大2 八代駅・迎町・平山新町（在来線の駅）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/yatsushiro/_map3.jpg" alt="中心部拡大2 八代駅・迎町・平山新町（在来線の駅）">
+<a href="#c-yatsushiro-washoku-sasuga" style="left:67.72%;top:27.48%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-sakana-satsumaya" style="left:19.61%;top:18.09%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-sakana-jijiya-matsue" style="left:48.79%;top:64.92%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-izakaya-noraya" style="left:61.53%;top:44.32%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-izakaya-fuudo" style="left:57.85%;top:72.61%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-men-kenchan" style="left:84.78%;top:45.73%;width:2.12%;height:2.34%;"></a>
+<a href="#c-yatsushiro-cafe-endelea-coffee" style="left:59.38%;top:31.59%;width:2.12%;height:2.34%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（7店・番号はピンと同じ）</div>
+<div class="sec aqua">和食・郷土料理</div>
+<div class="links">
+<a href="#c-yatsushiro-washoku-sasuga"><span class="tn" style="background:#1baf7a;">9</span>八代の会席弁当を届ける仕出しの店</a>
+</div>
+<div class="sec blue">八代海の魚・寿司・海鮮</div>
+<div class="links">
+<a href="#c-yatsushiro-sakana-satsumaya"><span class="tn" style="background:#2a78d6;">13</span>創業80年超の江戸前寿司</a>
+<a href="#c-yatsushiro-sakana-jijiya-matsue"><span class="tn" style="background:#2a78d6;">14</span>熊本発の寿司店、持ち帰りも強い</a>
+</div>
+<div class="sec beer">居酒屋</div>
+<div class="links">
+<a href="#c-yatsushiro-izakaya-noraya"><span class="tn" style="background:#0d366b;">19</span>松江通りの78席。個室と創作料理</a>
+<a href="#c-yatsushiro-izakaya-fuudo"><span class="tn" style="background:#0d366b;">20</span>全席個室。和洋中なんでも揃う</a>
+</div>
+<div class="sec brown">ラーメン・ちゃんぽん・麺</div>
+<div class="links">
+<a href="#c-yatsushiro-men-kenchan"><span class="tn" style="background:#8a5a2b;">28</span>ちゃんぽん屋から育った八代の中国料理</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食</div>
+<div class="links">
+<a href="#c-yatsushiro-cafe-endelea-coffee"><span class="tn" style="background:#eda100;">38</span>レコードが鳴る6席の自家焙煎珈琲店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大3 新八代駅・松崎町（新幹線の駅）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/yatsushiro/_map4.jpg" alt="中心部拡大3 新八代駅・松崎町（新幹線の駅）">
+<a href="#c-yatsushiro-cafe-base7141" style="left:45.48%;top:95.07%;width:2.26%;height:2.18%;"></a>
+</div>
+<div class="mapnote">ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（1店・番号はピンと同じ）</div>
+<div class="sec yellow">喫茶・カフェ・洋食</div>
+<div class="links">
+<a href="#c-yatsushiro-cafe-base7141"><span class="tn" style="background:#eda100;">45</span>住宅地の一軒家。カレーとナポリタンだけ</a>
+</div>
+</div>
+
+
+
+<div class="note"><b>回り方のコツ:</b>八代市の店は4つのかたまりに分かれる。①**本町（ほんまち）アーケード・八代駅前**＝旧来の市街地。昼の定食屋と夜の小料理屋が同じ通りに並ぶ ②**松江（しょうえ）・八代宮周辺**＝八代城跡（松江城跡）の南側。和食と居酒屋が点在する ③**新八代駅**＝九州新幹線の停車駅。**在来線の八代駅とは別の駅で、2駅ぶん（約3km）離れている。** 駅前に店は少ないので、食事は市街地か車で向かう先に用意する ④**日奈久（ひなぐ）**＝市街地から南へ約8km。木造の旅館が残る温泉町で、ちくわの店が通りに並ぶ。**市内の移動は車が前提**（路面電車や地下鉄は無い。路線バスは本数が限られる）。**駐車場の有無をカードで確かめてから向かう。**\n**八代市の名物**＝**晩白柚（ばんぺいゆ）**（直径20cmを超える世界最大級の柑橘。八代が国内生産の中心で、12〜2月が旬。果肉をそのまま食べるほか、皮を砂糖漬けにした菓子や、ゼリー・サイダーになる）、**トマト**（八代は冬春トマトの産地で、市町村別の生産量が全国有数。塩トマトは干拓地の塩分を含む土で育ち糖度が高い）、**しょうが**（八代は国内有数の生姜の産地）、**日奈久のちくわ**（八代海の魚のすり身を竹に巻いて焼いたもの。日奈久の通りに専門店が並ぶ）、**八代海（不知火海）の魚**（シタビラメ（くっぞこ）・太刀魚・車海老・ハモ・アサリ・海苔。球磨川の淡水が混ざる内海で、やわらかい身の魚が獲れる）、**ちゃんぽん**（八代は人口あたりのちゃんぽんの店が多い土地として知られ、長崎のものとは別に地元の形が育った）、**八代の地酒**（寿福酒造の球磨焼酎など）。\n**八代妙見祭（11月22〜23日・ユネスコ無形文化遺産）の期間は市街地が交通規制になり、店も通常の営業と違う。**\n**【2026年7月28日の地震について】**八代市は**令和8年熊本地震で震度6強**を観測し、水道は市内で最大約1.8万〜2.5万戸が断水し、旧市街地の一部は8月末まで続いた（内閣府防災・国土交通省の資料）。**飲食店の多くが7月末から8月にかけて休業し、順に再開している。** 本書の店は、**地震より後に店自身が出した日付つきの情報**で営業を確かめている（出典は各カードの参照元）。ただし**解体・再建の途中の店があり、営業時間や定休日が通常と違うことがある**（例＝創業42年の大衆酒場が 2026年12月1日に創業の地で再建開業）。**行く前に電話で当日の営業を確かめること。**</div>
+
+<h2 id="s-washoku" class="c-aqua">和食・郷土料理</h2>
+<div class="card" id="c-yatsushiro-washoku-unashin">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-unashin.jpg" alt="うなぎ処 鰻新 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-unashin_exterior.jpg" alt="うなぎ処 鰻新 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">1</span>うなぎ処 鰻新<span class="yomi">うなぎどころ うなしん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">昭和57年（1982年）6月に八代市本町で創業したうなぎ専門店で、八代社交飲食業組合の組合店紹介に「昭和、平成そして令和に時が移る中で、地元住民の方をはじめ、多くの方々にご賞味いただいております」と書かれている。鹿児島・大隅産のうなぎを秘伝のタレで焼く。組合の案内には「一品一品丁寧に仕上げておりますため、ご注文の数によっては、お時間を要する場合がございます」とあり、待ち時間を見込んで行くとよい。2026年7月28日の令和8年熊本地震で被災したが同じ建物で営業を再開しており、八代市の職員が2026年9月28日に訪ねた記録では「震災の影響で窓が閉まらない」状態のまま営業を続けていた。弁当・蒲焼のテイクアウトと近隣への出前も受け付けている。席数・支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>うな重 梅・竹（大隅産うなぎを秘伝のタレで焼いた蒲焼をご飯にのせた重）／う巻き（うなぎを芯にした出汁巻き玉子。一本とハーフがある）／うなぎ弁当（持ち帰り用の蒲焼弁当）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜15:00、17:00〜21:00（料理ラストオーダー20:30）</td></tr>
+<tr><th>定休日</th><td class="off">火曜日（八代社交飲食業組合の掲載では「なし」、無料情報誌NAINAIでは第2・第4火曜となっており、日によって異なる。行く前に電話で確かめるとよい）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1丁目12-2</td></tr>
+<tr><th>予約</th><td>予約可。電話 0965-35-2525。弁当・蒲焼のテイクアウトと近隣への出前も電話で受け付ける。 — <a href="tel:0965352525">☎ 0965-35-2525</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代市街で最も古くから続くうなぎ専門店のひとつで、和食の章の核になる。営業の根拠＝①店が関わる2026年の情報：八代市（経済文化交流部）の公式インスタグラム「【公式】八代市観光案内『きなっせ』（@kinatsuse）」の連載「やつしろ元気の出るごはん 第14回 うな新」（2026-09-28 投稿）が、『市役所職員が震災後に再開したお店を訪ね、八代のおいしいものをご紹介するシリーズ』として本店を取材し、店舗情報（熊本県八代市本町1丁目12-2／ランチ11:00〜15:00／ディナー17:00〜21:00 L.O.20:30／定休日 火曜日）と価格を載せている。公的機関が日付つきで取材した記事であり、八代市の特例によって条件①の代用とした（店自身のサイトは無く、公式Facebookはログイン壁、Instagramは開けないため）。②閉店していないことの確認（2026-11-28 実施）：「うなぎ処 鰻新 閉店」（空白あり）と「うなぎ処鰻新閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、出てきた閉店・移転情報は青森県弘前市の「うな新」（2026-11-11 に南横町へ移転）と名古屋市浅間町の「うなぎのうな新 浅間町店」だけで、八代市の店の閉店情報は0件だった。「うなぎ処 鰻新 移転」でも八代の該当は0件、「うなぎ処 鰻新 リニューアル」で八代を含む結果は配達サイトの店舗ページのみ。公式SNSはアカウント名そのものを読み、Facebook が「うなぎ処鰻新（@unasanroom）」であることを確認した（Instagram の自前アカウントは見当たらず）。 写真＝八代社交飲食業組合の組合店紹介に載る3点を実物で確かめ、蒲焼の皿（1920×948）と店の外観（561×286）を採った。残る1点は店名のロゴなので使わなかった。さらに八代・県南のフリーマガジン『ナイナイ』（株式会社NAINAI・八代市花園町、編集部が取材して載せる地域の媒体）の店舗ページから、う巻き（1000×566）とうなぎ弁当（1000×566）を足して料理3点にした。ナイナイの同じ記事の残り2点のうち、土用の丑の日の告知と価格一覧は文字が焼き込まれているので使わない。『una』で始まる画像が和食割烹 鰻○ のナイナイのページには1点も無いことを確かめ、鰻新の写真であることを裏づけた。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-09-28、八代市（経済文化交流部観光振興課）の公式インスタグラム「きなっせ（@kinatsuse）」の連載『やつしろ元気の出るごはん』第14回。『市役所職員が震災後に再開したお店を訪ね…』という連載の趣旨そのものが、2026年7月28日の令和8年熊本地震のあとに営業を再開したことの確認になっている。投稿には『同じ建物で営業を再開されており』『震災の影響で窓が閉まらない』という現地の記述がある。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%AA%E3%81%8E%E5%87%A6%20%E9%B0%BB%E6%96%B0%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1%E4%B8%81%E7%9B%AE12-2">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（8sra.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/kinatsuse/">八代市公式インスタグラム「きなっせ」連載 やつしろ元気の出るごはん 第14回 うな新。住所・営業時間・定休日・価格、震災後に再開したことを確認（2026-09-28）2026-11-28 取得</a> / <a href="https://8sra.com/unashin/">八代社交飲食業組合 組合店紹介「うなぎ処 鰻新」。昭和57年6月創業・住所・電話・営業時間（2023-11-22）2026-11-28 取得</a> / <a href="https://nainai.co.jp/">無料情報誌NAINAI 店舗情報。電話・住所・営業時間・テイクアウト価格（2021-07-05）2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/unagidokoro-unashin">八代・県南地域フリーマガジン『ナイナイ』店舗ページ うなぎ処 鰻新。電話・住所・営業時間・定休日・テイクアウト価格と料理写真（2021-07-05） 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-shunsai-tanba">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-shunsai-tanba.jpg" alt="旬彩 丹波 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-shunsai-tanba_exterior.jpg" alt="旬彩 丹波 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">2</span>旬彩 丹波<span class="yomi">しゅんさい たんば</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2003年に八代市中心部の閑静な住宅街で創業した日本料理店。創業者の丹波久美子さんが自宅の伝統的な日本家屋を改装して始め、現在は2代目の浜田愛子さんが切り盛りしている。座敷からは桜や紅葉が見える庭が眺められ、グループでの昼食や法事、食事会に使われてきた。八代の野菜や魚を使った小鉢を大きな竹かごに盛る「やつしろ満載華かごランチ」が名物で、天ぷらも付く。毎年2月中旬から3月上旬は、城下町八代のひな祭りに合わせて「おひなランチ」に替わる。手作りの弁当と鉢盛も予約で受けており、法事や会合に配達される。支払いは現金のみで、カードや電子マネーは使えない。イートインのみでテイクアウトの席売りはない。</div>
+<div class="sig"><b>一皿:</b>やつしろ満載華かごランチ（大きな竹かごに色とりどりの小鉢を並べ、天ぷらを添えた2,300円の昼の膳）／おひなランチ（2月中旬から3月上旬の期間限定で出すひな祭り仕立ての膳）／弁当・鉢盛（手作りの仕出し。要予約）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:30〜14:30、17:00〜21:30（八代社交飲食業組合の掲載では夜は22:00まで）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日（祝日の場合は営業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市緑町12-5</td></tr>
+<tr><th>予約</th><td>予約可。電話 0965-34-2188。弁当・鉢盛は要予約。グループでの昼食・法事・食事会の予約を受ける。 — <a href="tel:0965342188">☎ 0965-34-2188</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の食材を使う家庭料理の店として市が繰り返し紹介しており、会席と仕出しの両方を担う和食の章の軸になる。営業の根拠＝①店が関わる2026年の情報：八代市公式インスタグラム「きなっせ（@kinatsuse）」の「やつしろ元気の出るごはん 第15回 旬彩 丹波」（2026-09-29 投稿）が、八代市緑町12-5／営業時間11:30〜14:30・17:00〜21:30／定休日 月曜日／支払いは現金のみ・イートインのみ、という店舗情報と「やつしろ満載華かごランチ（2,300円）」を載せている。公的機関が日付つきで取材した記事なので、八代市の特例により条件①の代用とした。②閉店していないことの確認（2026-11-28 実施）：「旬彩 丹波 閉店」（空白あり）と「旬彩 丹波閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、八代の店の閉店情報は0件（出てきたのは神戸の「旬彩割烹 姫膳」など別の店）。「旬彩 丹波 移転」「旬彩 丹波 リニューアル」でも移転・改装の情報は無く、代わりに2026-11-13 と 2026-10-21 付けで来店の投稿が出てきた。公式SNSはアカウント名そのものを読もうとしたが、店名義のアカウントは見当たらなかったため「対象なし」と記録する（これは閉店の証拠ではない）。 写真＝八代社交飲食業組合の組合店紹介に載る3点を実物で確かめ、座敷の宴席（1465×820）と弁当（2560×1920）を料理・店内に、玄関まわり（2560×1920）を外観に充てた。さらにフリーマガジン『ナイナイ』の店舗ページから店内（800×533）を足して料理・店内3点、玄関まわり（2560×1707）を足して外観2点にした。同じ記事の感染防止対策のチェックリストの画像は文字だけなので使わない。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-09-29、八代市公式インスタグラム「きなっせ」の『やつしろ元気の出るごはん』第15回（震災後に再開した店を市職員が訪ねる連載）。あわせて 2026-10-21 と 2026-11-13 付けの来店の投稿も Yahoo! 検索の結果ページで確認した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%97%AC%E5%BD%A9%20%E4%B8%B9%E6%B3%A2%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E7%B7%91%E7%94%BA12-5">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（8sra.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/kinatsuse/">八代市公式インスタグラム「きなっせ」連載 やつしろ元気の出るごはん 第15回 旬彩 丹波。住所・営業時間・定休日・支払い方法・名物ランチの価格（2026-09-29）2026-11-28 取得</a> / <a href="https://8sra.com/tanba/">八代社交飲食業組合 組合店紹介「旬彩 丹波」。電話・住所・営業時間・定休日・駐車場8台・弁当と鉢盛（2023-06-09）2026-11-28 取得</a> / <a href="https://www.kyugas.co.jp/pickup/">九州ガス お役立ち情報「旬彩丹波」特集（#1〜#4）。2003年創業・創業者 丹波久美子・2代目 浜田愛子・平日限定ランチ2,200円・おひなランチ2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/jyunsai-tanba">八代・県南地域フリーマガジン『ナイナイ』店舗ページ 旬彩丹波。電話・住所・営業時間・定休日・駐車場8台と店内写真（2020-06-12） 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-rotan">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-rotan.jpg" alt="滋味健丈 炉丹 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-rotan_exterior.jpg" alt="滋味健丈 炉丹 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">3</span>滋味健丈 炉丹<span class="yomi">じみけんじょう ろたん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2024年4月20日に道の駅として登録された「秘境の郷いずみ」（旧ふれあいセンターいずみ）の中の食事処。運営は株式会社いずみ。鹿や猪のジビエ、球磨川水系のやまめ、地鶏、山菜、いずみ茶、ゆずなど泉町・五家荘の山の幸を使った定食と軽食を出す。メニューは2026年4月に価格改定されている。12月1日から3月中旬ごろまでは料理長の時季メニューとして猪鍋・地鶏鍋などの鍋が加わる。レストランは11時から17時までで、5名以上なら前日までの予約で夜も開けてもらえる。休館日は水曜（祝祭日は営業）で、年末年始は別に休む。併設のショップでは「隠れ里の柚子こしょう」など自社加工所の商品を売っている。席数・支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>炉丹彩膳（雑穀ご飯・やまめの塩焼き・地鶏たたき・地鶏味噌漬・小鉢2点・汁物・漬物・デザートの2,200円の膳）／○×△鹿っカツ丼（地元のジビエの鹿肉をカツにした丼）／猪鍋（12月から3月中旬までの時季メニュー。二人前5,000円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>レストラン 11:00〜17:00（5名以上は前日までの予約で夜間も営業）。ショップは9:00〜17:00</td></tr>
+<tr><th>定休日</th><td class="off">水曜日（祝祭日の場合は営業）。年末年始は別に休館</td></tr>
+<tr><th>住所</th><td>熊本県八代市泉町下岳3296番地1（道の駅 秘境の郷いずみ内）</td></tr>
+<tr><th>予約</th><td>予約可。電話 0965-67-3500。5名以上なら前日までの予約で夜間も営業する。 — <a href="tel:0965673500">☎ 0965-67-3500</a> ／ <a href="https://fureai-izumi.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代市の山側である泉町・五家荘の郷土の味を一軒でまとめて出す店で、ジビエとやまめという八代の山の食材を章に入れるのに欠かせない。営業の根拠＝①店自身の2026年の情報：公式サイト（fureai-izumi.com）の「お知らせ＆イベント」に 2026-11-23「『お鍋いたします』！」（12月1日から令和9年3月中旬までの猪鍋 二人前5,000円ほか）、2026-11-17「五家荘の紅葉が見頃です！」（「道の駅・秘境の郷いずみ」は通常どおりの営業と明記）、2026-11-02「11月の定休日のお知らせ」が並ぶ。メニュー一覧の記事も 2026-05-03 に更新され「（2026年4月価格改訂）」と書かれている。②閉店していないことの確認（2026-11-28 実施）：「滋味健丈 炉丹 閉店」（空白あり）と「滋味健丈 炉丹閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、閉店の記述は1件も無く、2026-11-11 と 2026-10-21 の来店記録が出てきた。「滋味健丈 炉丹 移転」「滋味健丈 炉丹 リニューアル」でも移転・改装の情報は無かった。公式SNSはアカウント名そのものを読み、道の駅の運営側が「いずみ五家荘秘境の郷オンラインショップ（izumigoka.base.shop／izumigokanosho_info）」を公式サイトに埋め込んでいることを確認した。なお八代市の公式インスタグラムの連載「やつしろ元気の出るごはん 第16回 滋味健丈 炉丹」（2026-10-01）も店舗情報を載せている。 写真＝外観は、八代市観光サイト（一般社団法人DMOやつしろ）のスポット「道の駅 秘境の郷いずみ」の建物正面（1620×1080）を実物で確かめて採った。公式サイトのトップの帯状の画像3点は「道の駅秘境の郷いずみ」という文字が焼き込まれているので使わない。料理・店内の6点は実物を開いて透かしと文字の焼き込みが無いことを確認した。季節限定メニューの一覧画像はメニュー表なので外した。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-11-23、道の駅 秘境の郷いずみの公式サイトのお知らせ『お鍋いたします』！（12月1日からの時季メニュー）。さらに 2026-11-17 のお知らせに『「道の駅・秘境の郷いずみ」は通常どおりの営業』と明記されている。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%BB%8B%E5%91%B3%E5%81%A5%E4%B8%88%20%E7%82%89%E4%B8%B9%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%B3%89%E7%94%BA%E4%B8%8B%E5%B2%B33296%E7%95%AA%E5%9C%B01%EF%BC%88%E9%81%93%E3%81%AE%E9%A7%85%20%E7%A7%98%E5%A2%83%E3%81%AE%E9%83%B7%E3%81%84%E3%81%9A%E3%81%BF%E5%86%85%EF%BC%89">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（fureai-izumi.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://fureai-izumi.com/">道の駅 秘境の郷いずみ 公式サイト トップ。お知らせ 2026-11-23／2026-11-17／2026-11-02、住所・電話・営業時間・休館日（2026-11-23）2026-11-28 取得</a> / <a href="https://fureai-izumi.com/eat/83/">同 お食事「滋味健丈 炉丹メニュー一覧」。2026年4月価格改訂（2026-05-03 更新）2026-11-28 取得</a> / <a href="https://fureai-izumi.com/eat/53/">同 お食事「炉丹彩膳」。品数と2,200円の価格（2022-11-29）2026-11-28 取得</a> / <a href="https://goka-info.net/food_shop/restaurant/">泉・五家荘INFO 食事処。炉丹の住所・電話・営業時間・定休日・夜間営業の条件2026-11-28 取得</a> / <a href="https://www.instagram.com/kinatsuse/">八代市公式インスタグラム「きなっせ」連載 やつしろ元気の出るごはん 第16回 滋味健丈 炉丹。店舗情報と良菜健母の価格（2026-10-01）2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/132">八代市観光サイト（一般社団法人DMOやつしろ）スポット 道の駅 秘境の郷いずみ。建物正面の写真 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-tenryoan">
+<div class="hero-pending">写真準備中<span>料理・店内写真の候補が0本（八代市観光振興課・やつしろガイド・公式SNSのいずれにも料理写真の掲載が無かった）</span></div>
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-tenryoan_exterior.jpg" alt="お食事の館 天領庵 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">4</span>お食事の館 天領庵<span class="yomi">おしょくじのやかた てんりょうあん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">九州山地の標高800〜1300メートルに育つ山菜と、球磨川の支流・川辺川の上流に育つヤマメを使う五家荘の食事処。昔から伝わる手打ちそばも出す。猪と鹿も扱い、しし鍋、ししの塩焼き、もみじ（鹿肉）のたたきは要予約で各1,500円。定食は竹（2,000円）と梅（1,500円）が当日でも頼めるが、特（5,000円）と松（3,000円）は予約のみ。特は肉たたき・前菜・食前酒・ヤマメ刺身・岩茸・山菜天ぷら・煮物・手作りコンニャク・平家豆腐・酢の物・竹の子姿和え・御飯などの構成。営業時間は八代市観光ポータルサイトでは8:00〜20:00・休みは特に無し、泉・五家荘INFO では8:30〜17:30・不定休と記載が分かれる。山道を走る場所なので電話で確かめてから向かうのが確実。席数・支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>秘境手打そば（昔から伝わる打ち方の手打ちそば。650円）／ヤマメ定食（川辺川上流のヤマメを使った定食。1,000円）／しし鍋（猪の鍋。要予約で1,500円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>8:00〜20:00（八代市観光ポータルサイト）。泉・五家荘INFO の食事処の案内では8:30〜17:30。行く前に電話で確かめること</td></tr>
+<tr><th>定休日</th><td class="off">不定休（八代市観光ポータルサイトの施設情報では「特になし」）</td></tr>
+<tr><th>住所</th><td>熊本県八代市泉町樅木106-13</td></tr>
+<tr><th>予約</th><td>予約可。電話 0965-67-5136。天領庵定食の（特）5,250円と（松）3,150円は予約のみ。 — <a href="tel:0965675136">☎ 0965-67-5136</a> ／ <a href="https://goka.sakura.ne.jp/goka/shisetu/tenryouan_1.html">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代市の秘境・五家荘で、山菜とヤマメと手打ちそばという土地の素材をひととおり出す数少ない食事処で、郷土料理の章の軸になる。営業の根拠＝①店が関わる2026年の情報：八代市公式インスタグラム「きなっせ（@kinatsuse）」の連載「やつしろ元気の出るごはん 第48回 お食事の館 天領庵」が 2026-11-22 ごろ（Yahoo! 検索の結果表示で「6日前」、2026-11-28 時点）に投稿され、「天領庵 住所：熊本県八代市泉町…／営業時間：8:00〜20:00／定休日：不定休／TEL：0965-67-5136／駐車場：あり」という店舗情報を載せている。公的機関が日付つきで取材した記事なので、八代市の特例により条件①の代用とした（店自身のページは五家荘の旧サイト内の画像だけで、日付が読めない）。②閉店していないことの確認（2026-11-28 実施）：「お食事の館 天領庵 閉店」（空白あり）と「お食事の館 天領庵閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、八代の店の閉店情報は0件だった。「お食事の館 天領庵 移転」も0件、「お食事の館 天領庵 リニューアル」で出たのは八代市観光ポータルサイトの施設ページのみ。公式SNSはアカウント名そのものを読もうとしたが、店名義のアカウントは見当たらなかったため「対象なし」と記録する（これは閉店の証拠ではない）。 写真＝八代市観光ポータルサイトがこの店のスポット画像として載せている1点は、実物を開いて見たところ地図アプリの画面を撮ったスクリーンショットだったので使わなかった。店舗ページのトップ画像と泉・五家荘INFO の1点はいずれも文字が焼き込まれたバナーとスクリーンショットで、お品書きの画像はメニュー表なので、いずれも除外した。外観は、フリーマガジン『ナイナイ』の店舗ページに載る建物正面の写真（3840×2160）を実物で確かめて採った。料理の写真は、次の出どころを全部見ても1点も無かった＝①八代市観光ポータルサイト（スポット画像1点＝地図アプリのスクリーンショット） ②八代市観光サイト（一般社団法人DMOやつしろ）のスポット196件のうち該当ページ（画像は①と同じスクリーンショット1点のみ） ③泉・五家荘INFO の食事処（天領庵の欄の画像1点＝スクリーンショット） ④店舗ページ（トップは文字が焼き込まれたバナー、お品書きはメニュー表） ⑤フリーマガジン『ナイナイ』（建物正面1点のみ） ⑥八代社交飲食業組合の食事処19店の一覧（天領庵は加盟していない）。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-11-22 ごろ（Yahoo! 検索の結果表示で「6日前」、2026-11-28 時点）、八代市公式インスタグラム「きなっせ」の『やつしろ元気の出るごはん』第48回。市の職員が現地で食べた記録とともに、営業時間・定休日・電話・駐車場を載せている。 さらに Yahoo! 画像検索（「天領庵 定食 そば ヤマメ」）でも当たったが、使ってよい出どころとして出たのは ⑦八代市商工会の2点（40.jpg・40_1.jpg）だけで、実物を落として測ったところ 300×200 と 300×199 で、手引きの下限（長辺400px）に届かなかった。残りは食べログと個人ブログである。よって料理・店内の写真は0本で確定とする。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E9%A3%9F%E4%BA%8B%E3%81%AE%E9%A4%A8%20%E5%A4%A9%E9%A0%98%E5%BA%B5%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%B3%89%E7%94%BA%E6%A8%85%E6%9C%A8106-13">Googleマップで開く</a>
+<div class="src">写真: 準備中 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/kinatsuse/">八代市公式インスタグラム「きなっせ」連載 やつしろ元気の出るごはん 第48回 お食事の館 天領庵。住所・営業時間・定休日・電話・駐車場（Yahoo! 検索の表示で2026-11-22 ごろ）2026-11-28 取得</a> / <a href="https://www.kinasse-yatsushiro.jp/spots/detail/ea0db772-6dae-4b82-bb7d-19a3f505f218">八代市観光ポータルサイト「きなっせやつしろ」観光・体験スポット お食事の館 天領庵。住所・営業時間・料金・交通アクセス・電話2026-11-28 取得</a> / <a href="https://goka-info.net/food_shop/restaurant/">泉・五家荘INFO 食事処。天領庵のメニュー例と営業時間8:30〜17:30・不定休2026-11-28 取得</a> / <a href="https://yatsushiro-shoko.com/">八代市商工会 会員紹介。住所・電話・FAX・営業時間2026-11-28 取得</a> / <a href="https://goka.sakura.ne.jp/goka/shisetu/tenryouan_01.html">お食事の館 天領庵 店舗ページ（五家荘のサイト内）お品書き。定食・一品料理・飲み物の価格一覧 2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/%e3%81%8a%e9%a3%9f%e4%ba%8b%e3%81%ae%e9%a4%a8-%e5%a4%a9%e9%a0%98%e5%a5%84">八代・県南地域フリーマガジン『ナイナイ』店舗ページ お食事の館 天領庵。電話・住所・営業時間・定休日と建物正面の写真（2020-10-05） 2026-11-28 取得</a> / <a href="https://yatsushiro-shoko.com/">八代市商工会 会員紹介 お食事の館 天領庵。住所・電話・営業時間・定休日（画像2点はいずれも300×200で使用の下限に届かず） 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-tozan-honten">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-tozan-honten.jpg" alt="東山本店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-tozan-honten_exterior.jpg" alt="東山本店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">5</span>東山本店<span class="yomi">とうやまほんてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">五家荘エリアの入口にあたる二本杉峠に店を構える食事処で、土産品の販売も兼ねている。開いたやまめを天ぷらにして載せる「山女そば」「山女どんぶり」は、この店が独自に考えたメニューで量も多い。うどん・そばは山菜・地鶏・やまめ天から選べる。豆腐の味噌漬け、山椒とうがらし、やまめの姿煮といった五家荘の土産品も売っており、峠を越える前後の休憩に使われてきた。価格は泉・五家荘INFO の2025年10月時点の案内で、八代市観光ポータルサイトに載っている価格（やまめの姿煮定食750円など）より新しい。席数・支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>山女そば・山女どんぶり（開いたやまめの天ぷらをのせた、この店が考えたメニュー）／やまめの姿煮定食（やまめを姿のまま煮た定食。850円）／山菜うどん・そば（五家荘の山菜を使った麺。600円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>8:30〜17:30（無料情報誌NAINAI など一部の掲載では9:00〜17:00）</td></tr>
+<tr><th>定休日</th><td class="off">不定休（年末年始は休業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市泉町仁田尾6-3</td></tr>
+<tr><th>予約</th><td>予約の要否は未確認。電話 0965-67-5302。 — <a href="tel:0965675302">☎ 0965-67-5302</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>やまめを天ぷらにしてそばや丼にのせる食べ方はこの店が始めたもので、八代の山側の郷土の味として章に欠かせない。営業の根拠＝①店が関わる2026年の情報：八代市公式インスタグラム「きなっせ（@kinatsuse）」の連載「やつしろ元気の出るごはん 第49回 東山本店」が 2026-11-27 ごろ（Yahoo! 検索の結果表示で「22時間前」、2026-11-28 時点）に投稿され、「五家荘エリア二本杉峠の近くに佇むお食事処」として取材されている。公的機関が日付つきで取材した記事なので、八代市の特例により条件①の代用とした。②閉店していないことの確認（2026-11-28 実施）：「東山本店 八代 閉店」（空白あり）と「東山本店 八代閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたところ、2020-06-20 付けの個人の投稿に「今日で閉店なんやて コロナの影響なのかなぁ〜」という書き込みが店の住所とともに出てきたが、その後も八代市観光ポータルサイト・泉・五家荘INFO（2025年10月更新）に営業中として載り続け、2026-11-27 ごろの八代市公式インスタグラムの取材で営業が確認できるので、現在は営業していると判断した。「東山本店 八代 移転」「東山本店 八代 リニューアル」では移転・改装の情報は無かった。公式SNSはアカウント名そのものを読もうとしたが、店名義のアカウントは見当たらなかったため「対象なし」と記録する（これは閉店の証拠ではない）。 写真＝泉・五家荘INFO の食事処の記事に載る4点を実物で確かめ、料理2点と店の建物1点を採った。残る1点は店の方の顔が大きく写っているので使わなかった。八代市観光ポータルサイトの画像は長辺360pxで小さすぎるため外した。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-11-27 ごろ（Yahoo! 検索の結果表示で「22時間前」、2026-11-28 時点）、八代市公式インスタグラム「きなっせ」の『やつしろ元気の出るごはん』第49回。『五家荘エリア二本杉峠の近くに佇むお食事処』として市の職員が訪ねている。 八代市観光サイト（一般社団法人DMOやつしろ）のスポットページからも、やまめ天そば・やまめ天うどん・やまめの定食の3点（いずれも1555×1080）を実物で確かめて足し、料理5点にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E5%B1%B1%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%B3%89%E7%94%BA%E4%BB%81%E7%94%B0%E5%B0%BE6-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（yatsushiro-guide.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://goka-info.net/food_shop/restaurant/">泉・五家荘INFO 食事処。東山本店の住所・電話・FAX・営業時間・定休日とメニュー例（2025-10-27 更新）2026-11-28 取得</a> / <a href="https://www.kinasse-yatsushiro.jp/spots/detail/8acc4e2b-2d65-44de-a0df-6c2b893d24e0">八代市観光ポータルサイト「きなっせやつしろ」観光・体験スポット 東山本店（山女そば・山女どんぶり）。住所・営業時間・料金2026-11-28 取得</a> / <a href="https://www.instagram.com/kinatsuse/">八代市公式インスタグラム「きなっせ」連載 やつしろ元気の出るごはん 第49回 東山本店（Yahoo! 検索の表示で2026-11-27 ごろ）2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/42">八代市観光サイト（一般社団法人DMOやつしろ）スポット 東山本店（山女そば・山女どんぶり）。住所・営業時間・定休日・価格と料理写真3点 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-sanzai-shokudo">
+<div class="hero-pending">写真準備中<span>料理・店内写真の候補が0本（五家荘平家の里の公式紹介は施設外観と庭園のみで、食堂の料理写真が無かった）</span></div>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">6</span>五家荘平家の里 山菜食堂<span class="yomi">ごかのしょうへいけのさと さんさいしょくどう</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">平家の落人伝説と五家荘の暮らしを伝える観光施設「五家荘平家の里」の中にある食事処。移築された茅葺き屋根の古民家が食堂になっており、山菜料理と手打ちそばを出す。食事だけの利用でも平家の里の入館料（大人410円・子供200円）が必要になる点に注意。施設には資料館、能舞台、民具を並べた納屋があり、新緑と紅葉の名所としても知られる。開館は4月から11月が9:00〜17:30、12月から3月が9:00〜17:00で、食堂は11時から15時ごろまで。2026年7月28日の令和8年熊本地震で一時休止したが、八代市の「観光施設の再開情報」（2026年11月20日更新）に再開した施設として載っている。席数・支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>山菜うどん・そば（五家荘の山菜を使った麺のセット）／手打ちそば（茅葺きの食堂で出す打ち立てのそば）／山菜料理（季節の山菜を使った一式）</div>
+<table class="info">
+<tr><th>営業時間</th><td>施設の開館は4月〜11月 9:00〜17:30、12月〜3月 9:00〜17:00。食堂は11:00〜15:00ごろ</td></tr>
+<tr><th>定休日</th><td class="off">毎週火曜日（祝祭日の場合はその翌日）、12月29日〜1月3日</td></tr>
+<tr><th>住所</th><td>熊本県八代市泉町樅木160-1</td></tr>
+<tr><th>予約</th><td>予約の要否は未確認。電話 0965-67-5372。食事のみの利用でも平家の里の入館料が必要。 — <a href="tel:0965675372">☎ 0965-67-5372</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代市の秘境・五家荘の暮らしを伝える施設の中で、移築した茅葺きの古民家を食堂にしているという成り立ちが他に無く、郷土料理の章に土地の背景ごと入れられる。営業の根拠＝①公的機関の日付つき記事：八代市の公式サイトの「観光施設の再開情報（随時更新）」（2026年11月20日更新）が、令和8年熊本地震のあと再開した施設として「3. 五家荘平家の里（0965-67-5372）」を挙げている（同じ記事に八代よかとこ物産館、緒方家、左座家、五家荘渓流キャンプ場なども並ぶ）。八代市の公式サイトはこの実行環境から直接は403で読めないため、Yahoo! JAPAN 検索の結果ページに出る本文と更新日で確認した。店自身の日付つき情報が読めないので、八代市の特例により条件①の代用とした。②閉店していないことの確認（2026-11-28 実施）：「五家荘平家の里 山菜食堂 閉店」（空白あり）と「五家荘平家の里 山菜食堂閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、閉店の記述は1件も無かった。「五家荘平家の里 山菜食堂 移転」「同 リニューアル」でも移転・改装の情報は無く、2025-10-31 の紹介記事などが出た。公式SNSはアカウント名そのものを読み、五家荘地域の情報発信が「五家荘ねっと（@gokanosyo）」の名前で行われていることを確認した。食堂そのものの名義のアカウントは「対象なし」。 写真＝八代市観光ポータルサイトが載せる施設の外観1点（1933×1280）を実物で確かめて採った。八代市観光サイト（一般社団法人DMOやつしろ）のスポットページからも、平家伝説館の建物・紅葉の園内・能舞台の3点（いずれも長辺1488〜1631px）を足して外観4点にした。料理と茅葺きの食堂の中を写した実写は、次の出どころを全部見ても1点も無かった＝①八代市観光ポータルサイト（施設の外観1点） ②八代市観光サイト（DMOやつしろ）のスポットページ（建物・紅葉・能舞台の4点でいずれも料理ではない） ③泉・五家荘INFO の食事処（平家の里の欄の画像1点は okuyamakoryu.sakura.ne.jp に置かれており、この実行環境からは接続できず＝プロキシが502を返す） ④八代市公式のフォトギャラリー179点（『五家荘・平家の里』1〜3と『能舞台夜神楽』はいずれも建物と紅葉と神楽の写真） ⑤八代社交飲食業組合の食事処19店の一覧（平家の里は加盟していない） ⑥熊本県観光サイト『くまもっと』。残りは食べログ・Retty・トリップアドバイザー・4travel・アメブロで、いずれも手引きが使用を禁じている。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-11-20、八代市の公式サイト『観光施設の再開情報（随時更新）』。令和8年熊本地震で臨時休館した観光施設のうち再開したものを列挙した記事で、『3. 五家荘平家の里（0965-67-5372）』が入っている。同じ記事の前身が 2026-07-29 付けの『観光施設の臨時休館（利用停止）および今後の利用再開について』。 さらに Yahoo! 画像検索（「山菜食堂 平家の里 山菜うどん」）でも当たったが、出たホストは食品メーカー・レシピサイト・トリップアドバイザー・note・号外NETで、使ってよい出どころは1つも無かった。よって料理・店内の写真は0本で確定とする。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%BA%94%E5%AE%B6%E8%8D%98%E5%B9%B3%E5%AE%B6%E3%81%AE%E9%87%8C%20%E5%B1%B1%E8%8F%9C%E9%A3%9F%E5%A0%82%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%B3%89%E7%94%BA%E6%A8%85%E6%9C%A8160-1">Googleマップで開く</a>
+<div class="src">写真: 準備中 / 外観: 写真なし / 参照元: <a href="https://www.city.yatsushiro.lg.jp/kiji00326818/index.html">八代市 公式サイト「観光施設の再開情報（随時更新）」。令和8年熊本地震のあと再開した施設として五家荘平家の里を掲載（2026-11-20 更新。八代市のサイトは直接は403で読めないため Yahoo! JAPAN 検索の結果ページで本文と日付を確認）2026-11-28 取得</a> / <a href="https://goka-info.net/sightseeing/spot/">泉・五家荘INFO 五家荘の観光施設情報。平家の里の成り立ち・食堂「山菜食堂」・住所・電話・開館時間・休館日・入館料（2025-10-27 更新）2026-11-28 取得</a> / <a href="https://goka-info.net/food_shop/restaurant/">泉・五家荘INFO 食事処。平家の里「山菜食堂」の住所・電話・定休日・入館料の注意2026-11-28 取得</a> / <a href="https://www.kinasse-yatsushiro.jp/spots/detail/937b0083-66c0-47af-a6f8-6050be9b0563">八代市観光ポータルサイト「きなっせやつしろ」五家荘平家の里。住所・開館時間・休館日・料金2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/4">八代市観光サイト（一般社団法人DMOやつしろ）スポット 五家荘平家の里。施設の概要・住所・開館時間・入館料と写真4点 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-sanfururu">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-sanfururu.jpg" alt="野菜レストラン さんふるる 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-sanfururu_exterior.jpg" alt="野菜レストラン さんふるる 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">7</span>野菜レストラン さんふるる<span class="yomi">やさいれすとらん さんふるる</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">全国有数のしょうがの産地である八代市東陽町の道の駅「東陽」にある食事処で、運営は株式会社東陽地区ふるさと公社。地元で採れた野菜と東陽産のしょうがを使った定食を出す。看板は、千切りにしたしょうがとじゃがいもを揚げて豚骨ベースのちゃんぽんにのせる「東陽ちゃんぽん」で、揚げ物の量をライト級・ミドル級・ヘビー級から選べる。しょうがカツ・生姜焼き・生姜グラタンに生姜ソフトを添えた「生姜づくし定食」は事前予約のみ。同じ建物にかけ流しの天然温泉「夢あかり」があり、入浴と食事を組み合わせたセットが用意されている。8名から50名までなら送迎と貸切和室が付く「湯ったりプラン」も頼める（1日 昼2組・夜2組まで、送迎は片道40分以内）。現在、夜の通常営業は行っておらず、夜は予約のみ。</div>
+<div class="sig"><b>一皿:</b>東陽ちゃんぽん（千切りのしょうがとじゃがいもを揚げて豚骨ちゃんぽんにのせる。揚げ物の量を3段階から選べる）／生姜づくし定食（大葉とチーズを巻いた生姜カツ、生姜焼き、生姜グラタン、ミニ生姜ソフトなど。温泉券つき・要予約）／生姜かつ丼（下味をつけたしょうがと大葉とチーズを合わせたかつ丼）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜15:00（オーダーストップ14:00）。夜の通常営業は休止中で、夜は予約のみ</td></tr>
+<tr><th>定休日</th><td class="off">水曜日（水曜日が祝日の場合は翌日休業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市東陽町南1051-1（道の駅 東陽／東陽交流センター「せせらぎ」内）</td></tr>
+<tr><th>予約</th><td>予約可。電話 0965-65-2112。生姜づくし定食は事前予約のみ。湯ったりプランは8名から、1日 昼2組・夜2組限定で電話予約。宴会・法事・慶事の予約も受ける。 — <a href="tel:0965652112">☎ 0965-65-2112</a> ／ <a href="https://www.toyo-seseragi-michinoeki.com/restaurant-sanfururu">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の特産であるしょうがを主菜から甘味まで通して出す店はここだけで、八代の食材を章に入れるのに欠かせない。営業の根拠＝①店自身の2026年の情報：道の駅 東陽の公式サイト（toyo-seseragi-michinoeki.com）のイベント情報とお知らせに 2026年11月01日「11月もバイキング開催しまーす。」「11月の温泉カレンダー」「温泉からのお知らせ※サウナ、水風呂の再開について」「11月の休館日のお知らせ」、2026年10月02日「熊本地震の入浴支援対象地域の変更のお知らせ※11月28日より」が並ぶ。②閉店していないことの確認（2026-11-28 実施）：「野菜レストラン さんふるる 閉店」（空白あり）と「野菜レストラン さんふるる閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、閉店の記述は1件も無く、RKK熊本放送の番組情報（2025-06-25）などの紹介が出てきた。「野菜レストラン さんふるる 移転」「同 リニューアル」でも移転の情報は無く、「生姜づくし定食がリニューアルしました」という公式サイトの記述が出ただけだった。公式SNSはアカウント名そのものを読もうとしたが、レストラン名義のアカウントは見当たらなかったため「対象なし」と記録する（これは閉店の証拠ではない）。なお旧サイト（toyo-seseragi.com）はコロナ禍の記述が残る古い内容なので、新しい公式サイトの方を正とした。 写真＝公式サイトの料理8点と店内1点を実物で確かめて採った（透かしも文字の焼き込みも無い）。外観は、公式サイトのトップの大きな画像が生姜畑と渓流の風景で建物が写っておらず、八代市観光ポータルサイトの施設画像は長辺204pxと小さすぎたので、八代市観光サイト（一般社団法人DMOやつしろ）のスポット「東陽交流センターせせらぎ」の建物正面（1624×1080）を実物で確かめて採った。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-11-01、道の駅 東陽の公式サイトのイベント情報『11月もバイキング開催しまーす。』と『11月の温泉カレンダー』、お知らせ『温泉からのお知らせ※サウナ、水風呂の再開について』『11月の休館日のお知らせ』。2026-10-02 のお知らせ『熊本地震の入浴支援対象地域の変更のお知らせ※11月28日より』もあり、地震のあとも施設が動いていることが読み取れる。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%87%8E%E8%8F%9C%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E3%81%95%E3%82%93%E3%81%B5%E3%82%8B%E3%82%8B%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9D%B1%E9%99%BD%E7%94%BA%E5%8D%971051-1%EF%BC%88%E9%81%93%E3%81%AE%E9%A7%85%20%E6%9D%B1%E9%99%BD%EF%BC%8F%E6%9D%B1%E9%99%BD%E4%BA%A4%E6%B5%81%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E3%80%8C%E3%81%9B%E3%81%9B%E3%82%89%E3%81%8E%E3%80%8D%E5%86%85%EF%BC%89">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.toyo-seseragi-michinoeki.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.toyo-seseragi-michinoeki.com/restaurant-sanfururu">道の駅 東陽 公式サイト レストラン（野菜レストラン さんふるる）。店舗情報・営業時間・定休日・おすすめメニュー・セットの価格2026-11-28 取得</a> / <a href="https://www.toyo-seseragi-michinoeki.com/">道の駅 東陽 公式サイト トップ。イベント情報とお知らせの日付（2026-11-01／2026-10-02）、住所・電話2026-11-28 取得</a> / <a href="https://www.kinasse-yatsushiro.jp/spots/detail/6c1054db-481c-4b03-a4d2-928d7d97706b">八代市観光ポータルサイト「きなっせやつしろ」道の駅東陽・東陽交流センター「せせらぎ」。施設の構成と休館日2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/33">八代市観光サイト（一般社団法人DMOやつしろ）スポット 東陽交流センターせせらぎ。建物正面の写真 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-yokatoko">
+<div class="hero-pending">写真準備中<span>料理・店内写真の候補が0本（八代よかとこ物産館の公式紹介は館内物販の案内のみで、レストランの料理写真が無かった）</span></div>
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-washoku-yokatoko_exterior.jpg" alt="八代よかとこレストラン 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">8</span>八代よかとこレストラン<span class="yomi">やつしろよかとこれすとらん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">八代市が新八代駅の東側に整備した生産者直売型の物産館「八代よかとこ物産館」の中にある食堂。八代の野菜・果物・魚などを使った定食を、食券を買ってカウンターで受け取る形で出す。八代は国内有数のトマトの産地で、トマトを使ったラーメンや太平燕（タイピーエン）、とまとマーボ豆腐といった、ほかで見かけないメニューが並ぶ。収容は50人。物産館では晩白柚（ばんぺいゆ）、塩トマト、はちべえトマト、い草の加工品などを売っており、新幹線に乗る前の食事と土産をまとめて済ませられる。2026年7月28日の令和8年熊本地震で一時は9:00〜15:00の時短営業になったが、9月11日から8:00〜19:00の通常営業に戻っている。支払い方法は未確認。</div>
+<div class="sig"><b>一皿:</b>よかとこ定食（八代産の食材を組み合わせた日替わりの定食。1,200円）／とまとマーボ豆腐定食（八代のトマトを使ったマーボ豆腐の定食。850円）／トマトラーメン・トマト太平燕（八代産トマトを使った麺。トマトラーメンは750円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>レストラン 11:00〜15:00（物産館は8:00〜19:00。レストランの開始時刻は10:00とする掲載もある）</td></tr>
+<tr><th>定休日</th><td class="off">毎月第2木曜日、1月1日・1月2日</td></tr>
+<tr><th>住所</th><td>熊本県八代市上日置町4459-1（八代よかとこ物産館内）</td></tr>
+<tr><th>予約</th><td>予約不可。食券を買ってカウンターで受け取るセルフサービス。 — <a href="tel:0965323600">☎ 0965-32-3600</a> ／ <a href="https://yatsushiro-yokatoko.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の代表的な農産物であるトマトと晩白柚を、料理と土産の両方で一度に扱う場所で、新幹線の駅前という立地から旅行者が最初に八代の味に触れる店になる。営業の根拠＝①店自身の2026年の情報：八代よかとこ物産館の公式サイト（yatsushiro-yokatoko.com）のお知らせに「八代よかとこ物産館は7/28に発生いたしました熊本地震の影響により当面の間9：00～15：00の営業とさせていただいておりましたが。9/11より8：00～19：00の通常営業となります」と掲げられている。あわせて②の裏づけとして、八代市の公式サイト「観光施設の再開情報（随時更新）」（2026年11月20日更新）が再開した施設の1番目に「八代よかとこ物産館（0965-32-3600）」を挙げている。②閉店していないことの確認（2026-11-28 実施）：「八代よかとこ物産館 閉店」（空白あり）と「八代よかとこ物産館閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、閉店の情報は無く、出てきたのは時短営業から通常営業に戻る案内（2026-09-10）と市の再開情報（2026-11-20）だった。「八代よかとこ物産館 移転」「同 リニューアル」でも移転の情報は無く、開業時（12月26日に新八代駅東側へオープン）の記事が出ただけだった。公式SNSはアカウント名そのものを読み、Instagram が「八代よかとこ物産館（@bussankan）」であることを確認した。 写真＝物産館の公式サイトの施設紹介ページに載る外観1点（562×375）を実物で確かめて採った。外観は、八代市観光サイト（一般社団法人DMOやつしろ）のスポットページの建物正面（1640×1080）に差し替えた。レストランの料理・客席の実写は、次の出どころを全部見ても1点も無かったため photo_urls は空にした＝①物産館の公式サイト（施設紹介に外観1点、あとは通販の商品写真） ②八代市観光ポータルサイト「きなっせやつしろ」 ③八代市観光サイト（一般社団法人DMOやつしろ）のスポットページ（外観1点） ④熊本県観光サイト「くまもっと」の教育旅行サイト（外観1点） ⑤フリーマガジン『ナイナイ』の店舗ページ（館内6点は惣菜・弁当の売り場と地場野菜の売り場で、レストランの客席でも定食でもないため外した） ⑥八代社交飲食業組合の食事処19店の一覧（よかとこは加盟していない） ⑦Yahoo! 画像検索（「八代よかとこ物産館 レストラン よかとこ定食」）で出た画像のホストは食べログ・トリップアドバイザー・八代連絡帳（個人ブログ）・地図サービスで、使ってよい出どころは熊本県観光サイトの外観1点だけだった。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-09-11（告知は 2026-09-10 の公式インスタグラム、公式サイトにも常時掲示）、八代よかとこ物産館の『通常営業開始のお知らせ』＝『7/28に発生いたしました熊本地震の影響により当面の間9：00〜15：00の営業とさせていただいておりましたが。9/11より8：00〜19：00の通常営業となります』。さらに八代市の公式サイト『観光施設の再開情報（随時更新）』（2026-11-20）の1番目にも挙がっている。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%85%AB%E4%BB%A3%E3%82%88%E3%81%8B%E3%81%A8%E3%81%93%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E4%B8%8A%E6%97%A5%E7%BD%AE%E7%94%BA4459-1%EF%BC%88%E5%85%AB%E4%BB%A3%E3%82%88%E3%81%8B%E3%81%A8%E3%81%93%E7%89%A9%E7%94%A3%E9%A4%A8%E5%86%85%EF%BC%89">Googleマップで開く</a>
+<div class="src">写真: 準備中 / 外観: 出典ページ / 参照元: <a href="https://yatsushiro-yokatoko.com/">八代よかとこ物産館 公式サイト。7月28日の熊本地震による時短営業から9月11日に8:00〜19:00の通常営業へ戻した告知、休館日2026-11-28 取得</a> / <a href="https://www.city.yatsushiro.lg.jp/kiji00326818/index.html">八代市 公式サイト「観光施設の再開情報（随時更新）」。再開した施設として八代よかとこ物産館を掲載（2026-11-20 更新。八代市のサイトは直接は403で読めないため Yahoo! JAPAN 検索の結果ページで本文と日付を確認）2026-11-28 取得</a> / <a href="https://kumamoto.guide/shugaku/programs/detail/315">熊本県観光サイト「くまもっと」教育旅行向け施設紹介 八代よかとこレストラン（八代よかとこ物産館内）。営業時間・定休日・よかとこ定食1,200円・とまとマーボ豆腐定食850円・収容50人2026-11-28 取得</a> / <a href="https://www.kinasse-yatsushiro.jp/spots/detail/74af81d2-43b0-484f-967f-fe2230f865be">八代市観光ポータルサイト「きなっせやつしろ」道の駅・物産館（八代よかとこ物産館ほか）。住所・営業時間2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/7">八代市観光サイト（一般社団法人DMOやつしろ）スポット 八代よかとこ物産館。住所・営業時間・定休日と外観の写真 2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/8246yokatokobussankan">八代・県南地域フリーマガジン『ナイナイ』店舗ページ 八代よかとこ物産館。電話・住所・営業時間・定休日と館内の写真（2020-10-10／2021-06-01 更新） 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-washoku-sasuga">
+<img class="hero" src="img/yatsushiro/yatsushiro-washoku-sasuga.jpg" alt="食菜工房さすが 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#1baf7a;">9</span>食菜工房さすが<span class="yomi">しょくさいこうぼう さすが</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">1977年創業の株式会社漱石（八代市横手新町）が2018年10月に開いた弁当・仕出しの店。法事、慶事、接待、会議、宴会、観光・イベント向けに会席膳やオードブルを届ける。和風・洋風・和洋折衷の弁当、会席膳、地元の食材を使った弁当を用途と価格帯から選べる。注文金額に応じて専用の配送車で無料配送し、現金・クレジットカード・PayPay・法人向けの請求書払いに対応する。変更とキャンセルは前日15時まで。箸やおしぼりは商品ごとに付く。2026年7月28日の令和8年熊本地震で休業していたが、公式サイトに「2026年12月1日（火）より通常営業を再開いたします」と掲示され、ウェブ注文は12月1日以降の届け・受け取り分から受け付けている。</div>
+<div class="sig"><b>一皿:</b>寿司御膳（寿司を主にした2,500円の会席弁当）／白露（はくろ）（2,900円の会席膳）／さすが特製 お正月オードブル（年末年始向けのオードブル。予約制）</div>
+<table class="info">
+<tr><th>営業時間</th><td>電話受付 9:00〜17:00。配達は八代エリア10:00〜18:00、宇城・熊本・芦北エリア11:00〜17:00。店舗受け取りは9:00〜17:00</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>熊本県八代市横手新町7番13号</td></tr>
+<tr><th>予約</th><td>予約制。電話 0965-37-6112（受付9:00〜17:00）または公式サイトのウェブ注文。予約は前日15時まで。変更・キャンセルも前日15時まで。 — <a href="tel:0965376112">☎ 0965-37-6112</a> ／ <a href="https://kumamoto-bentou.net/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で法事や会合の膳を引き受けてきた仕出しの店で、和食の章に「店で食べる」以外の選択肢を加えられる。営業の根拠＝①店自身の2026年の情報：公式サイト（kumamoto-bentou.net）の冒頭に「12月1日より通常営業を再開いたします ……令和8年熊本地震の影響により休業しておりましたが、2026年12月1日（火）より通常営業を再開いたします。WEBでのご注文は、12月1日以降のお届け・お受け取り分より承っております。11月中のお届けは承っておりませんので、ご了承ください。『さすが特製 お正月オードブル 2027』のご予約も受付中です」と掲示されている。運営会社の株式会社漱石のサイトにも「臨時休業のお知らせ」（2026年7月29日）として八代地区の金之助・山本食堂・のら家・食菜工房さすがの臨時休業が載っている。②閉店していないことの確認（2026-11-28 実施）：「食菜工房さすが 閉店」（空白あり）と「食菜工房さすが閉店」（詰めた形）を Yahoo! JAPAN 検索で引いたが、閉店の情報は無く、臨時休業（2026-07-29）と12月1日の営業再開の告知が出てきた。「食菜工房さすが 移転」では2022年の移転オープンの記録と運営会社の本社移転（2022-10-01）が出たが、現在の所在地は変わっていない。「同 リニューアル」では休業前の商品リニューアルの記録が出ただけ。公式SNSはアカウント名そのものを読み、Instagram が「食菜工房さすが（@kumamoto_bentou_sasuga）」、Facebook が「kumamotobentousasuga」であることを確認した。**取材時点（2026-11-28）では休業中で、2026年12月1日に通常営業を再開する**という点は本文にも書いた。 写真＝公式サイトの弁当・会席の写真5点（いずれも1500×1000）を実物で確かめて採った。外観は、次の出どころを全部見ても1点も無かった＝①公式サイト（弁当と会席の商品写真のみ） ②運営会社 株式会社漱石のサイト（店舗紹介は文字だけ） ③八代市観光ポータルサイトと八代市観光サイト（DMOやつしろ）のスポット196件（宅配・仕出しの店は載っていない） ④フリーマガジン『ナイナイ』（店舗ページは2020年のもので画像は商品写真） ⑤八代社交飲食業組合の食事処19店の一覧（加盟していない）。宅配と仕出しが主で店構えを見せる必要が無い業態なので、ext_urls は空のままにしている。 【令和8年熊本地震（2026年7月28日・八代市は震度6強）への対応】地震後の確認＝2026-08-18 と 2026-08-28（運営する株式会社漱石のおしらせ）、および公式サイトに現在掲示されている『2026年12月1日（火）より通常営業を再開いたします』の告知。漱石のおしらせには 2026-07-29『臨時休業のお知らせ』（金之助・山本食堂・のら家・食菜工房さすがの臨時休業）、2026-08-18『山本食堂についてのお知らせ』（山本食堂の建物は解体が決定）、2026-08-28『9月1日より通常営業｜金之助・のら家』が並ぶ。**同じ運営会社の「山本食堂 八代」は建物の解体が決まっており、ホットペッパーの掲載（2026/06/07 更新）が残っていても営業していないので、この章には入れていない。**</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%A3%9F%E8%8F%9C%E5%B7%A5%E6%88%BF%E3%81%95%E3%81%99%E3%81%8C%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%A8%AA%E6%89%8B%E6%96%B0%E7%94%BA7%E7%95%AA13%E5%8F%B7">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kumamoto-bentou.net）より引用 / 外観: 写真なし / 参照元: <a href="https://kumamoto-bentou.net/">食菜工房さすが 公式サイト。2026年12月1日からの通常営業再開の告知、電話受付時間・配達時間・配送エリア・支払い方法・前日変更の規定2026-11-28 取得</a> / <a href="https://www.soseki1977.com/news/">株式会社 漱石 おしらせ。臨時休業のお知らせ（2026-07-29）、山本食堂についてのお知らせ（2026-08-18）、9月1日より通常営業（2026-08-28）2026-11-28 取得</a> / <a href="https://www.soseki1977.com/">株式会社 漱石 公式サイト。1977年創業・熊本県内6店舗の居酒屋と特製弁当店2026-11-28 取得</a> / <a href="https://kumamoto-bentou.net/company">食菜工房さすが 公式サイト 会社概要。株式会社漱石・1977年創業・2007年1月法人設立・2018年10月に食菜工房さすが開店・所在地 〒866-0875 八代市横手新町7番13号 2026-11-28 取得</a></div>
+</div></div>
+<h2 id="s-sakana">八代海の魚・寿司・海鮮</h2>
+<div class="card" id="c-yatsushiro-sakana-munehiro">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-munehiro.jpg" alt="いけす料理 宗弘 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-munehiro_exterior.jpg" alt="いけす料理 宗弘 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">10</span>いけす料理 宗弘<span class="yomi">いけすりょうり　むねひろ</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">社長が漁師と魚市場の仲買人を兼ね、自社漁船「馨丸」と自社活魚車、店内の巨大いけすで八代海一円の魚を生かしたまま運ぶ。いけすにはかわはぎ、呼子やりいか、伊勢海老、くえ、ひらめ、車海老、あわびなどが入り、注文を受けてから締める。席は1階がカウンターと和個室（テーブル席8〜16名、掘り床テーブル8〜12名）、1階の「はなれ」が約120名、2階の宴会場が20〜100名。全席禁煙で専用喫煙室がある。2011年に現在地へ移り、2026年10月に移転15周年を迎えた。2026年7月の令和8年熊本地震でいけすの約3分の1が壊れ、約10トンの海水が店内に流れ込んだが、8月6日に営業を再開している。和食のほか洋食・ハンバーグ・海鮮パスタも出す。</div>
+<div class="sig"><b>一皿:</b>いけすもの（時価。かわはぎ・呼子やりいか・伊勢海老・くえ・ひらめ・車海老などを注文後に締めて造りや煮付けにする）／刺身定食〈宗弘名物〉（小鉢・茶碗蒸し・白ご飯・味噌汁・漬物付き。ご飯のおかわり1杯まで無料）／八代海御膳（地元の魚を中心に仕立てた御膳）</div>
+<table class="info">
+<tr><th>営業時間</th><td>昼 11:30〜14:30（オーダーストップ14:00）／夜 17:00〜21:30（オーダーストップ20:30）。日曜・祝日の夜は21:00まで</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町3丁目2-26</td></tr>
+<tr><th>予約</th><td>電話（0965-33-2730）のほか、公式サイトの「予約お申し込み」「団体予約お申し込み」フォームから。宴会・法事・祝い会席は要予約で、松花堂弁当と鉢盛りも要予約 — <a href="tel:0965332730">☎ 0965-33-2730</a> ／ <a href="https://munehiro.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>社長自身が漁師で自社漁船と自社活魚車を持ち、店内の大型いけすで八代海の活魚をそのまま出す、八代でもっとも八代海の魚らしい店なのでこの章の筆頭に入れた。営業確認①＝公式サイトのお知らせに「2027年宗弘特製おせち予約開始」（2026年11月1日）、「八代『いけす料理 宗弘』復興プロジェクト」（2026年10月17日）、「８月６日（木）本日より営業再開」（2026年8月6日）があり、店自身の2026年の情報を確認（2026-11-28 取得）。営業確認②＝(1)「いけす料理宗弘 閉店」を詰めた形と「いけす料理 宗弘 閉店」の空白ありの両方で検索し、閉店情報は無く、出てくるのは同店自身の営業再開の告知と地震被害の報道のみ (2)公式SNSのアカウント名はInstagram／Threadsの「いけす料理 宗弘（@yatusiro.munehiro）」とFacebookページ「いけす料理 宗弘」として実在 (3)「宗弘 八代 移転」「宗弘 八代 リニューアル」でも各1回ずつ検索し、2011年の現在地への移転（2026年10月に移転15周年記念祭）とホームページのリニューアル（2025年8月12日）の記載のみで、新たな移転や閉店はなし。いずれも 2026-11-28 実施。 地震後の確認＝2026年11月1日　公式サイトのお知らせ「2027年宗弘特製おせち予約開始」（ほかに2026年10月17日「復興プロジェクト」、2026年8月6日「本日より営業再開」）。いずれも令和8年熊本地震（2026年7月28日）より後の、店自身の発信。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%81%91%E3%81%99%E6%96%99%E7%90%86%20%E5%AE%97%E5%BC%98%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA3%E4%B8%81%E7%9B%AE2-26">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（munehiro.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://munehiro.co.jp/2027%e5%b9%b4%e5%ae%97%e5%bc%98%e7%89%b9%e8%a3%bd%e3%81%8a%e3%81%9b%e3%81%a1%e4%ba%88%e7%b4%84%e9%96%8b%e5%a7%8b/">公式サイト お知らせ「2027年宗弘特製おせち予約開始」（2026年11月1日）で営業中を確認 2026-11-28 取得</a> / <a href="https://munehiro.co.jp/%e5%85%ab%e4%bb%a3%e3%80%8c%e3%81%84%e3%81%91%e3%81%99%e6%96%99%e7%90%86-%e5%ae%97%e5%bc%98%e3%80%8d%e5%be%a9%e8%88%88%e3%83%97%e3%83%ad%e3%82%b8%e3%82%a7%e3%82%af%e3%83%88/">公式サイト お知らせ「八代『いけす料理 宗弘』復興プロジェクト」（2026年10月17日。地震被害と8月6日の営業再開）2026-11-28 取得</a> / <a href="https://munehiro.co.jp/menu/">公式サイト「おしながき」（会席料理・いけすもの・寿司・定食の内容と価格）2026-11-28 取得</a> / <a href="https://munehiro.co.jp/store/">公式サイト「店内ご案内」（席構成・収容人数）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/product/munehiro/">くまもとオンライン（地域メディア）店舗専用ページ（住所・電話・営業時間・定休日・自社漁船といけす）2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/178">八代市観光サイト（一般社団法人DMOやつしろ）スポット「宗弘」（住所・営業時間・外観写真）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-issei">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-issei.jpg" alt="旬魚季彩 一誠 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-issei_exterior.jpg" alt="旬魚季彩 一誠 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">11</span>旬魚季彩 一誠<span class="yomi">しゅんぎょきさい　いっせい</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">2012年開業。代表は八代生まれ八代育ちの一司誠二さんで、10代で料理の道に入り20年以上になる。魚を中心に季節の食材を使う和食の店。総席数40席で、個室・座敷・掘りごたつ・カウンターがあり、最大27名の個室で宴会ができる。飲み放題付きのコースは5,000円から。支払いはクレジットカード（VISA・マスター・アメックス・DINERS・JCB・Discover）とPayPay・d払い・au PAYが使える。全席喫煙可で喫煙専用室はない。弁当のテイクアウトは専用電話090-4994-1717（受付10:00〜13:00）で予約し、受け渡しは11:00〜13:00と17:30〜20:00。2026年7月の令和8年熊本地震で一時休業したが、8月12日の昼から営業を再開した。</div>
+<div class="sig"><b>一皿:</b>一誠お造り盛り合わせ（3,850円。九州各地と地元の旬魚を盛り合わせる）／かわはぎ活き造り（3,850円〜。注文後に捌く活き造り）／熊本郷土料理の単品（一文字ぐるぐる440円、辛子れんこん550円、太平燕660円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:30〜14:30（料理オーダーストップ13:30／ドリンク14:00）／17:30〜22:00（料理オーダーストップ21:00／ドリンク21:30）。昼はテイクアウトの予約の入り具合で12時開店になる日がある</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1丁目10-44</td></tr>
+<tr><th>予約</th><td>電話（0965-31-0700、予約受付10:00〜18:00）、ホットペッパーグルメのネット予約、公式サイトからのネット予約フォーム。テイクアウトの弁当は090-4994-1717（10:00〜13:00）で、一部は前日までの予約が必要 — <a href="tel:0965310700">☎ 0965-31-0700</a> ／ <a href="http://shungyokisai-issei.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>店名のとおり旬の魚を主役にした和食店で、天草アジやかわはぎの活き造りなど八代・天草の魚を一品で頼める。地元の郷土料理も揃うのでこの章に入れた。営業確認①＝ホットペッパーグルメの店舗ページが「2025/06/07 更新」（店が出す掲載情報の更新日）。あわせて公式Instagram（@_issei1717）の2026年8月7日の投稿「こんにちは！一誠です　地震の影響で現在は閉めておりますが　8月12日の昼から営業再開します！」をYahoo!検索の結果ページで確認（2026-11-28 取得）。営業確認②＝(1)「旬魚季彩一誠 閉店」を詰めた形と「旬魚季彩 一誠 閉店」の空白ありの両方で検索し、閉店情報は無く、出てくるのは同店自身の営業再開の告知のみ (2)公式SNSのアカウント名はInstagram「@_issei1717」（公式サイトからリンク）として実在 (3)「一誠 八代 移転」「一誠 八代 リニューアル」でも各1回ずつ検索し、移転・リニューアルの情報はなし。いずれも 2026-11-28 実施。 地震後の確認＝2026年8月7日　公式Instagram（@_issei1717）の投稿「地震の影響で現在は閉めておりますが　8月12日の昼から営業再開します！」（令和8年熊本地震より後の店自身の発信）。補強として、ホットペッパーグルメの店舗ページに2026年10月31日のランチ来店の口コミがあり、10月末時点で営業していたことも確認した（口コミは第三者の情報なので条件①には数えない）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%97%AC%E9%AD%9A%E5%AD%A3%E5%BD%A9%20%E4%B8%80%E8%AA%A0%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1%E4%B8%81%E7%9B%AE10-44">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（shungyokisai-issei.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003388046/">ホットペッパーグルメ 店舗ページ（2025/06/07 更新。住所・営業時間・席数・支払い方法）2026-11-28 取得</a> / <a href="http://shungyokisai-issei.com/menu.html">公式サイト「単品メニュー」（品名と税込価格）2026-11-28 取得</a> / <a href="http://shungyokisai-issei.com/company.html">公式サイト「お店紹介」（住所・電話・テイクアウト予約の電話と時間・営業時間）2026-11-28 取得</a> / <a href="https://www.kyugas.co.jp/pickup/6181/">九州ガス「旬魚季彩一誠 #1 八代のアーケード商店街に店舗を構える居酒屋」（取材記事。2012年開業・代表の経歴）2026-11-28 取得</a> / <a href="https://yatsushiro-guide.com/spot/179">八代市観光サイト（一般社団法人DMOやつしろ）スポット「一誠」（住所・営業時間・外観写真）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-ichigyoichie">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-ichigyoichie.jpg" alt="鮮魚商 一魚一恵 表参道店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-ichigyoichie_exterior.jpg" alt="鮮魚商 一魚一恵 表参道店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">12</span>鮮魚商 一魚一恵 表参道店<span class="yomi">せんぎょしょう　いちぎょいちえ　おもてさんどうてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2018年創業の鮮魚店。魚屋稼業30年の店主がその日の市場で気に入った魚だけを仕入れ、良い魚が入らない日は店を開けないこともある。2024年7月に八代市松江城町へ「表参道店」を開き、鮮魚の店売りに加えて刺身盛り、手づくり惣菜、日替わり弁当、イートインを併設した。イートインは午前11時からのランチで海鮮丼や焼き魚定食を出し、夜は予約制で酒も飲める。市内の多くの飲食店にも魚を卸している。鏡町の店（鏡店）は臨時休業中。その日の入荷はInstagramで知らせるので、遠方から行くときは事前に電話で営業状況を確かめるよう店が案内している。2026年7月の令和8年熊本地震で被災し、8月18日に営業を再開した。</div>
+<div class="sig"><b>一皿:</b>海鮮丼（1,620円。その日に揚がった地魚を盛る一番人気）／お造り盛り合わせ（人数と予算に応じて仕立てる。要予約）／日替わり弁当・ハレの日弁当（手づくり惣菜を詰めた弁当。行事用は事前に相談）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜18:00（イートインの予約が入っている日は21:00まで）</td></tr>
+<tr><th>定休日</th><td class="off">不定休。時化（しけ）で良い魚が入らない日は臨時休業することがある</td></tr>
+<tr><th>住所</th><td>熊本県八代市松江城町3-22 1F</td></tr>
+<tr><th>予約</th><td>電話（0965-80-3180）。夜のイートイン（〜21:00）は予約制。お造り盛り・オードブル・弁当も事前に電話で予約し、配達も相談できる — <a href="tel:0965803180">☎ 0965-80-3180</a> ／ <a href="https://kumaon.kumamoto.jp/product/ichigyo-ichie/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>「今日揚がった魚を、今日、食べる」を掲げる八代の鮮魚商で、売り場の奥でその日の地魚の海鮮丼や刺身定食を食べられる。八代海の魚をいちばん素のまま出す店なのでこの章に入れた。営業確認①＝公式Instagram（@ichigyo.ichie）の投稿が2026年11月16日・11月15日・11月14日・11月12日・11月8日とYahoo!検索の結果ページに日付つきで出ており、店自身の2026年の情報を確認（2026-11-28 取得）。営業確認②＝(1)「一魚一恵 閉店」を空白ありと「鮮魚商一魚一恵 閉店」の詰めた形の両方で検索し、閉店情報は無く、出てくるのは同店自身の臨時休業・営業の投稿のみ (2)公式SNSのアカウント名はInstagram「一魚一恵（@ichigyo.ichie）」、Facebook「鮮魚商 一魚一恵」として実在 (3)「一魚一恵 八代 移転」「一魚一恵 八代 リニューアル」でも各1回ずつ検索し、2024年7月の表参道店の新規出店と店内トイレの改修の記載のみで、閉店や住所の変更はなし（鏡店が臨時休業中であることは店のInstagramプロフィールに明記）。いずれも 2026-11-28 実施。 地震後の確認＝2026年11月16日　公式Instagram（@ichigyo.ichie）の投稿（11月15日・14日・12日・8日にも投稿あり）。令和8年熊本地震より後の店自身の発信。地震直後の2026年7月29日には同アカウントが「鮮魚商一魚一恵もしばらくは営業出来そうにありません」と出していたが、8月18日に営業を再開している。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%AE%AE%E9%AD%9A%E5%95%86%20%E4%B8%80%E9%AD%9A%E4%B8%80%E6%81%B5%20%E8%A1%A8%E5%8F%82%E9%81%93%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9D%BE%E6%B1%9F%E5%9F%8E%E7%94%BA3-22%201F">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kumaon.kumamoto.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://kumaon.kumamoto.jp/product/ichigyo-ichie/">くまもとオンライン（地域メディア）店舗専用ページ「八代市の鮮魚店 一魚一恵【公式】」（住所・電話・営業時間・定休日・駐車場・取扱内容）2026-11-28 取得</a> / <a href="https://www.instagram.com/ichigyo.ichie/">公式Instagram（@ichigyo.ichie）2026年11月16日・11月15日・11月14日の投稿をYahoo!検索の結果ページで確認し、営業中と判断 2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/%e5%9c%b0%e5%9f%9f%e3%81%ae%e5%8b%95%e3%81%8d/">くまもとオンライン「八代市の魚屋さん『一魚一恵』がお魚買って食事もできる新店舗」（2024年7月17日付。表参道店の開店）2026-11-28 取得</a> / <a href="https://www.kyugas.co.jp/pickup/">九州ガス「一魚一恵 表参道店#3 魚屋でビールケースに座りながら味わう海鮮丼」（取材記事。海鮮丼の税込価格）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-satsumaya">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-satsumaya.jpg" alt="寿司さつまや 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-satsumaya_exterior.jpg" alt="寿司さつまや 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">13</span>寿司さつまや<span class="yomi">すし　さつまや</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">創業80年以上の寿司店。3代目の店主は大阪と熊本市内で修行し、4代目となる息子は東京・築地で修行した。もとは八代駅前、のちに八代市萩原町にあり、現在は永碇町に店を構える。席はカウンター5席と座敷20席で、座敷があるので家族連れでも使いやすい。予約は電話のみで、ネット予約は受け付けていない。毎年10月からおせちの予約を受け付け、配達もする（配達料は一律1,000円税込）。節分の恵方巻きも予約を受ける。価格表を公開していないため、予算は電話で確かめてから行くのが確実。</div>
+<div class="sig"><b>一皿:</b>にぎり寿司（築地で修行した4代目が握る江戸前の仕事）／寿司定食（座敷で食べられる昼の定食）／おせち料理（三段重29,000円・二段重22,000円。10月から予約受付、配達あり）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜14:00／17:00〜21:30（フリーマガジン『ナイナイ』の店舗ページ。ホットペッパーグルメの「さつま屋」の掲載では夜を21:00までとしており、記載が揃っていないので電話での確認を）</td></tr>
+<tr><th>定休日</th><td class="off">水曜日・第3木曜日（公式Instagramのプロフィール）</td></tr>
+<tr><th>住所</th><td>熊本県八代市永碇町994-1</td></tr>
+<tr><th>予約</th><td>電話（0965-34-1810）のみ。ネット予約・DMでの予約は受け付けていない。おせちと恵方巻きも電話で予約する — <a href="tel:0965341810">☎ 0965-34-1810</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で創業80年以上、3代目と築地帰りの4代目が握る江戸前の寿司店で、チェーンではない個人店の代表としてこの章に入れた。営業確認①＝公式Instagram（@sushi__satsumaya）の2026年10月26日の投稿「今月よりおせちのご予約が始まりました。配達には配達料を頂くことになりました。…おせち3段 29,000円　おせち2段 22,000円」をYahoo!検索の結果ページで確認。同じアカウントが2025年10月4日（3段26,000円・2段20,000円）、2023年11月6日にも同趣旨の投稿をしており、同一店の継続投稿であることも確認（2026-11-28 取得）。営業確認②＝(1)「寿司さつまや 閉店」の詰めた形と「寿司 さつまや 八代 閉店」の空白ありの両方で検索し、八代の同店の閉店情報は無し（検索に出る「さつまや」の閉店は神奈川県藤沢市の別店・東京都広尾の別店・杉並区阿佐ヶ谷の別店） (2)公式SNSのアカウント名は「寿司さつまや（@sushi__satsumaya）」として実在し、プロフィールに「熊本県八代市永碇町994-1／0965-34-1810／予約は電話のみ／定休日 水曜日・第3木曜日」と出る (3)「さつまや 八代 永碇町 移転」「さつまや 八代 リニューアル」でも各1回ずつ検索し、八代市萩原町1-6-25から現在地の永碇町994-1へ移った旨の記載のみで、以後の移転はなし。いずれも 2026-11-28 実施。 地震後の確認＝2026年10月26日　公式Instagram（@sushi__satsumaya）の投稿「今月よりおせちのご予約が始まりました。…おせち3段 29,000円　おせち2段 22,000円」。令和8年熊本地震（2026年7月28日）より後の、店自身の発信。 写真が0本のまま残す判断について＝差し替え候補の「みはな水産」（八代市本町1-4-5・海鮮居酒屋）は公式Instagram（@mihanasuisan）の2026年11月19日・11月13日の投稿で条件①②とも満たすが、写真は公式ページの1枚しか取れなかった（ホットペッパーの掲載画像は全部「八代市の居酒屋のお店」推薦枠に出る他店の写真、八代市観光サイトのスポット196件にも きなっせ の連載にも掲載なし）。どちらも0〜1本のため、創業80年以上で4代目が築地で修行した寿司店であるこちらを残した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%AF%BF%E5%8F%B8%E3%81%95%E3%81%A4%E3%81%BE%E3%82%84%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%B0%B8%E7%A2%87%E7%94%BA994-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（nainai.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/sushi__satsumaya/">公式Instagram（@sushi__satsumaya）2026年10月26日投稿（おせちの価格と配達料）をYahoo!検索の結果ページで確認 2026-11-28 取得</a> / <a href="https://www.instagram.com/sushi__satsumaya/">同アカウントのプロフィール（住所・電話・席数・定休日・予約は電話のみ）2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/susisatumaya">フリーマガジン『ナイナイ』店舗ページ「寿司 さつまや」（住所・電話・営業時間・定休日・駐車場・店内と外観の写真。2020年12月19日付）2026-11-29 取得</a> / <a href="https://nainai.co.jp/shop/sushi-satsumaya">フリーマガジン『ナイナイ』店舗ページ「寿司さつまや」（外観・カウンター席・座敷の写真。2020年6月9日付）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-jijiya-matsue">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-jijiya-matsue.jpg" alt="海鮮特急レーン 寿司じじや 八代松江店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-jijiya-matsue_exterior.jpg" alt="海鮮特急レーン 寿司じじや 八代松江店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">14</span>海鮮特急レーン 寿司じじや 八代松江店<span class="yomi">かいせんとっきゅうれーん　すしじじや　やつしろまつえてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">熊本から始まった寿司店「じじや」が営む、注文した寿司が専用レーンで席まで届く店。魚・酢飯・海苔・だしは熊本県産を中心に選んでいる。支払いはクレジットカードとQRコード決済に対応。持ち帰りは、定番セットなら予約サイトで受け取りの2日前まで24時間受け付け、電話と店頭でも注文できる。単品のネタを選ぶ持ち帰りは電話と店頭のみで、折り箱代は別にかかる。持ち帰りは全品わさび抜きで用意し、袋わさびを別に付けられる。2026年7月の令和8年熊本地震で被害を受け、8月24日に営業を再開した。同じ八代市内の八代店は被害が大きく2026年8月25日付で閉店したが、この八代松江店と八代臨港線店は通常営業に戻っている。</div>
+<div class="sig"><b>一皿:</b>市場直送のにぎり（たい345円・ぶり345円・あじ194円）／本まぐろ三種（大トロ810円・中トロ594円・上赤身561円）／持ち帰りセット「渦潮」（全22貫3,132円。やりいか・たい・ぶり・サーモン・大えびなど11種を2貫ずつ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜22:00（都合により変更になる場合がある）</td></tr>
+<tr><th>定休日</th><td class="off">公式サイトに定休日の記載がなく未確認。来店前に電話での確認を</td></tr>
+<tr><th>住所</th><td>熊本県八代市松江町504-1</td></tr>
+<tr><th>予約</th><td>店内飲食の予約の可否は公式サイトに記載がなく未確認。持ち帰りは公式の予約サイト（受け取りの2日前まで・24時間受付。定番セットのみ）、電話（0965-45-9066）、店頭で受け付ける — <a href="tel:0965459066">☎ 0965-45-9066</a> ／ <a href="https://jijiya.jp/store-detail/jijiya_yatsushiromatsue/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で家族連れが気軽に寿司を食べられる店として入れた。熊本・福岡・宮崎・鹿児島だけの地域ブランドで全国チェーンではなく、魚・酢飯・海苔・だしに熊本県産を中心に使う点がこの章の趣旨に合う。営業確認①＝運営会社の公式サイトのお知らせ「寿司じじや 八代店 閉店のお知らせ」（2026年8月25日更新）に「近隣の寿司じじや 八代臨港線店・八代松江店は通常営業再開しております」と店自身が明記しており、八代松江店が営業中であることを確認。同サイトのニュースは2026年11月27日付まで更新されている（2026-11-28 取得）。営業確認②＝(1)「寿司じじや八代松江店 閉店」の詰めた形と「寿司じじや 八代松江店 閉店」の空白ありの両方で検索し、閉店したのは八代店であり八代松江店は通常営業中と公式サイトが告知していることを確認 (2)公式SNSのアカウント名は店舗単位で「寿司じじや 八代松江店（@shushijijiya_yatsushiro_matsue）」として実在 (3)「寿司じじや 八代松江店 移転」「寿司じじや 八代松江店 リニューアル」でも各1回ずつ検索し、移転の情報はなく、2026年9月24日の『じじエール』など全ブランドの取り組みの記載のみ。いずれも 2026-11-28 実施。 地震後の確認＝2026年8月25日　運営会社の公式サイトのお知らせ「寿司じじや 八代店 閉店のお知らせ」で「近隣の寿司じじや 八代臨港線店・八代松江店は通常営業再開しております」と店自身が明記。同サイトのニュースは2026年11月27日付まで更新されている。いずれも令和8年熊本地震より後。なお同じ八代市内の八代店は地震の被害で閉店しており、この章に入れたのは八代松江店である。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%AE%AE%E7%89%B9%E6%80%A5%E3%83%AC%E3%83%BC%E3%83%B3%20%E5%AF%BF%E5%8F%B8%E3%81%98%E3%81%98%E3%82%84%20%E5%85%AB%E4%BB%A3%E6%9D%BE%E6%B1%9F%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9D%BE%E6%B1%9F%E7%94%BA504-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（jijiya.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://jijiya.jp/store-detail/jijiya_yatsushiromatsue/">公式サイト 八代松江店の店舗ページ（住所・電話・営業時間・支払い方法）2026-11-28 取得</a> / <a href="https://jijiya.jp/2300/">公式サイト お知らせ「寿司じじや 八代店 閉店のお知らせ」（2026年8月25日更新。八代松江店・八代臨港線店は通常営業再開と明記）2026-11-28 取得</a> / <a href="https://jijiya.jp/603/">公式サイト「【じじや】テイクアウトメニューはこちら」（品名と税込価格・注文方法）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-toraya">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-toraya.jpg" alt="とらや蒲鉾店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-toraya_exterior.jpg" alt="とらや蒲鉾店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">15</span>とらや蒲鉾店<span class="yomi">とらやかまぼこてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">1969年創業。日奈久温泉でちくわを作って売り歩いたのが始まりで、現在は3代目の島龍太郎さんが営む。イトヨリダイなどの高級白身魚のすり身を使い、上品な色合いのちくわに仕上げる。看板のまる天は創業者の島昭一さんが研究の末にたどり着いた品。ほかにちぎり天、チーズ天、熊本名物のサラダちくわ、モッツァレラチーズちくわ、アスパラちくわ、納豆ちくわなどの惣菜ちくわを揚げたてで買え、温泉街の食べ歩きに向く。八代市のふるさと納税の返礼品にもなっている。業務用の取引は小ロットからメールと電話で相談できる。2026年7月の令和8年熊本地震で本店が被災して工場のちくわ製造が止まったが、断水が復旧した8月12日に営業を再開し、2026年11月11日時点で店頭販売は通常どおりに戻っている。</div>
+<div class="sig"><b>一皿:</b>日奈久ちくわ（5本700円。イトヨリダイなどの白身魚のすり身を竹に巻いて焼いたもの）／まる天（5枚750円。高級白身魚で作る、創業当時からの看板の揚げ天）／ちぎり天（1パック700円。手でちぎって揚げた天。ピリ辛もある）</div>
+<table class="info">
+<tr><th>営業時間</th><td>9:00〜18:00（公式Instagram 2026年11月11日の投稿。公式サイトは店舗案内に7:00〜19:00、トップページに8:00〜18:00と別の時間を載せており、記載が揃っていないので電話での確認を）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>熊本県八代市日奈久上西町327</td></tr>
+<tr><th>予約</th><td>予約不要の店頭販売。公式オンラインショップで通信販売を受け付け、業務用の取引は小ロットから電話（0965-38-0179）またはメール（info@tora-ya.net）で相談できる — <a href="tel:0965380179">☎ 0965-38-0179</a> ／ <a href="https://www.tora-ya.net/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>日奈久（ひなぐ）のちくわは八代海の魚を使う八代の名物で、この章の対象に入る。とらやは創業50年を超える日奈久ちくわの老舗で、温泉街で揚げたてを買え、通信販売もしているので入れた。営業確認①＝公式Instagram（@toraya179）の2026年11月11日の投稿「いつもとらや蒲鉾店をご愛顧いただきありがとうございます。長らく、不安定な営業体制でご迷惑をおかけしました。…おかげさまで、店頭での販売も再開しておりますので…通常通りAM9：00〜PM18：00まで」をYahoo!検索の結果ページで確認。同アカウントは2026年10月27日にも営業の告知を出している（2026-11-28 取得）。営業確認②＝(1)「とらや蒲鉾店 閉店」の詰めた形と「とらや 蒲鉾店 日奈久 閉店」の空白ありの両方で検索し、閉店情報は無く、出てくるのは同店自身の営業再開の告知 (2)公式SNSのアカウント名はInstagram「とらや（@toraya179）」として実在し、プロフィールに「『とらや蒲鉾店』三代目　日奈久名産ちくわ、ちぎり天等の製造〜販売　熊本県八代市ふるさと納税返礼品」と出る (3)「とらや 日奈久 移転」「とらや蒲鉾店 リニューアル」でも各1回ずつ検索し、移転の情報はなく、地震後の営業体制の変更の告知のみ。いずれも 2026-11-28 実施。 地震後の確認＝2026年11月11日　公式Instagram（@toraya179）の投稿「長らく、不安定な営業体制でご迷惑をおかけしました。…おかげさまで、店頭での販売も再開しておりますので…通常通りAM9：00〜PM18：00まで」。令和8年熊本地震より後の店自身の発信（同アカウントは2026年10月27日にも営業の告知）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%89%E3%82%84%E8%92%B2%E9%89%BE%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%97%A5%E5%A5%88%E4%B9%85%E4%B8%8A%E8%A5%BF%E7%94%BA327">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（nainai.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/toraya179/">公式Instagram（@toraya179）2026年11月11日の投稿（店頭販売の再開と営業時間）をYahoo!検索の結果ページで確認 2026-11-28 取得</a> / <a href="https://www.tora-ya.net/shop.html">公式サイト「店舗案内」（創業1969年・代表者・住所・電話・駐車場・アクセス）2026-11-28 取得</a> / <a href="https://www.tora-ya.net/category/5/">公式オンラインショップ 商品カテゴリ（日奈久ちくわ・ちぎり天・まる天・厳選セットの税込価格）2026-11-28 取得</a> / <a href="http://chikuwan.iinaa.net/HinaguChikuwa.html">ちくワン日奈久支部（運営：湯の里日奈久振興会）「日奈久ちくわ」のページ（とらやの使用魚種・商品・営業時間9:00〜18:00・不定休）2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/toraya-kamabokoten">フリーマガジン『ナイナイ』店舗ページ「とらや蒲鉾店」（ちくわ・ちぎり天・チーズ天の写真）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-katayama">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-katayama.jpg" alt="片山蒲鉾店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-katayama_exterior.jpg" alt="片山蒲鉾店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">16</span>片山蒲鉾店<span class="yomi">かたやまかまぼこてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">1921年（大正10年）に先々代が創業し、3代にわたって日奈久ちくわを作ってきた老舗。代表は片山新一郎さん。スケトウダラのすり身に、近海で獲れたハモとグチを生の魚から捌いて合わせるのが特徴で、魚の風味がはっきり出る。ほかに「鬼嫁が作った」というおにマヨ（玉ねぎ・人参・マヨネーズ入り）や、チーズ・ごぼうの「ちっちゃい天」シリーズ、ボリュームのある丸天があり、年末には蒲鉾も並ぶ。2026年7月の令和8年熊本地震で被災して製造が止まったが、約2週間後に製造を再開した。断水が続いた時期に店の前で弁当を売り、名物のちくわを無料で配ったことでも地元に知られる。店頭販売のみで、価格は店が公開している一次情報に見当たらず未確認。</div>
+<div class="sig"><b>一皿:</b>日奈久ちくわ（スケトウダラのすり身に八代海で獲れたハモとグチを生から捌いて合わせたちくわ）／おにマヨ（玉ねぎ・人参・マヨネーズ入りの揚げ天）／ちっちゃい天（チーズ・ごぼうなどの小さな揚げ天。おやつやつまみ向き）</div>
+<table class="info">
+<tr><th>営業時間</th><td>8:00〜17:00（ちくワン日奈久支部のサイト）。フリーマガジン『ナイナイ』の店舗ページは7:00〜19:00としており、記載が揃っていないので電話での確認を</td></tr>
+<tr><th>定休日</th><td class="off">水曜日</td></tr>
+<tr><th>住所</th><td>熊本県八代市日奈久上西町499-3</td></tr>
+<tr><th>予約</th><td>予約不要の店頭販売 — <a href="tel:0965380045">☎ 0965-38-0045</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>日奈久ちくわの中で唯一「八代海産のハモを生魚から捌いて合わせる」と明記している店で、まさに八代海の魚を使った名物なのでこの章に入れた。創業105年の老舗である点も、とらや（創業1969年）と役割が分かれる。営業確認①＝クラウドファンディングのプロジェクトページ「創業105年　受け継がれてきた『日奈久ちくわ』をこれからも」が、片山蒲鉾店の代表・片山新一郎さん本人の文章として2026年11月25日ごろ公開され、「その後、懸命な復旧作業を進め、何とか営業を再開することができました」と店自身が現状を書いている。Yahoo!検索の結果ページで本文冒頭と日付を確認（2026-11-28 取得。ページ本体はこの実行環境からは地域制限で開けず、HTTP 403）。営業確認②＝(1)「片山蒲鉾店 閉店」の詰めた形と「片山かまぼこ店 日奈久 閉店」の空白ありの両方で検索し、閉店情報は無く、出てくるのは営業再開の記事のみ（2026年8月18日に製造再開） (2)公式SNSは見当たらず対象なし。これは閉店の証拠ではない (3)「片山蒲鉾店 移転」「片山蒲鉾店 リニューアル」でも各1回ずつ検索し、移転の情報はなく、地震からの復旧の記載のみ。いずれも 2026-11-28 実施。 地震後の確認＝2026年11月25日ごろ　クラウドファンディングのプロジェクトページ（片山蒲鉾店 代表 片山新一郎さん名義）の本文「その後、懸命な復旧作業を進め、何とか営業を再開することができました」。令和8年熊本地震より後の店自身の発信。 さらに地震後の確認の補強として、八代市公式Instagram「きなっせ」の連載『やつしろ元気の出るごはん』第40回「日奈久駅前ちくわ×片山蒲鉾店」（2026年10月29日）があり、市職員が訪ねた取材記事として令和8年熊本地震より後の日付で当店を紹介している（2026-11-29 取得）。 料理・店内の写真は2本しか取れず、手引きの下限3本に届かない。当たった出どころは①店の公式サイト（『ナイナイ』に載っていた https://www.katayama-chikuwa.com/ は名前が引けず接続できない） ②公式SNS（存在しない） ③代表名義のクラウドファンディング（HTTP 403で開けない） ④ちくワン日奈久支部のサイト ⑤フリーマガジン『ナイナイ』の店舗ページ ⑥八代市観光サイト（DMOやつしろ）のスポット196件（掲載なし） ⑦八代市公式観光ポータル きなっせやつしろ（店ごとのページが無い） ⑧八代市公式Instagram「きなっせ」の連載（第40回で取材はされているが画像の直URLが取れない） ⑨八代社交飲食業組合の19店（非加盟）の全部で、実写はこの2本と外観2本だけだった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%89%87%E5%B1%B1%E8%92%B2%E9%89%BE%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%97%A5%E5%A5%88%E4%B9%85%E4%B8%8A%E8%A5%BF%E7%94%BA499-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（nainai.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.glocal-cf.com/project/katayamakamaboko">クラウドファンディング「創業105年　受け継がれてきた『日奈久ちくわ』をこれからも」（片山蒲鉾店 代表 片山新一郎さん名義。2026年11月25日ごろ公開、営業再開を記載）をYahoo!検索の結果ページで確認 2026-11-28 取得。ページ本体はこの環境から403で開けない</a> / <a href="http://chikuwan.iinaa.net/HinaguChikuwa.html">ちくワン日奈久支部（運営：湯の里日奈久振興会）「日奈久ちくわ」のページ（大正10年創業・使用魚種・商品・営業時間8:00〜17:00・水曜休）2026-11-28 取得</a> / <a href="https://www.instagram.com/kinatsuse/">八代市公式Instagram「きなっせ」（@kinatsuse）連載『やつしろ元気の出るごはん』第40回 日奈久駅前ちくわ×片山蒲鉾店（2026年10月29日）をYahoo!検索の結果ページで確認 2026-11-29 取得</a> / <a href="https://nainai.co.jp/shop/yuugenngaisixyakatayamakamabokotenn">フリーマガジン『ナイナイ』店舗ページ「（有）片山蒲鉾店」（住所・電話・営業時間7:00〜19:00・定休日水曜日・駐車場・店頭と店内の写真。2021年1月付）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-ebisuya">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-ebisuya.jpg" alt="和食処 恵比寿家 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-ebisuya_exterior.jpg" alt="和食処 恵比寿家 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">17</span>和食処 恵比寿家<span class="yomi">わしょくどころ　えびすや</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">母の代から続く和食料理店を2代目が受け継いだ店。付き合いの長い魚河岸から魚介を仕入れ、店内のいけすに入れて注文を受けてから調理するので、活き造りが頼める。メニューに載らない旬の魚介が入ることもあり、店頭で確認するよう案内している。熊本地鶏「天草大王」や馬刺しなどの郷土料理、パスタなどの洋食もある。席は60席でカウンター8席と座敷52席、掘りごたつの個室があり、50名から貸切にできる。支払いはJCB・アメリカン・エキスプレス・ダイナース・ビザ・マスターカード・銀聯カードが使える。予約なしだと席が埋まっていて案内できないことがあるため、事前の電話予約が確実。</div>
+<div class="sig"><b>一皿:</b>魚の活き造り（店内のいけすの魚介を注文後に捌く。入荷はその日次第）／お刺身盛合せ（梅1,000円・竹1,800円・松2,400円の3段階）／天草大王地鶏たたき（1,000円。熊本の地鶏「天草大王」のたたき）</div>
+<table class="info">
+<tr><th>営業時間</th><td>17:00〜LAST（公式サイト）。公式Instagramのプロフィールも「17:00〜last」</td></tr>
+<tr><th>定休日</th><td class="off">不定休（公式サイト）。公式Instagramのプロフィールは「日曜日・不定休」</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-3-19-1F</td></tr>
+<tr><th>予約</th><td>電話（0965-43-0018）。予約なしだと予約状況によって案内できないことがあるため、店が事前予約を勧めている。貸切は50名から — <a href="tel:0965430018">☎ 0965-43-0018</a> ／ <a href="https://www.ebisuya-yatsushiro.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>店内にいけすを持ち、注文を受けてから魚介を捌いて活き造りを出す八代市街の和食店で、刺身の盛合せが1,000円から頼める。八代社交飲食業組合の食事処にも名を連ねる地元の店なのでこの章に入れた。営業確認①＝公式Instagram（@ebisuya.yatsushiro）の投稿が2026年11月26日・11月17日・11月7日とYahoo!検索の結果ページに日付つきで出ており、店自身の2026年の情報を確認（2026-11-29 取得）。地震後の確認＝2026年11月26日　公式Instagramの投稿「おはよーございます　本日もヨロシクお願いします」（令和8年熊本地震〈2026年7月28日〉より後の、店自身の発信。11月7日には「オススメメニューが変わりました　その中でも特にオススメの1品が白子ポン酢です」とも出している）。営業確認②＝(1)「恵比寿家 八代 閉店」を空白ありと「和食処恵比寿家 閉店」の詰めた形の両方で検索し、八代の同店の閉店情報は無し（出てくる閉店は米国マサチューセッツ州の恵比寿屋と島根のらぁ麺恵比寿家という別の店） (2)公式SNSのアカウント名は「恵比寿家 八代（@ebisuya.yatsushiro）」として実在し、プロフィールに住所・電話・営業時間・席数が出る (3)「恵比寿家 八代 移転」「恵比寿家 八代 リニューアル」でも各1回ずつ検索し、2020年9月のホームページのリニューアルの記載のみで、店舗の移転はなし。いずれも 2026-11-29 実施。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E9%A3%9F%E5%87%A6%20%E6%81%B5%E6%AF%94%E5%AF%BF%E5%AE%B6%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-3-19-1F">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.ebisuya-yatsushiro.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.ebisuya-yatsushiro.com/">公式サイト トップ／店舗案内（住所・電話・営業時間・定休日・席数・クレジットカード・駐車場・貸切）2026-11-29 取得</a> / <a href="https://www.ebisuya-yatsushiro.com/food">公式サイト「お食事」（品名と価格）2026-11-29 取得</a> / <a href="https://www.ebisuya-yatsushiro.com/concept">公式サイト「こだわり」（いけす・仕入れ・席の案内・店の由来）2026-11-29 取得</a> / <a href="https://www.instagram.com/ebisuya.yatsushiro/">公式Instagram（@ebisuya.yatsushiro）2026年11月26日・11月7日の投稿をYahoo!検索の結果ページで確認し、営業中と判断 2026-11-29 取得</a> / <a href="https://8sra.com/category/shop/restaurant/">八代社交飲食業組合 組合店紹介（食事処）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-sakana-imadaya">
+<img class="hero" src="img/yatsushiro/yatsushiro-sakana-imadaya.jpg" alt="日奈久竹輪 今田屋 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-sakana-imadaya_exterior.jpg" alt="日奈久竹輪 今田屋 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">18</span>日奈久竹輪 今田屋<span class="yomi">ひなぐちくわ　いまだや</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">明治初期に始まった日奈久竹輪の伝統を引き継ぎ、昭和初期から営業する製造元。代表は今田静一郎さん、従業員19名（2021年6月時点）。はも・いとより鯛・すけそうだらなどの白身魚を厳選し、毎日焼いている。スーパー向けの手軽なちくわと、そのままかぶりつく「大ちくわ」を作り分け、いか天・ごぼう天・ひなぐ揚げなどの天ぷらも揃える。真空パックの商品は賞味期限45日で土産や贈答に向き、詰め合わせセットもある。国道3号沿いの売店では焼きたてが買える。2026年7月の令和8年熊本地震で工場と製造設備が被害を受け一時は製造が完全に止まったが、その後再開し、2026年10月29日からは復興のためのクラウドファンディングを始めている。</div>
+<div class="sig"><b>一皿:</b>日奈久大ちくわ（1本216円。厳選した白身魚の風味とやわらかな食感。そのままかぶりつく大きさ）／日奈久ちくわ（5本540円。料理にも使いやすい定番）／日奈久いか天（1枚162円。はも・いとより鯛・すけそうだらのすり身にイカを練り込んだ天）</div>
+<table class="info">
+<tr><th>営業時間</th><td>8:00〜15:30（公式Instagramのプロフィール。ちくわの製造作業が終わり次第閉店するため、早く閉まる日がある）。日奈久温泉街の振興会が運営する『ちくワン日奈久支部』のサイトには7:00〜17:00・年中無休とあり、記載が揃っていないので電話での確認を</td></tr>
+<tr><th>定休日</th><td class="off">年中無休（ちくワン日奈久支部のサイト）。製造の都合で閉店が早まることがある</td></tr>
+<tr><th>住所</th><td>熊本県八代市二見本町1343-1</td></tr>
+<tr><th>予約</th><td>予約不要の売店販売。公式通販ページ（hinaguchikuwa.cart.fc2.com）で通信販売を受け付ける — <a href="tel:0965389001">☎ 0965-38-9001</a> ／ <a href="https://hinaguchikuwa.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>日奈久竹輪は八代海の魚を使う八代の名物で、この章の対象に入る。今田屋は明治初期発祥の日奈久竹輪を昭和初期から作り続ける製造元で、温泉街の店（とらや・片山蒲鉾店）とは違い国道3号沿いの売店なので車で寄れる。通信販売もあり役割が分かれるので入れた。営業確認①＝クラウドファンディングのプロジェクトページ「震災に負けんバイ。100年受け継いだ日奈久ちくわを未来へつなぐ。」に「2026年10月29日 12:00　日奈久竹輪今田屋から、募集開始のお知らせ」と店自身の文章で出ており、地震で工場と製造設備が被害を受けた旨と再開の経緯が書かれている（2026-11-29 取得）。地震後の確認＝2026年11月4日　八代市公式Instagram「きなっせ」（@kinatsuse）の連載『やつしろ元気の出るごはん』第44回「日奈久竹輪 今田屋 × 岩崎水産…」。市職員が訪ねて書いた取材記事で、令和8年熊本地震より後の公的機関の日付つき記事。あわせて店自身のクラウドファンディングの募集開始（2026年10月29日）も地震より後。営業確認②＝(1)「日奈久竹輪今田屋 閉店」の詰めた形と「日奈久竹輪 今田屋 閉店」の空白ありの両方で検索し、閉店情報は無し (2)公式SNSのアカウント名は「日奈久竹輪 今田屋（@hinaguchikuwa_imadaya）」として実在し、プロフィールに「住所:熊本県八代市二見本町1343-1　TEL:0965-38-9001　開店時間8:00」「閉店時間15:30（ちくわの製造作業が終わり次第閉店となります）」と出る (3)「今田屋 日奈久 移転」「今田屋 日奈久 リニューアル」でも各1回ずつ検索し、移転はなく、リニューアルは2021年7月26日のホームページ更新とちくワンのイラスト付き新パッケージの記載のみ。いずれも 2026-11-29 実施。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E5%A5%88%E4%B9%85%E7%AB%B9%E8%BC%AA%20%E4%BB%8A%E7%94%B0%E5%B1%8B%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E4%BA%8C%E8%A6%8B%E6%9C%AC%E7%94%BA1343-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（hinaguchikuwa.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.glocal-cf.com/project/imadaya">クラウドファンディング「震災に負けんバイ。100年受け継いだ日奈久ちくわを未来へつなぐ。」（日奈久竹輪今田屋名義。2026年10月29日 募集開始。地震被害と再開）をYahoo!検索の結果ページで確認 2026-11-29 取得。ページ本体はこの環境から403で開けない</a> / <a href="https://www.instagram.com/kinatsuse/">八代市公式Instagram「きなっせ」（@kinatsuse）連載『やつしろ元気の出るごはん』第44回 日奈久竹輪 今田屋 ×岩崎水産（2026年11月4日）をYahoo!検索の結果ページで確認 2026-11-29 取得</a> / <a href="https://hinaguchikuwa.co.jp/company/">公式サイト「会社概要」（会社名・代表者・所在地・創業・従業員数・電話番号・事業内容）2026-11-29 取得</a> / <a href="http://hinaguchikuwa.cart.fc2.com/">公式通販ページ（商品名と税込価格・賞味期限）2026-11-29 取得</a> / <a href="http://chikuwan.iinaa.net/HinaguChikuwa.html">ちくワン日奈久支部（運営：湯の里日奈久振興会）「日奈久ちくわ」のページ（今田屋の使用魚種・商品・営業時間・年中無休）2026-11-29 取得</a> / <a href="https://yatsushiro-guide.com/spot/135">八代市観光サイト（一般社団法人DMOやつしろ）スポット「日奈久ちくわ_日奈久竹輪今田屋」（住所・使用魚種・商品写真）2026-11-29 取得</a></div>
+</div></div>
+<h2 id="s-izakaya" class="c-beer">居酒屋</h2>
+<div class="card" id="c-yatsushiro-izakaya-noraya">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-noraya.jpg" alt="松江通り　ごちそう　のら家 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-izakaya-noraya_exterior.jpg" alt="松江通り　ごちそう　のら家 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">19</span>松江通り　ごちそう　のら家<span class="yomi">まつえどおり ごちそう のらや</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span><span class="chip official">official</span></div>
+<div class="desc">八代の飲み屋が集まる松江通りにある総席数78席の大箱。仕切りのあるテーブル個室、最大24名の座敷、最大28名の掘りごたつを備え、会社の宴会から少人数まで使い分けられる。全席タッチパネル注文で、配膳ロボット「サーヴィー」が料理を運ぶ。カウンター席は無い。支払いはクレジットカード（VISA・マスター・アメックス・DINERS・JCB・Discover・銀聯）とPayPay・au PAYが使え、電子マネーは不可。喫煙専用室あり（客席は分煙）。2026年7月28日の地震で休業したが、同年8月7日に営業を再開し、9月1日から通常営業に戻っている。株式会社漱石（1977年創業・熊本県内6店舗）が運営し、店名は夏目漱石の門下生・内田百閒の随筆『ノラや』にちなむ。</div>
+<div class="sig"><b>一皿:</b>刺身盛り合わせ3種盛り（その日のおすすめの魚を3種少しずつ）／石窯焼き風ピッツァ（マルゲリータ・ビスマルク・クワトロ・ジェノベーゼの4種から選ぶ）／串盛り6本（焼き鳥の盛り合わせ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日 17:00〜23:00（料理L.O. 21:45／ドリンクL.O. 22:15）</td></tr>
+<tr><th>定休日</th><td class="off">不定休（臨時休あり）</td></tr>
+<tr><th>住所</th><td>熊本県八代市横手新町14-13</td></tr>
+<tr><th>予約</th><td>電話（0965-35-0775）とネット予約の両方で可。ネットは当日22時まで受付。コース予約は来店当日16時以降のキャンセルでコース料金の100%が発生する — <a href="tel:0965350775">☎ 0965-35-0775</a> ／ <a href="https://www.soseki1977.com/noraya-yatsushiro/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の夜の中心である松江通りで、個室と宴会の両方をまかなえる最大手の一軒。地震後の復旧が確認できた数少ない大箱でもある。営業の根拠＝①店の有料掲載ページ「2026/09/02 更新」（料理メニュー欄も2026/09/02 更新）。加えて運営会社の公式サイトが2026-08-05 付で「のら家八代店は8月7日より営業再開」と告知。②-①『ごちそうのら家 八代 閉店』『ごちそうのら家八代閉店』の両形で検索（2026-11-28）→ 閉店情報なし。ヒットした食べログの【閉店】ごちそうのら家は熊本市・熊本城市役所前の別店舗。②-②公式SNSのアカウント名＝Instagram「松江通り ごちそう のら家（@norayatsushiro）」が現存し、2026-08-28 付で『9/1（火）より通常営業いたします』と投稿。②-③『ごちそうのら家 八代 移転』『同 リニューアル』でも検索（2026-11-28）→ 2021年に前身「そうせき八代店」から業態変更して現在地へ移転した記録のみで、以後の移転・閉店はなし。 写真について＝ホットペッパーグルメの掲載写真のうち、外観として出ている2点（P037595982 と P037596170）は中身が同一ファイルだったので1点だけ採った。 **地震後の確認＝2026-08-28 店自身のInstagram投稿『9/1（火）より通常営業いたします』／2026-09-02 店の有料掲載ページの更新／2026-08-05 運営会社 株式会社漱石の公式お知らせ「8月7日より営業再開」。**</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%9D%BE%E6%B1%9F%E9%80%9A%E3%82%8A%E3%80%80%E3%81%94%E3%81%A1%E3%81%9D%E3%81%86%E3%80%80%E3%81%AE%E3%82%89%E5%AE%B6%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%A8%AA%E6%89%8B%E6%96%B0%E7%94%BA14-13">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001265937/">店の有料掲載ページ・営業時間/定休日/席数/支払方法（2026/09/02 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ001265937/food/">料理メニューと価格（2026/09/02 更新）2026-11-28 取得</a> / <a href="https://www.soseki1977.com/noraya-yatsushiro/">運営会社 株式会社漱石の店舗ページ・住所と電話番号 2026-11-28 取得</a> / <a href="https://www.soseki1977.com/news/">運営会社の公式お知らせ・地震後の営業再開（2026-08-05）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-fuudo">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-fuudo.jpg" alt="和+洋+亜cooking　ふぅ～ど　八代松江通店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">20</span>和+洋+亜cooking　ふぅ～ど　八代松江通店<span class="yomi">わようあくっきんぐ ふぅ～ど やつしろまつえどおりてん</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">2014年開業。総席数70席で全席が個室になっており、座敷・掘りごたつ・カウンター4席を備える。最大60名の宴会と貸切にも対応する。馬刺しやもつ鍋といった熊本の定番から、石窯風ピッツァ・パスタ・オムライス・麻婆豆腐・ヤンニョムチキンまで和洋中アジアを一軒で出すのが特徴で、締めに自家製麺のラーメンがある。昼は11:30〜14:00の営業（土・祝・祝前日を除く）。支払いはクレジットカード各種、交通系・楽天Edy・WAON・nanaco・iD・QUICPay・ApplePay、PayPay・楽天ペイ・d払い・au PAY・メルペイ・FamiPay・Alipayと、現金以外の手段が広い。全席禁煙。客層は女性が7割以上。</div>
+<div class="sig"><b>一皿:</b>厳選 馬刺し（熊本名物の霜降り馬刺し）／ふぅ～ど特製薬念もつ鍋（国産和牛のモツを自家製味噌に漬け、鰹出汁の醤油ベースで仕上げる）／はまぐり香る旨みラーメン（麺以外は自家製、化学調味料を使わないスープ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・木 11:30〜14:00／17:00〜23:30（料理・ドリンクL.O. 23:00）、火 11:30〜14:00／17:00〜翌1:00、金 11:30〜14:00／17:00〜翌0:00、土・祝・祝前日 17:00〜翌0:00、日 17:00〜23:30</td></tr>
+<tr><th>定休日</th><td class="off">水曜（木曜が祝日の場合は営業）。年末年始は12/31・1/1</td></tr>
+<tr><th>住所</th><td>熊本県八代市松江町343-1</td></tr>
+<tr><th>予約</th><td>電話（0965-32-5100）とネット予約の両方で可。ネットは当日22時まで受付、リクエスト予約は前日17時まで。キャンセル・変更は前日までに — <a href="tel:0965325100">☎ 0965-32-5100</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>居酒屋でありながら全席個室で和洋中を出すという八代では珍しい構えで、子ども連れ・女性客の受け皿になっている。営業の根拠＝①店の有料掲載ページ「2026/10/05 更新」（料理メニュー欄は「2026/11/26 更新」）。②-①『ふぅ～ど 八代松江通店 閉店』『ふぅ～ど八代松江通店閉店』の両形で検索（2026-11-28）→ 閉店情報なし。ヒットした食べログの【閉店】ふぅ～どは熊本市・平成駅の別店舗。②-②公式SNSのアカウント名＝Instagram「ふぅ〜ど八代松江通店（@___.fudo）」が現存し、2026-07-23 付で『11月より飲み放題メニューを変更させて頂きます』と投稿。②-③『ふぅ～ど 八代松江通店 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転・閉店の記録なし。 写真について＝ホットペッパーグルメの掲載写真を1枚ずつ実物で確認したが、建物の正面・入口を写したものが1枚も無かったため ext_urls は空にした。 **地震後の確認＝2026-11-26 店の有料掲載ページ（料理メニュー欄）の更新／2026-10-05 同ページ本体の更新。どちらも2026年7月28日の地震より後の、店側による更新である。** 外観の再探索（2026-11-29）＝八代市公式観光ポータル「きなっせやつしろ」の `/spots`（160点）と `/gourmets` は観光スポットと特産品の頁で飲食店の外観が無く、八代社交飲食業組合の組合店一覧19店にも当店は入っていなかったため、ext_urls は空のままとした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%92%8C%2B%E6%B4%8B%2B%E4%BA%9Ccooking%E3%80%80%E3%81%B5%E3%81%85%EF%BD%9E%E3%81%A9%E3%80%80%E5%85%AB%E4%BB%A3%E6%9D%BE%E6%B1%9F%E9%80%9A%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9D%BE%E6%B1%9F%E7%94%BA343-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ001132820/">店の有料掲載ページ・営業時間/定休日/席数/支払方法（2026/10/05 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ001132820/food/">料理メニューと価格（2026/11/26 更新）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-kinnosuke">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-kinnosuke.jpg" alt="居酒家　金之助　八代店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">21</span>居酒家　金之助　八代店<span class="yomi">いざかや きんのすけ やつしろてん</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span><span class="chip official">official</span></div>
+<div class="desc">株式会社漱石（1977年創業）が八代で営む居酒屋で、京の町家を思わせる格子と間接照明の店内に完全個室・掘りごたつ・座敷・カウンターを備える。総席数120席、最大70名の宴会に対応する。馬刺し・辛子蓮根・天草産芝えびなど熊本と八代海の食材を使った一品が中心で、手作りギョーザや晩酌セットなど日常使いの品も置く。全席禁煙。支払いはクレジットカード（VISA・マスター・アメックス・JCB）とPayPayが使え、電子マネーは不可。貸切は不可。Wi-Fiは奥の座敷席には届かない。2026年7月28日の地震で休業したが、同年8月7日17時に営業を再開した。同じ会社の「山本食堂」は地震の被害で建物の解体が決まっている。</div>
+<div class="sig"><b>一皿:</b>馬ヒレの刺身（熊本名物の馬刺しのヒレ部位）／揚げたて辛子蓮根（注文を受けてから揚げる熊本の郷土料理）／串盛り合わせ6本（焼き鳥・豚バラなどの盛り合わせ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日・祝日・祝前日 17:00〜23:00（料理L.O. 21:45／ドリンクL.O. 22:15）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-2-31</td></tr>
+<tr><th>予約</th><td>電話（0965-35-8588）とネット予約の両方で可。ネットは当日22時まで受付。コース予約は来店当日16時以降のキャンセルでコース料金の100%が発生する — <a href="tel:0965358588">☎ 0965-35-8588</a> ／ <a href="https://www.soseki1977.com/kinnosuke-yatsushiro/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の本町で最も席数が多い部類の個室居酒屋で、熊本の郷土料理を一通り押さえられる。地震後の再開が会社公式で明記されている点も、掲載の確度が高い。営業の根拠＝①店の有料掲載ページ「2026/09/04 更新」。加えて運営会社の公式サイトが2026-08-05 付で「居酒家 金之助は8月7日（金）17時より営業を再開いたします」と告知。②-①『居酒家金之助 八代店 閉店』『居酒家金之助 八代店閉店』の両形で検索（2026-11-28）→ 閉店情報なし。②-②公式SNSのアカウント名＝Instagram「居酒家金之助 八代店（@yatsukin8588）」および Facebook「居酒家 金之助 八代店（kinnosuke8588）」が現存。②-③『居酒家金之助 八代店 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転の記録なし（2021年の臨時休業と2022年のコース改定の告知のみ）。 写真について＝掲載写真を1枚ずつ実物で確認したところ、建物の正面・入口を写したものが無かった（外観の分類で出てくるP038300261は、実際には店内の坪庭を写したもの）。そのため ext_urls は空にし、その坪庭の写真は photo_urls に入れた。 **地震後の確認＝2026-08-05 運営会社 株式会社漱石の公式お知らせ「居酒家 金之助は8月7日（金）17時より営業を再開いたします」／2026-09-04 店の有料掲載ページの更新。** 外観の再探索（2026-11-29）＝八代市公式観光ポータル「きなっせやつしろ」の `/spots`（160点）と `/gourmets` は観光スポットと特産品の頁で飲食店の外観が無く、八代社交飲食業組合の組合店一覧19店にも当店は入っていなかったため、ext_urls は空のままとした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%85%92%E5%AE%B6%E3%80%80%E9%87%91%E4%B9%8B%E5%8A%A9%E3%80%80%E5%85%AB%E4%BB%A3%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-2-31">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ000721054/">店の有料掲載ページ・営業時間/席数/支払方法（2026/09/04 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000721054/food/">料理メニューと価格（2026/07/01 更新）2026-11-28 取得</a> / <a href="https://www.soseki1977.com/kinnosuke-yatsushiro/">運営会社 株式会社漱石の店舗ページ 2026-11-28 取得</a> / <a href="https://www.soseki1977.com/news/">運営会社の公式お知らせ・地震後の営業再開（2026-08-05）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-danke">
+<div class="hero-pending">写真準備中<span>料理・店内写真の候補が0本（店の公式発信・八代市の飲食店紹介のいずれにも写真の掲載が無かった）</span></div>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">22</span>手打ちうどん居酒屋　暖家<span class="yomi">てうちうどんいざかや だんけ</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">本町アーケードの中にある15席の小さな手打ちうどん居酒屋。夜17:30から翌1:00までの通し営業で、飲んだあとの締めに手打ちうどんを食べられるのが看板。カウンター・座敷・個室はなく、席はすべてテーブルで、最大15名まで。貸切は不可。全席禁煙。駐車場はない。20歳未満は同伴でも入店できない。支払いはクレジットカード（VISA・マスター・アメックス・DINERS）と、楽天Edy・WAON・Suica・PASMO・nanaco・ICOCA・iDの電子マネーが使え、QRコード決済は使えない。来店のピークは17時台で、客層は男性が9割以上。ネット予約は当日21時まで受け付ける。</div>
+<div class="sig"><b>一皿:</b>手打ちうどん（締めの一杯として供される自家製麺）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜日 17:30〜翌1:00（料理L.O. 翌0:00）</td></tr>
+<tr><th>定休日</th><td class="off">水曜</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-6-29 吉永会館東店舗</td></tr>
+<tr><th>予約</th><td>電話（0965-32-1161）とネット予約の両方で可。ネットは当日21時まで、リクエスト予約は前日17時まで受付 — <a href="tel:0965321161">☎ 0965-32-1161</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>本町アーケードで深夜1時まで開いている数少ない店で、飲んだあとの締めを一軒で完結できる。営業の根拠＝①店の有料掲載ページ「2026/11/12 更新」。これは2026年7月28日の八代の地震より後の、店側による更新である。②-①『手打ちうどん居酒屋 暖家 八代 閉店』『手打ちうどん居酒屋 暖家八代閉店』の両形で検索（2026-11-28）→ 当店の閉店情報は無し。検索上位に2026-11-15 付の『閉店のお知らせ』というInstagram投稿が出るが、本文に「約9年間」とあり、2014年開業（アカウント名 danke2014.07.14）の当店とは一致しない別の店である。②-②公式SNSのアカウント名＝Instagram「うどん居酒屋 暖家（danke2014.07.14）」が現存し、2026-11-18 付で『11月12月は休まず営業いたします』と投稿。②-③『手打ちうどん居酒屋 暖家 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転の記録なし。 写真について＝ホットペッパーグルメに登録されている画像4点はいずれも「COMING SOON」の差し替え用プレースホルダーで、実写が1枚も無い（掲載ページ自体が「編集中」の状態）。公式サイトも無いため photo_urls・ext_urls とも空にした。 **地震後の確認＝2026-11-12 店の有料掲載ページの更新／2026-11-18 店自身のInstagram投稿『11月12月は休まず営業いたします』。** 写真の再探索（2026-11-29）＝八代市公式観光ポータル「きなっせやつしろ」の `/spots` と `/gourmets` は観光スポットと特産品の頁で飲食店の写真が無く、八代社交飲食業組合の組合店一覧19店にも当店は入っていなかったため、写真は依然0本のまま。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%89%8B%E6%89%93%E3%81%A1%E3%81%86%E3%81%A9%E3%82%93%E5%B1%85%E9%85%92%E5%B1%8B%E3%80%80%E6%9A%96%E5%AE%B6%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-6-29%20%E5%90%89%E6%B0%B8%E4%BC%9A%E9%A4%A8%E6%9D%B1%E5%BA%97%E8%88%97">Googleマップで開く</a>
+<div class="src">写真: 準備中 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ004724324/">店の有料掲載ページ・営業時間/定休日/席数/支払方法（2026/11/12 更新）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-choemon">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-choemon.jpg" alt="串屋　長右衛門　八代店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-izakaya-choemon_exterior.jpg" alt="串屋　長右衛門　八代店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">23</span>串屋　長右衛門　八代店<span class="yomi">くしや ちょうえもん やつしろてん</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span><span class="chip official">official</span></div>
+<div class="desc">岩手県住田町の銘柄鶏などこだわりの鶏を店主が炭火で焼く串屋。カウンター12席・テーブル34席の計46席で、カウンターは一人客も歓迎している。最大24名まで、20名程度なら貸切も相談できる。串はもも・レバー・砂肝・ハツ・ナンコツ・皮・ぼんじり・手羽とろ・白レバー・えんがわ・ソリなど部位ごとに揃い、さび焼・かぼす胡椒焼・ゆず胡椒焼・梅しそ焼といった味付けの違いも選べる。鶏さし（はねみ・もも）、鶏皮のポン酢和え、砂肝のアヒージョ、鶏飯などの一品もある。全席禁煙で喫煙は店舗の外。支払いはクレジットカード各種とPayPay・d払い・au PAY・メルペイ・Alipayが使え、電子マネーは不可。トイレは3室。2026年7月の地震で影響を受けたが建物は無事で、同年8月7日から営業を再開している。</div>
+<div class="sig"><b>一皿:</b>地鶏の水炊きコース（銘柄鶏を使った鍋のコース）／鶏ユッケ（新鮮な鶏肉を卵黄とたれで和えた一品）／月見つくね（ふわふわのつくねを月見だれに付けて食べる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜土・祝日・祝前日 18:00〜22:00（料理L.O. 21:00／ドリンクL.O. 21:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-3-7</td></tr>
+<tr><th>予約</th><td>電話（0965-34-5753）とネット予約の両方で可。ネットは当日21時まで、リクエスト予約は3日前まで受付 — <a href="tel:0965345753">☎ 0965-34-5753</a> ／ <a href="https://www.kushi-choemon.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で炭火の串焼きを看板にする専門店で、部位と味付けの選択肢が章の中で突出している。本町アーケードの入口にあり、一人でも入りやすいカウンターを持つ。営業の根拠＝①店自身の公式サイトのブログ 2026-11-18 付『忘年会、新年会を是非どうぞ！年末年始の営業！…今年は7月の大きな地震で、八代のまちも大きな被害を受けました』。加えて店の有料掲載ページが「2026/04/23 更新」。②-①『串屋 長右衛門 八代店 閉店』『串屋長右衛門 八代店閉店』の両形で検索（2026-11-28）→ 閉店情報なし。逆に店のFacebookが『当店も大きな影響を受けましたが、建物は無事で、なんとか本日8月7日より営業を再開する』と告知。②-②公式SNSのアカウント名＝Instagram「串屋 長右衛門 八代店（@kushi_choemon）」および Facebook「串屋 長右衛門 八代店」が現存。②-③『串屋 長右衛門 八代店 移転』『同 リニューアル』でも検索（2026-11-28）→ 過去に本町内で移転した記録があり、現住所は本町1-3-7（ホットペッパーグルメ 2026/04/23 更新で確認）。以後の移転・閉店はなし。 **地震後の確認＝2026-11-18 店の公式サイトのブログ『忘年会、新年会を是非どうぞ！年末年始の営業！』／2026-08-07 店のFacebook「建物は無事で、なんとか本日8月7日より営業を再開する」。**</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%B2%E5%B1%8B%E3%80%80%E9%95%B7%E5%8F%B3%E8%A1%9B%E9%96%80%E3%80%80%E5%85%AB%E4%BB%A3%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-3-7">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000971113/">店の有料掲載ページ・住所/営業時間/席数/支払方法（2026/04/23 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000971113/food/">串の品書きと価格（2026/04/23 更新）2026-11-28 取得</a> / <a href="https://www.kushi-choemon.com/">店の公式サイト 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-fukurouya">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-fukurouya.jpg" alt="居食房　福ろう家 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-izakaya-fukurouya_exterior.jpg" alt="居食房　福ろう家 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">24</span>居食房　福ろう家<span class="yomi">いくぼう ふくろうや</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">フクロウの置物が迎える34席の小さな居酒屋で、掘りごたつの座敷とカウンター席がある。最大30名の宴会まで受け、貸切は要相談。一番人気は「福ろう家からあげ」で、からあげを目当てに来る客がいるという。串焼き（とり皮・砂ずり・つくね・ぼんじり・手羽先・ささみ梅／わさび／チーズ・ハツ・豚バラ・せせりなど）と串揚げ（アスパラ・アボガド・山芋・チーズちくわ・うずらの卵・いか・えび・貝柱など）がそれぞれ5種盛りで頼め、馬刺し（特上赤身・霜降り・馬レバー刺）やさくら納豆といった熊本の品もある。締めはおにぎり・茶漬け・とろろごはんなど。コースはすべて120分飲み放題付きで、前日までの予約が要る。</div>
+<div class="sig"><b>一皿:</b>福ろう家からあげ（この店の一番人気。大ぶりの鶏のからあげ）／串焼き5種盛り（とり皮・つくね・ぼんじりなどから5本）／馬刺し（特上赤身・霜降りから選べる熊本名物）</div>
+<table class="info">
+<tr><th>営業時間</th><td>17:30〜23:00（オーダーストップ 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">毎週火曜（火曜が祝日の前日であれば営業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-2-3 第3サンライズビル1F</td></tr>
+<tr><th>予約</th><td>電話（0965-31-0181）または公式サイトの問い合わせフォームで。コースは3名から・前日まで要予約。120分飲み放題のみなら予約不要 — <a href="tel:0965310181">☎ 0965-31-0181</a> ／ <a href="https://www.fukurouya.net/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>本町の繁華街で30年来の常連を抱える小箱の居酒屋で、章の中では一人〜少人数向けの受け皿になる。串焼き・串揚げ・からあげと熊本の馬刺しを一軒でまかなえる。営業の根拠＝①店自身のInstagram投稿 2026-09-10 付（『9月10日(木) 福ろう家です』で始まる営業案内。2026年9月10日は木曜で曜日が一致する）。加えて公式サイトの「お店の紹介」ページが2025-05-15 に更新されている（WordPressのページ更新日時で確認）。②-①『福ろう家 八代 閉店』『居食房福ろう家閉店』の両形で検索（2026-11-28）→ 閉店情報なし。②-②公式SNSのアカウント名＝Instagram「居食房 福ろう家 いくぼう ふくろうや（@fukurouya_2016）」および Facebook「居食房 福ろう家」が現存。②-③『居食房福ろう家 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転の記録なし（ヒットした「福ろう」の移転は名古屋の別店舗）。 **地震後の確認＝2026-09-10 店自身のInstagram投稿（『9月10日(木) 福ろう家です』で始まる営業案内。2026年9月10日は木曜で曜日が一致する）。**</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%A3%9F%E6%88%BF%E3%80%80%E7%A6%8F%E3%82%8D%E3%81%86%E5%AE%B6%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-2-3%20%E7%AC%AC3%E3%82%B5%E3%83%B3%E3%83%A9%E3%82%A4%E3%82%BA%E3%83%93%E3%83%AB1F">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.fukurouya.net）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.fukurouya.net/">公式サイト・営業時間/定休日/駐車場（お店の紹介ページは2025-05-15 更新）2026-11-28 取得</a> / <a href="https://www.fukurouya.net/course">公式サイトのコース価格 2026-11-28 取得</a> / <a href="https://www.fukurouya.net/infomation">公式サイトの営業情報 2026-11-28 取得</a> / <a href="https://8sra.com/">八代社交飲食業組合の組合店紹介・住所と席数 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-kazuoudon">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-kazuoudon.jpg" alt="酒処　かずおうどん 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-izakaya-kazuoudon_exterior.jpg" alt="酒処　かずおうどん 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">25</span>酒処　かずおうどん<span class="yomi">さけどころ かずおうどん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2024年8月5日開業。16歳で飲食の道に入りうどん職人として十数年を過ごした店主・牛田和男さんが、炭火焼や手作りの肴を出したうえで、締めに注文を受けてから茹でるうどんを出す。出汁はかつおから取る。ひとりで立ち寄れるカウンター席と、靴を脱いで上がれる座敷テーブル席がある。18時から翌2時までの夜だけの営業で、ワンオーダー制（一人一品以上の注文）。宴会・貸切は料理10品と120分飲み放題で5,000円から、6名ほどから貸切を相談できる。予約は電話のみ。公式サイトは2026-09-10 に更新されている。</div>
+<div class="sig"><b>一皿:</b>ごぼ天うどん（注文を受けてから茹でる自家製麺にごぼう天を載せた締めの一杯）／せせりの炭火焼（鶏の首肉を炭火で焼いた看板のつまみ）／牛スジの煮込み（手作りの肴）</div>
+<table class="info">
+<tr><th>営業時間</th><td>18:00〜翌2:00</td></tr>
+<tr><th>定休日</th><td class="off">日曜・祝日（Instagramのプロフィールでは三連休時は月曜）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-3-30</td></tr>
+<tr><th>予約</th><td>予約は電話のみ（090-2089-8822）。宴会・貸切は6名程度から相談 — <a href="tel:09020898822">☎ 090-2089-8822</a> ／ <a href="https://kazuoudon.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>本町アーケードで翌2時まで開いており、飲んだあとの締めを同じ店で完結できる。2024年開業の新しい店で、職人のうどんを前面に出している点が章の中で独自。営業の根拠＝①店自身の公式サイトの更新日時（HTTPのLast-Modifiedが 2026-09-10、サイト内の画像ファイル名も hero-udon-desktop-20260910.jpg で日付が一致）。これは2026年7月28日の八代の地震より後の更新である。②-①『酒処かずおうどん 八代 閉店』『酒処かずおうどん八代閉店』の両形で検索（2026-11-28）→ 閉店情報なし。②-②公式SNSのアカウント名＝Instagram「かずおうどん（@kazuoudon）」が現存し、プロフィールに『2024年8月5日 OPEN』と住所・営業時間・電話番号を掲げている。②-③『酒処かずおうどん 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転の記録なし。 **地震後の確認＝2026-09-10 店の公式サイトの更新（HTTPのLast-Modifiedと、サイト内画像名 hero-udon-desktop-20260910.jpg の日付が一致）。**</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%85%92%E5%87%A6%E3%80%80%E3%81%8B%E3%81%9A%E3%81%8A%E3%81%86%E3%81%A9%E3%82%93%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-3-30">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kazuoudon.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://kazuoudon.com/">公式サイト・住所/営業時間/定休日/価格（Last-Modified 2026-09-10）2026-11-28 取得</a> / <a href="https://kazuoudon.com/menu.html">公式サイトのメニュー・料金 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-tanpopo">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-tanpopo.jpg" alt="OFUKURO酒場　タンポポ 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">26</span>OFUKURO酒場　タンポポ<span class="yomi">おふくろさかば たんぽぽ</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">1984年ごろに現代表の両親が長田町で始めた店で、創業約42年。中華料理店から和・炉端焼き・中華を出す居酒屋へ業態を変えてきた。敷地の契約終了にともない2026年2月11日に旧店舗（大村町）を閉め、クラウドファンディングで126人から1,874,000円を集めて移転再建を進めていたが、2026年7月28日の熊本地震で改装中の店舗と備品の倉庫が被災して工事が遅れた。倒壊の危険があった倉庫から器や備品を運び出し、2026年12月1日（火）に創業の地である長田町で新店舗を開く。開店時点では外観など一部の工事が残る。ランチはバイキング、ディナーは12月のあいだコース料理のみ。店舗営業と並行して「どこでもタンポポ」という出張ビュッフェも行う。予約・問い合わせは電話で受ける。</div>
+<div class="sig"><b>一皿:</b>ランチバイキング（中華を中心にした食べ放題。11:00〜14:00、L.O.13:30）／ディナーのコース料理（2026年12月のディナーはコースのみ）／どこでもタンポポ（会場へ什器ごと出向く出張ビュッフェ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>2026年12月は ランチバイキング 11:00〜14:00（L.O. 13:30）／ディナー 17:00〜21:00（L.O. 20:30、12月はコース料理のみ）。グランドオープンは2026年12月1日（火）</td></tr>
+<tr><th>定休日</th><td class="off">毎週月曜（2026年12月は7日・14日・21日・28日）。12月11日（金）・18日（金）はケータリング業務のため店舗営業を休む</td></tr>
+<tr><th>住所</th><td>熊本県八代市長田町2829-3</td></tr>
+<tr><th>予約</th><td>予約・問い合わせは電話のみ（0965-35-4339） — <a href="tel:0965354339">☎ 0965-35-4339</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>創業42年の店が、敷地の契約終了と熊本地震という二つの打撃を越えて創業の地で建て直し、2026年12月1日に開き直す。八代の飲食店が地震から立ち上がっていく過程を一軒で見せられる。営業の根拠＝①店自身がCAMPFIREの活動報告として2026-11-21 付で出した『【ご報告】2026年12月1日、新生「タンポポ」グランドオープン決定！』。新住所（〒866-0895 熊本県八代市長田町2829-3）・電話番号・12月の営業時間・定休日・駐車場の台数まで店が明記している。②-①『OFUKURO酒場 タンポポ 八代 閉店』『OFUKURO酒場タンポポ八代閉店』の両形で検索（2026-11-28）→ 2026年2月11日に旧店舗を閉めたことと、同じ店が12月1日に新店舗を開くことが確認できた。廃業ではない。②-②公式SNSのアカウント名＝Instagram「OFUKURO酒場タンポポ（@yatsushiro_tanpopo）」および Facebook「OFUKURO酒場 タンポポ」が現存。②-③『タンポポ 八代 移転』『同 リニューアル』でも検索（2026-11-28）→ 移転の経緯そのものが上記の再建であり、移転先は長田町2829-3 と店が公表している。写真について＝新店舗の内外観は2026-11-28 時点で公開されていないため、ext_urls は空にし、photo_urls は店がCAMPFIREに自ら掲載した料理とケータリングの写真のみを採った。 **地震後の確認＝2026-11-21 店自身がCAMPFIREに出した活動報告『【ご報告】2026年12月1日、新生「タンポポ」グランドオープン決定！』。報告の中で地震による被災と工期の遅れ、新住所・営業時間・定休日・駐車場まで店が明記している。** 外観の再探索（2026-11-29）＝八代市公式観光ポータル「きなっせやつしろ」の `/spots`（160点）と `/gourmets` は観光スポットと特産品の頁で飲食店の外観が無く、八代社交飲食業組合の組合店一覧19店にも当店は入っていなかったため、ext_urls は空のままとした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=OFUKURO%E9%85%92%E5%A0%B4%E3%80%80%E3%82%BF%E3%83%B3%E3%83%9D%E3%83%9D%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E9%95%B7%E7%94%B0%E7%94%BA2829-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（static.camp-fire.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://camp-fire.jp/projects/926557/view/activities">店自身の活動報告・新住所/営業時間/定休日/駐車場/グランドオープン日（2026-11-21）2026-11-28 取得</a> / <a href="https://camp-fire.jp/projects/926557/view/activities/814500">店自身の活動報告・ケータリングと旧店舗の閉店経緯（2026-03-05）2026-11-28 取得</a> / <a href="https://camp-fire.jp/projects/926557/view">移転再建プロジェクトの概要・創業からの経緯 2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-izakaya-hayato">
+<img class="hero" src="img/yatsushiro/yatsushiro-izakaya-hayato.jpg" alt="ごはん処　はやと 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-izakaya-hayato_exterior.jpg" alt="ごはん処　はやと 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">27</span>ごはん処　はやと<span class="yomi">ごはんどころ はやと</span></div>
+<div class="chips"><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">2026年3月2日開業。札幌すすきのの「七桃星（なもせ）」監修の本格ジンギスカンを看板にし、北海道のザンギと大判の鰻を使ったうな重も出す。カウンター6席とテーブル5卓の計19席で、3〜4名で使える半個室がある。最大19名（着席時）で貸切は不可。20歳未満は同伴でも入店できない。分煙だが仕切りは無く、喫煙は加熱式たばこ限定。支払いはクレジットカード各種、楽天Edy・WAON・Suica・PASMO・nanaco・ICOCA・iD・QUICPayの電子マネー、PayPay・楽天ペイ・d払い・au PAY・Alipay・WeChat Payと幅が広い。複数言語のメニューを置いている。来店のピークは17時台で、客層は男女半々。</div>
+<div class="sig"><b>一皿:</b>極 ジンギスカン定食（生ラムを秘伝のタレで食べる看板の定食）／ザンギ（北海道の鶏の唐揚げ。定食・丼・単品がある）／うな重（厳選した大判の鰻を使う。松・竹・梅の3段階）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜土 18:00〜翌1:00（料理L.O. 翌0:30／ドリンクL.O. 翌0:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜・日曜（2026年12月は12/2・12/9・12/10が店休、12/6は貸切営業。年内は12/29まで営業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市通町8-4</td></tr>
+<tr><th>予約</th><td>電話（0965-88-0235）とネット予約の両方で可。ネットは当日20時まで、リクエスト予約は前日17時まで受付 — <a href="tel:0965880235">☎ 0965-88-0235</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で北海道のジンギスカンとザンギを出す唯一の店で、深夜まで開いている。和食の章が「中身は北海道ジンギスカンとザンギと油そばなので和食ではない」として採らなかったため、居酒屋の章で採った。営業の根拠＝①店の有料掲載ページ「2026/11/28 更新」（料理メニュー欄も同日）。12月の店休日（12/2・12/9・12/10）と12/6の貸切営業、年内は12/29までという予定まで店が書き込んでおり、地震後も掲載が手入れされている。地震後の確認＝2026-11-09 店自身のInstagram投稿『日曜定休でその他はランチディナー通常営業です！』。②-①『ごはん処 はやと 八代 閉店』『ごはん処はやと八代閉店』の両形で検索（2026-11-29）→ 閉店情報なし。Uber Eats のページに「提供は終了しました」とあるのは出前サービス上の取り扱い終了で、店舗の閉店ではない。②-②公式SNSのアカウント名＝Instagram「ごはん処 はやと｜八代市通町のジンギスカンとうなぎ（@gohandokoro_hayato）」が現存。②-③『ごはん処 はやと 八代 移転』『同 リニューアル』でも検索（2026-11-29）→ 2026年3月2日開業の新しい店で、移転の記録なし。なお Instagram のプロフィールには『11:00〜14:00 金・土のみ夜あり 17:30〜21:00』と別の営業時間が載っている。本書は最も新しい店側の更新（ホットペッパーグルメ 2026/11/28）の値を採ったので、昼に行くなら電話で確かめるのが確実。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%94%E3%81%AF%E3%82%93%E5%87%A6%E3%80%80%E3%81%AF%E3%82%84%E3%81%A8%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E9%80%9A%E7%94%BA8-4">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004558507/">店の有料掲載ページ・住所/営業時間/定休日/席数/支払方法（2026/11/28 更新）2026-11-29 取得</a> / <a href="https://www.hotpepper.jp/strJ004558507/food/">料理メニューと価格（2026/11/28 更新）2026-11-29 取得</a> / <a href="https://www.hotpepper.jp/strJ004558507/photo/">掲載写真（店内・外観）2026-11-29 取得</a></div>
+</div></div>
+<h2 id="s-men" class="c-brown">ラーメン・ちゃんぽん・麺</h2>
+<div class="card" id="c-yatsushiro-men-kenchan">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-kenchan.jpg" alt="新中国料理 謙張 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-kenchan_exterior.jpg" alt="新中国料理 謙張 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">28</span>新中国料理 謙張<span class="yomi">しんちゅうごくりょうり けんちゃん</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">1989年（昭和64年・平成元年）創業。先代の松永謙悟が24歳で開いた小さなちゃんぽん屋が始まりで、現在は二代目の松永大陽が継いでいる。80席の大型店で、円卓の個室から40名収容の宴会場までの座敷、ソファー席、窓際のテーブル席がある。年中無休、店内営業は11時から21時、配達は11時から20時まで。出前・持ち帰りにも対応する。2026年7月28日の熊本地震のあと休業し、2026年8月5日に公式Facebookで「2026年8月6日（木）AM11:00より通常営業」と告知して再開した。公式サイトの「NEWS」は2026年10月31日に「お正月料理・年末年始の営業」を掲載しており、年末年始は営業日が通常と変わる。</div>
+<div class="sig"><b>一皿:</b>ケンチャンポン（創業の味。ズワイガニの脚・海老・牡蠣・味付け卵などをのせたちゃんぽん）／太平燕（春雨をスープで仕立てた熊本名物の麺料理。味付け卵と海鮮・野菜がのる）／皿うどん（揚げ麺に餡をかけたもの）</div>
+<table class="info">
+<tr><th>営業時間</th><td>店内営業 11:00〜21:00／配達営業 11:00〜20:00（公式サイト「アクセス」頁 2026-11-28 取得）</td></tr>
+<tr><th>定休日</th><td class="off">年中無休（公式サイト「アクセス」頁 2026-11-28 取得）。ただし年末年始は公式サイトのNEWS〈2026-10-31〉を要確認</td></tr>
+<tr><th>住所</th><td>熊本県八代市横手町1680-2</td></tr>
+<tr><th>予約</th><td>電話 0965-35-0575 で予約可。ホットペッパーグルメの店舗頁からネット予約も可。宴会・コースは要予約 — <a href="tel:0965350575">☎ 0965-35-0575</a> ／ <a href="https://ken-chan.info/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>元が八代のちゃんぽん屋で、現在もケンチャンポン・チャンポン・太平燕・皿うどん・五目餡かけ焼そばを「麺」の一章として掲げており、麺の章の軸になる店。営業確認①＝公式サイト https://ken-chan.info/ の NEWS 欄に 2026-10-31 付の記事「お正月料理・年末年始の営業」があり、メニュー頁の更新日は 2026-07-15、グランドメニューPDFの作成日は 2026-06-25（いずれも 2026-11-28 に直読みで確認）。②＝(ア)「新中国料理 謙張 閉店」「新中国料理謙張閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Instagram「新中国料理 謙張（けんちゃん）(@yatsushiro_kenchan)」と Facebook「kenchan8246」で、いずれも閉店表記なし（2026-11-28）。(ウ)「新中国料理 謙張 移転」「新中国料理 謙張 リニューアル」でも移転・閉店の記載なし。地震後の確認＝2026-08-05 店の公式Facebook（kenchan8246）の投稿「こんにちは 謙張です‼️ 営業再開のお知らせです…令和8年熊本地震の影響により少しの間、営業を休止しておりましたが、皆様からの温かいご支援と励ましのおかげで、2026年8月6日（木）AM11:00より通常…」（2026-11-28 にYahoo!検索の結果ページで本文と日付を確認）。さらに公式サイトのNEWSに 2026-10-31 付の記事があり、令和8年熊本地震（2026-07-28）より後の発信を2つ確認した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E4%B8%AD%E5%9B%BD%E6%96%99%E7%90%86%20%E8%AC%99%E5%BC%B5%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%A8%AA%E6%89%8B%E7%94%BA1680-2">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://ken-chan.info/">公式サイト。NEWS に 2026-10-31 付の記事。住所・電話・営業時間・席数・駐車場（2026-10-31）2026-11-28 取得</a> / <a href="https://ken-chan.info/%e3%82%a2%e3%82%af%e3%82%bb%e3%82%b9/">公式サイト アクセス頁。住所・TEL・営業時間・店休日・駐車場35台・80席（2025-09-09 更新）2026-11-28 取得</a> / <a href="https://ken-chan.info/%e4%b8%80%e5%93%81%e6%96%99%e7%90%86/">公式サイト メニュー頁。グランドメニューPDFに麺の価格（2026-07-15 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000787880/">ホットペッパーグルメ 店舗頁。掲載写真・アクセス（2026-11-28 取得）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-kadoman">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-kadoman.jpg" alt="ラーメン角萬 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-kadoman_exterior.jpg" alt="ラーメン角萬 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">29</span>ラーメン角萬<span class="yomi">らーめんかどまん</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">カウンター席だけの小さな店で、八代市観光サイトは「八代城址近くにある老舗ラーメン店」と紹介している。出前も受けている。2026年7月28日の熊本地震で被災して休業し、店の公式Facebook（facebook.com/ramenkadoman）が2026年8月20日に「長らくお待たせしました。明日、22日より試験的に営業再開いたします」と告知して再開した。家族の入院・通院で臨時休業に入ることがたびたびあり、告知は公式Facebookに出る。行く前に公式Facebookを見るか電話で確かめたほうがよい。予約は受け付けていない。ラーメンのほかにちゃんぽんもある。</div>
+<div class="sig"><b>一皿:</b>角萬ラーメン（豚骨スープの熊本ラーメン。550円）／ちゃんぽん（760円）／チャーシューメン（チャーシューを増やしたもの。780円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜15:00（八代市観光サイト 2026-11-28 取得）。ホットペッパーグルメ 店舗頁は「火・水・金・土・日 11:00-15:00 17:00-19:00」と掲載（2026-11-28 取得）。出前は11:00〜14:30</td></tr>
+<tr><th>定休日</th><td class="off">月曜日・木曜日（八代市観光サイト／ホットペッパーグルメ 2026-11-28 取得）。ほかに家族の通院等による臨時休業あり</td></tr>
+<tr><th>住所</th><td>熊本県八代市塩屋町6-26</td></tr>
+<tr><th>予約</th><td>予約不可（ホットペッパーグルメ 店舗頁 2026-11-28 取得） — <a href="tel:0965348740">☎ 0965-34-8740</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>50年以上続く八代の熊本ラーメンの代表格で、八代市観光サイト（一般社団法人DMOやつしろ運営）のスポットにも載る。営業確認①＝店の公式Facebook「ラーメン角萬」（facebook.com/ramenkadoman）の2026-08-20の投稿「長らくお待たせしました。明日、22日より試験的に営業再開いたします」と、2026-07-30の地震に関する投稿を、2026-11-28にYahoo!検索の結果ページで本文と日付ともに確認した（Facebookはログイン壁のため直接は読めない）。地震後の確認＝2026-08-20 店の公式Facebook（facebook.com/ramenkadoman）の投稿「長らくお待たせしました。明日、22日より試験的に営業再開いたします」（令和8年熊本地震〈2026-07-28〉より後の店自身の発信）。②＝(ア)「ラーメン角萬 閉店」「ラーメン角萬閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Facebook「ラーメン角萬」（facebook.com/ramenkadoman）で、閉店表記なし。Instagram・Xの公式アカウントは見つからず対象なし。(ウ)「ラーメン角萬 移転」「ラーメン角萬 リニューアル」でも移転・閉店の記載なし。料理の写真は、地域の情報媒体「ひご!ジャーナル」（熊本市と県内地域に特化した媒体で、ライター紹介・取材の申し込み・運営者情報の頁を持つ編集部制作の媒体。手引きが認める「編集部が取材して載せている地域の媒体」に当たる）の 2021-12-23 の記事に載る写真を4本採った（長辺2,268〜4,032px、透かしなし）。同じ記事の人物写真2枚とメニュー表1枚は手引きにより除いた。ホットペッパーの当店の頁が掲載する写真は利用者投稿（data-genre="post"）のみなので使っていない。外観は八代市観光サイトの掲載写真。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E8%A7%92%E8%90%AC%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%A1%A9%E5%B1%8B%E7%94%BA6-26">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（higojournal.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://yatsushiro-guide.com/spot/177">八代市観光サイト（一般社団法人DMOやつしろ）のスポット頁。住所・営業時間・定休日・外観写真（2026-11-28 取得）</a> / <a href="https://www.hotpepper.jp/strJ000113487/">ホットペッパーグルメ 店舗頁。電話番号・営業時間・定休日・予約可否（2026-11-28 取得）</a> / <a href="https://www.facebook.com/ramenkadoman">店の公式Facebook。2026-08-20 に地震後の営業再開を告知（2026-11-28 取得・ログイン壁のため検索結果ページで本文と日付を確認）</a> / <a href="https://higojournal.com/archives/kadomanra-men">地域の情報媒体「ひご!ジャーナル」の記事「50年前の熊本ラーメンの味を今に残す。八代の老舗店『角萬』」。料理写真4本とメニュー表の価格（2021-12-23）2026-11-29 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-hirayamatei">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-hirayamatei.jpg" alt="平山亭 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-hirayamatei_exterior.jpg" alt="平山亭 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">30</span>平山亭<span class="yomi">ひらやまてい</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">自家製の太麺に濃厚な醤油豚骨のスープを合わせる二郎系の店。店主は「太麺二郎系だが量は若干少なくしている」と自ら書いており、トッピングで麺の量も具も変えられる。ラーメンのほかにつけ麺・油そば・炒飯があり、野菜・ニンニク・脂・味玉などを足して注文する。店主が毎日 Instagram と Threads（どちらも @hirayamatey）で当日の開店を告知しており、2026年11月25日にも「平山亭は本日も11:00にオープン致します」と出している。水曜定休。電話は携帯番号。</div>
+<div class="sig"><b>一皿:</b>特製ラーメン（極太麺に濃厚な醤油豚骨スープ、チャーシュー）／つけ麺（同じ太麺を濃いつけ汁で）／油そば（汁なし。ヤサイヌキにすると濃さが増すと店主が書いている）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00開店（店の公式Instagram 2026-11-25 の告知）。11:00〜14:00、17:00〜21:00 との掲載もある（食べログ 2026-11-28 取得）</td></tr>
+<tr><th>定休日</th><td class="off">水曜日（店の公式Instagram 2026-11-28 の投稿「本日水曜日は定休日です」で確認。2026-11-28 取得）</td></tr>
+<tr><th>住所</th><td>熊本県八代市平山新町2544-2</td></tr>
+<tr><th>予約</th><td>予約の可否は確認できなかった。電話 090-8663-5044 — <a href="tel:09086635044">☎ 090-8663-5044</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で数少ない二郎系で、店主が毎日みずから営業を告知しているため当日の営業が確かめやすい。営業確認①＝店の公式Instagram（@hirayamatey）の 2026-11-25 の投稿「平山亭は本日も11:00にオープン致します♪ 特製ラーメンヤサイマシマシ味玉一個ネギ増量です♪」と 2026-11-28 の投稿「平山亭は本日水曜日は定休日です。」を、2026-11-28 にYahoo!検索の結果ページで本文と日付ともに確認した（Instagramは HTTP 429 で直接開けない）。地震後の確認＝2026-11-25 店の公式Instagram（@hirayamatey）の投稿「平山亭は本日も11:00にオープン致します」（令和8年熊本地震〈2026-07-28〉より後の店自身の発信）。②＝(ア)「平山亭 閉店」「平山亭閉店」をYahoo!検索で引いたが八代の平山亭の閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Instagram・Threadsとも「平山亭 (@hirayamatey)」、Facebookは「平山亭 (@hirayamatei)」で、いずれも閉店表記なし。(ウ)「平山亭 移転」「平山亭 リニューアル」でも移転・閉店の記載なし。写真は、地域の情報媒体「ひご!ジャーナル」（ライター紹介・取材の申し込み・運営者情報の頁を持つ編集部制作の媒体で、手引きが認める「編集部が取材して載せている地域の媒体」に当たる）の 2022-05-11 の記事に載る写真から、料理6本（長辺2,160〜4,032px）と外観2本を採った。同じ記事の券売機とメニュー看板の写真2枚は手引きにより除いた。ホットペッパーに当店の掲載は無く、八代市観光サイト（スポット196件）・きなっせやつしろ（スポット121件）・八代社交飲食業組合・フリーマガジン『ナイナイ』（nainai.co.jp の店名検索）のいずれにも掲載が無かった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B9%B3%E5%B1%B1%E4%BA%AD%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%B9%B3%E5%B1%B1%E6%96%B0%E7%94%BA2544-2">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（higojournal.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/hirayamatey">店の公式Instagram。2026-11-25「本日も11:00にオープン」・2026-11-28「本日水曜日は定休日」（2026-11-28 取得・検索結果ページで本文と日付を確認）</a> / <a href="https://www.threads.com/@hirayamatey">店の公式Threads。住所・二郎系である旨のプロフィール（2026-11-28 取得）</a> / <a href="https://higojournal.com/archives/hirayamatei">地域の情報媒体「ひご!ジャーナル」の記事「二郎系ラーメンのお店が登場！八代市の『平山亭』はリピート必至！」。料理・外観の写真と券売機の価格（2022-05-11）2026-11-29 取得。記事本文の頁は現在404だが画像は配信されている</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-kentarou">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-kentarou.jpg" alt="本格讃岐うどん けんたろう 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-kentarou_exterior.jpg" alt="本格讃岐うどん けんたろう 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">31</span>本格讃岐うどん けんたろう<span class="yomi">ほんかくさぬきうどん けんたろう</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">香川の名店「おか泉」で修行した店主が打つ讃岐うどんの専門店。香川から取り寄せた小麦粉を使い、練り・踏み・打ちまで店でやっている。カウンター席が合計8席あるほか、店内中央にもカウンター席があり、少人数向けの小上がりの座敷もある。2026年7月28日の熊本地震のあと休業し、店の公式Instagram（@udon_kentarou）が2026年8月12日に「8月13日(木)より通常通り営業を再開いたします」と告知して再開した。同じ告知で「夜営業は暫く休止」としており、昼だけの営業が続いている。麺が売り切れ次第その日は終了する。</div>
+<div class="sig"><b>一皿:</b>肉ごぼう（甘辛く煮た牛肉とごぼう天をのせた一番人気のうどん）／生じょうゆ（専用のしょうゆをかけて食べる、麺そのものを味わうもの）／天ざる（冷たいざるうどんと揚げたての天ぷら）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:30〜14:30、麺が売り切れ次第終了。夜営業は当面休止（店の公式Instagram 2026-08-12 の告知 2026-11-28 取得）。八代市観光サイトは「10時30分〜14時30分」と掲載</td></tr>
+<tr><th>定休日</th><td class="off">日曜日・月曜日（八代市観光サイト 2026-11-28 取得）。店頭の看板は「定休日 毎週日曜日」と出ている</td></tr>
+<tr><th>住所</th><td>熊本県八代市古閑上町131</td></tr>
+<tr><th>予約</th><td>予約の可否は確認できなかった。電話 0965-35-8827 — <a href="tel:0965358827">☎ 0965-35-8827</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で讃岐うどんを打っている専門店で、麺の章に和の麺を入れる枠として外せない。営業確認①＝店の公式Instagram（@udon_kentarou）の 2026-08-12 の投稿「8月13日(木)より通常通り営業を再開いたします。営業時間 10:30〜14:30 もしくは、麺が売り切れ次第終了となります。※夜営業は暫く…」を、2026-11-28 にYahoo!検索の結果ページで本文と日付ともに確認した（Instagramは HTTP 429 で直接開けない）。地震後の確認＝2026-08-12 店の公式Instagram（@udon_kentarou）の投稿「8月13日(木)より通常通り営業を再開いたします」（令和8年熊本地震〈2026-07-28〉より後の店自身の発信）。②＝(ア)「本格讃岐うどん けんたろう 閉店」「けんたろううどん閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Instagram「本格讃岐うどん けんたろう (@udon_kentarou)」で、プロフィールに「熊本県八代市古閑上131」とあり閉店表記なし。(ウ)「けんたろう うどん 八代 移転」で、田中西町から古閑上町へ移転済みであることを八代市観光サイトと公式Instagramのプロフィールで確認。料理の写真はホットペッパーグルメの掲載写真を使ったが、同頁は2020-01-07更新で移転前のもののため、店内・外観の写真は使わず、外観は八代市観光サイトが載せる移転後の建物の写真を採った。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%9C%AC%E6%A0%BC%E8%AE%83%E5%B2%90%E3%81%86%E3%81%A9%E3%82%93%20%E3%81%91%E3%82%93%E3%81%9F%E3%82%8D%E3%81%86%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%8F%A4%E9%96%91%E4%B8%8A%E7%94%BA131">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://yatsushiro-guide.com/spot/180">八代市観光サイト（一般社団法人DMOやつしろ）のスポット頁。移転後の住所・営業時間・定休日・外観写真（2026-11-28 取得）</a> / <a href="https://www.instagram.com/udon_kentarou">店の公式Instagram。2026-08-12 に地震後の営業再開と営業時間を告知。プロフィールに住所（2026-11-28 取得・検索結果ページで本文と日付を確認）</a> / <a href="https://www.hotpepper.jp/strJ001001868/">ホットペッパーグルメ 店舗頁。料理写真と品名（2026-11-28 取得。頁の更新は2020-01-07で移転前の所在地を載せている）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-tarou">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-tarou.jpg" alt="中華料理 太楼 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-tarou_exterior.jpg" alt="中華料理 太楼 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">32</span>中華料理 太楼<span class="yomi">ちゅうかりょうり たろう</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">八代名産のい草を練り込んだ緑色の「い草麺」で出すラーメン・焼きそばが看板。なかでも「八代ラーメン」は東京ラーメンを味噌味にしたもので、熊本県観光サイトの2024年11月29日の記事が700円と紹介している。古くから使っている北京ダックの釜が今も現役。掘りごたつの座敷があり、仕切りを外せば16名の大部屋に、大宴会場は80名から120名まで入る。カラオケ設備もある。2025年に店を移して本町2丁目1-17へ移り、2026年7月28日の熊本地震で長く休んだあと、2026年8月25日に営業を再開した（店の公式Instagram @chinesetaro27 の2026年8月27日の投稿）。夜は当日17時までの予約制。新しい店の電話番号は確認できなかった。</div>
+<div class="sig"><b>一皿:</b>八代ラーメン（八代名産のい草を練り込んだい草麺を使う味噌味のラーメン）／い草麺の焼きそば（同じい草麺を焼きそばに仕立てたもの）／酢豚（大ぶりの豚肉が入る看板の一品。ハーフサイズあり）</div>
+<table class="info">
+<tr><th>営業時間</th><td>12:00〜14:00（八代市観光サイト 2026-11-28 取得）。店の公式Instagramのプロフィールは「ランチ 12:00〜14:00／ディナーは要予約（予約は当日17:00まで）」。ホットペッパーグルメ 店舗頁は「火〜日、祝日、祝前日 11:30〜14:00 18:00〜21:00」と掲載（同頁の更新は2021-06-24）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日（八代市観光サイト 2026-11-28 取得）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町2-1-17</td></tr>
+<tr><th>予約</th><td>夜は要予約で、予約は当日17時まで（店の公式Instagramのプロフィール 2026-11-28 取得）。電話番号は移転後のものを確認できなかったため、予約は公式Instagramから問い合わせるか店頭で確かめること</td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の特産であるい草を麺にした「八代ラーメン」は、この章でしか扱えない八代ならではの麺。営業確認①＝店の公式Instagram（@chinesetaro27）の 2026-08-27 の投稿「営業再開を取り上げていただきました！ #中華料理太楼 #八代市（…太楼も長い休業を経て、8月25日に営業を再開されました）」を、2026-11-28 にYahoo!検索の結果ページで本文と日付ともに確認した（Instagramは HTTP 429 で直接開けない）。地震後の確認＝2026-08-27 店の公式Instagram（@chinesetaro27）の投稿で「太楼も長い休業を経て、8月25日に営業を再開されました」（令和8年熊本地震〈2026-07-28〉より後の店自身の発信）。②＝(ア)「中華料理 太楼 閉店」「太楼閉店 八代」をYahoo!検索で引いたが閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Instagram「中華料理太楼 (@chinesetaro27)」、Facebook「chinesetaro」で、いずれも閉店表記なし。(ウ)「太楼 八代 移転」で、2025-05-19 の公式Facebookの投稿「今日から本格的に厨房器具等の移動となりました…新店舗について」により移転済みと確認し、移転後の住所は八代市観光サイトと食べログがともに本町2-1-17としている。電話番号は、無料情報誌サイトに載る 0965-32-5833 が移転前の住所と対になっているため移転後も同じかを確かめられず、推測で書かずに空にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E6%96%99%E7%90%86%20%E5%A4%AA%E6%A5%BC%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA2-1-17">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://yatsushiro-guide.com/spot/163">八代市観光サイト（一般社団法人DMOやつしろ）のスポット頁。住所・営業時間・定休日・外観写真（2026-11-28 取得）</a> / <a href="https://kumamoto.guide/look/detail/">熊本県観光サイト「くまもっと」（熊本県観光連盟）の記事。い草麺の八代ラーメン700円（2024-11-29）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000581242/">ホットペッパーグルメ 店舗頁。料理写真と品名・座敷席（2026-11-28 取得。頁の更新は2021-06-24）</a> / <a href="https://www.instagram.com/chinesetaro27">店の公式Instagram。2026-08-27 に8月25日の営業再開を投稿（2026-11-28 取得・検索結果ページで本文と日付を確認）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-wabisabi">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-wabisabi.jpg" alt="うどん亭 酒肴わびさび 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-wabisabi_exterior.jpg" alt="うどん亭 酒肴わびさび 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">33</span>うどん亭 酒肴わびさび<span class="yomi">うどんてい しゅこう わびさび</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip rinsetsu">rinsetsu</span></div>
+<div class="desc">氷川町の国道3号沿いで47年続く、三代続きのうどん店。味噌煮込みうどんと、土鍋でぐつぐつ出すカツカレーうどんが名物。2026年7月28日の熊本地震で店が大きく壊れ、約2か月半休んだあと、クラウドファンディングで資金を集めて2026年10月7日に営業を再開した。公式Instagram（@wabisabi628）のプロフィールは営業時間を11時〜14時30分と18時〜20時30分、ラストオーダーを各30分前、定休日を不定休（月に4日程度）としている。電話は携帯番号。再開して間もないため、品書きが地震前にすべて戻っているかは確認できていない。行く前に公式Instagramを見るか電話で確かめたほうがよい。</div>
+<div class="sig"><b>一皿:</b>味噌煮込みうどん（熊本県産の味噌を調合した汁で煮込むもの。店の名物）／土鍋カツカレーうどん（土鍋で熱々のまま出すカレーうどんにカツをのせたもの）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜14:30、18:00〜20:30（ラストオーダーは各30分前）（店の公式Instagram @wabisabi628 のプロフィール 2026-11-28 取得）</td></tr>
+<tr><th>定休日</th><td class="off">不定休（月に4日程度）（店の公式Instagram @wabisabi628 のプロフィール 2026-11-28 取得）</td></tr>
+<tr><th>住所</th><td>熊本県八代郡氷川町大野989-2</td></tr>
+<tr><th>予約</th><td>予約の可否は確認できなかった。電話 090-8228-3797 — <a href="tel:09082283797">☎ 090-8228-3797</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>うどんの専門店で、八代市に隣接する氷川町にあるため rinsetsu を付けた。2026年の熊本地震で被災した八代地域の店がどう戻ってきたかを示す一軒でもある。営業確認①＝店が自分で出している再出発プロジェクト（クラウドファンディング）の2026-10-07付の更新「10月7日の営業再開に向けて進んでいます！ いつも『熊本・氷川町「うどん亭 酒肴わびさび」再出発プロジェクト』を応援いただき、誠にありがとうございます」と、同プロジェクトの店自身の説明文を、2026-11-28 にYahoo!検索の結果ページで本文と日付ともに確認した（プロジェクト頁 www.glocal-cf.com は当方の実行環境からは HTTP 403「This service is not available in your region.」で直接開けない）。あわせて店の公式Instagram（@wabisabi628）のプロフィールに現在の営業時間と定休日が載っていることを確認した。地震後の確認＝2026-10-07 店の再出発プロジェクトの活動報告「10月7日の営業再開に向けて進んでいます！」（令和8年熊本地震〈2026-07-28〉で被災し、約2か月半の休業を経ての再開）。②＝(ア)「うどん亭わびさび 閉店」「わびさび閉店 氷川町」をYahoo!検索で引いたが閉店の記載なし。むしろ2026-10-07〜10-20の各社の報道が営業再開を伝えている（2026-11-28）。(イ)公式SNSのアカウント名は Instagram「うどん亭わびさび (@wabisabi628)」で、閉店表記なし。(ウ)「うどん亭わびさび 移転」「わびさび リニューアル」では、同じ場所で再開したという記述のみで移転の記載なし。写真は、店自身が再出発プロジェクトのために用意した画像を、その配信元 msat.glocal-cf.com から採った（プロジェクトの頁 www.glocal-cf.com は当方の環境から403だが、画像の配信元には届く）。料理3本（長辺1,600px）と外観2本（長辺1,600px・732px）で、透かしなし。同じ配信元にある家族の集合写真と調理中の人物写真、地震の被害の記録写真は、手引きの「人の顔が大きく写っている写真は入れない」と本の用途に合わないため除いた。新聞社・テレビ局の記事にも写真はあるが、手引きで使わないと決まっている。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%A9%E3%82%93%E4%BA%AD%20%E9%85%92%E8%82%B4%E3%82%8F%E3%81%B3%E3%81%95%E3%81%B3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E9%83%A1%E6%B0%B7%E5%B7%9D%E7%94%BA%E5%A4%A7%E9%87%8E989-2">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（msat.glocal-cf.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.instagram.com/wabisabi628">店の公式Instagram。営業時間・定休日・再出発プロジェクトの告知（2026-11-28 取得・検索結果ページでプロフィール本文を確認）</a> / <a href="https://www.glocal-cf.com/project/wabisabi">店の再出発プロジェクト頁。2026-10-07 の更新で10月7日の営業再開を告知（2026-11-28 取得・当方の環境からは403のため検索結果ページで本文と日付を確認）</a> / <a href="https://msat.glocal-cf.com/data/ec/1729/wabisabi11.jpg">店の再出発プロジェクトが使っている画像の配信元。料理・外観の写真（2026-11-29 取得）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-meisuitei">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-meisuitei.jpg" alt="肥後の明水亭 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">34</span>肥後の明水亭<span class="yomi">ひごのめいすいてい</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2024年6月開業。讃岐うどんの本場・香川県の名店「明水亭」で1年間修行した店主の蓑田達典が、師匠の許しを得て同じ屋号を使っている。小麦粉・だし・盛り付けの食材は国産を使い、添加物をほとんど使わない。かけうどん600円から、国産牛肉うどん1,080円、天ぷら5種盛り合わせ付き1,400円まで。麺の量は少なめ・並・中（+110円）・大（+220円）から選べ、「あつ」「ひや」も選べる。季節で品書きが変わり、2026年の秋からは香川の郷土料理「しっぽくうどん」を出している。香川の明水亭ゆずりの手作りアイスもある。支払いは現金のほか携帯電話会社系の決済に対応。11時から15時（ラストオーダー14時）の昼だけの営業で、麺がなくなり次第終了する。木曜定休。</div>
+<div class="sig"><b>一皿:</b>しっぽくうどん（香川の郷土料理。根菜などを煮た汁をかけたもの。秋冬の品）／国産牛肉うどん（甘辛く煮た国産牛肉をのせ、クルミが付く。1,080円）／大海老天うどん（海老の天ぷら2尾を別皿で出す。890円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜15:00（ラストオーダー14:00）。麺がなくなり次第終了（公式サイト 2026-11-28 取得）</td></tr>
+<tr><th>定休日</th><td class="off">木曜日（公式サイト 2026-11-28 取得）</td></tr>
+<tr><th>住所</th><td>熊本県八代市田中西町10-13-1</td></tr>
+<tr><th>予約</th><td>予約の可否は確認できなかった。公式サイトに電話番号の記載が無く、電話番号を確認できなかったため空にした。問い合わせは公式サイトまたは公式Instagram（@higo_meisuitei）から — <a href="https://www.higo-meisuitei.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で本場仕込みの手打ちうどんを出す店で、価格・品書き・写真が店自身の公式サイトで全部そろう数少ない一軒。地震後の確認＝2026-11-26 店の公式Instagram（@higo_meisuitei）の投稿「寒くなってきましたね 2026年もあとわずか 11月26日(木)…〈営業時間〉11時〜15時 (L.O.14時) ※麺なくなり次第終了 〈定休日〉木曜日〈住所〉熊本県八代市田中西町10-13-1」。ほかに同アカウントの 2026-11-20 の投稿「初収穫の里芋も無事に参加して "明水亭のしっぽくうどん" 始まります」と、2026-08-09 の投稿「【営業再開のお知らせ】いつも『手打ちうどん明水亭』を…」があり、令和8年熊本地震（2026-07-28）より後の店自身の発信を3つ確認した（いずれも 2026-11-28 にYahoo!検索の結果ページで本文と日付を確認。Instagramは HTTP 429 で直接開けない）。営業確認①＝上記に加えて公式サイト https://www.higo-meisuitei.com/ が秋のメニュー（しっぽくうどん）に切り替わっており、住所・営業時間・定休日・支払い方法を 2026-11-28 に直読みで確認した。②＝(ア)「肥後の明水亭 閉店」「明水亭八代閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-28）。(イ)公式SNSのアカウント名は Instagram「手打ち/うどん肥後の明水亭 (@higo_meisuitei)」で、閉店表記なし。(ウ)「明水亭 八代 移転 リニューアル」でも移転・閉店の記載なし。外観の写真は、公式サイトにある店の外まわりの写真がどれも人の顔が入るもので、手引きの「人の顔が大きく写っている写真は入れない」に触れるため0本にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E8%82%A5%E5%BE%8C%E3%81%AE%E6%98%8E%E6%B0%B4%E4%BA%AD%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E7%94%B0%E4%B8%AD%E8%A5%BF%E7%94%BA10-13-1">Googleマップで開く</a>
+<div class="src">写真: 店舗公式サイト（static.wixstatic.com）より引用 / 外観: 写真なし / 参照元: <a href="https://www.higo-meisuitei.com/">公式サイト HOME。住所・営業時間・定休日・支払い方法・秋のメニュー（しっぽくうどん）（2026-11-28 取得）</a> / <a href="https://www.higo-meisuitei.com/menu">公式サイト お品書き。うどんの品名と価格・サイズごとの差額（2026-11-28 取得）</a> / <a href="https://www.instagram.com/higo_meisuitei">店の公式Instagram。2026-11-26・2026-11-20・2026-08-09 の投稿（2026-11-28 取得・検索結果ページで本文と日付を確認）</a> / <a href="https://www.higo-meisuitei.com/story">公式サイト STORY。店主が香川県の明水亭で修行した経緯（2026-11-28 取得）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-kanji">
+<div class="hero-pending">写真準備中<span>料理・店内写真の候補が0本（店の公式発信・八代市の飲食店紹介のいずれにも写真の掲載が無かった）</span></div>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">35</span>ラーメン莞爾<span class="yomi">らーめんかんじ</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2026年10月に本町アーケードの中に開いたラーメン店。もともと八代市で2024年4月から「お食事処 莞爾」という昼は定食・夜は居酒屋の店をやっていた、料理歴30年以上の店主が出した2軒目にあたる。同じ場所で昼はラーメン、夜は居酒屋として営業し、ラーメンは平日の11時30分から14時まで、居酒屋は17時30分から21時30分まで（飲み放題あり）。店の前の大きな招き猫が目印になる。価格と定休日、電話番号は、店の公式Instagramにも八代市の紹介記事にも書かれておらず確認できなかった。行く前に公式Instagram（@ramen_kanji5963）で当日の営業を確かめたほうがよい。</div>
+<div class="sig"><b>一皿:</b>ラーメン（品名・内容は店の公式Instagramと八代市の紹介記事のどちらにも書かれておらず、具体的な品名を確認できなかった）</div>
+<table class="info">
+<tr><th>営業時間</th><td>ラーメン（ランチ）11:30〜14:00（月〜金）／居酒屋 17:30〜21:30（八代市公式Instagram『やつしろ元気の出るごはん』第24回〈2026-10-11〉および店の公式Instagramのプロフィール 2026-11-29 取得）</td></tr>
+<tr><th>定休日</th><td class="off">確認できなかった。ランチは月曜から金曜までと書かれているので、土曜・日曜の昼は営業していないとみられる（八代市公式Instagram 2026-10-11 の記事 2026-11-29 取得）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本町1-2-32 中央RITAビル1階</td></tr>
+<tr><th>予約</th><td>予約の可否は確認できなかった。電話番号の記載も見つからなかったため、問い合わせは公式Instagram（@ramen_kanji5963）から</td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>2026年7月28日の令和8年熊本地震のあと、本町アーケードに新しく開いた麺の店で、八代の中心商店街が戻ってきていることを示す一軒。地震後の確認＝2026-10-11 八代市公式Instagram「【公式】八代市観光案内『きなっせ』」（@kinatsuse）の連載『やつしろ元気の出るごはん』第24回「ラーメン莞爾（かんじ）@ramen_kanji5963 市役所職員が、行って、食べて、紹介するこのコーナー…場所は中央RITAビル1階、旧・味千ラーメンさんの跡地です。お店の前へ行くと、インパクト抜群の大きな招き猫がお出迎えしてくれます…【店舗情報】熊本県八代市本町1-2-32 中央RITAビル1階（本町アーケード内／旧味千ラーメン跡）営業時間：ランチ 11:30〜14:00(月〜金) 居酒屋 17:30〜21:30」。これは八代市（公的機関）が日付つきで取材・紹介した記事で、名簿ではない。営業確認①＝上記の市の記事に加えて、店自身のInstagram（@ramen_kanji5963・2026年10月に開設、6投稿）のプロフィールに同じ場所と営業時間が出ていること、および姉妹店「お食事処 莞爾」の2026-10-02の投稿「居酒屋莞爾 ご存知の方もいらっしゃると思いますがラーメン屋OPENに伴いしばらく休業しております。皆様のご理解、ご協力もありお陰様で昨日10月1日…」を 2026-11-29 にYahoo!検索の結果ページで本文と日付ともに確認した（Instagramは HTTP 429、Threadsは本文が描画されず直接は読めない）。②＝(ア)「ラーメン莞爾 閉店」「莞爾 八代 閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-29）。(イ)公式SNSのアカウント名は Instagram「ラーメン莞爾 (@ramen_kanji5963)」、姉妹店が Threads「お食事処 莞爾【かんじ】(@kanji_0406)」で、いずれも閉店表記なし。(ウ)「莞爾 八代 移転」「ラーメン莞爾 リニューアル」では、2026年10月に旧味千ラーメン跡へ新規開店したという記述のみ。写真は0本で確定。当たった出どころを全部挙げる＝(1)店の公式Instagram（@ramen_kanji5963）＝HTTP 429 で開けず画像の直URLが取れない (2)姉妹店の公式Threads（@kanji_0406）＝本文も画像も描画されない (3)ホットペッパーグルメ＝「site:hotpepper.jp 莞爾 八代」で一致なし（2026年10月開店のため未掲載） (4)八代市観光サイト yatsushiro-guide.com のスポット全196件を店名で走査＝掲載なし (5)八代市観光ポータル きなっせやつしろ のスポット全121件＝掲載なし (6)八代社交飲食業組合 8sra.com の食事処一覧3頁＝掲載なし (7)フリーマガジン『ナイナイ』 nainai.co.jp の店名検索＝該当なし (8)地域の情報媒体「ひご!ジャーナル」＝記事なし (9)Yahoo!画像検索＝出てくるのは食べログと Instagram の代理URLだけで、手引きが使ってよいとする出どころの画像が1本も無い。八代市公式Instagram『やつしろ元気の出るごはん』第24回には市職員が撮った写真が付いているが、Instagram の画像を取り出す経路は当方の実行環境の権限の分類器に止められたため使えなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E8%8E%9E%E7%88%BE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E7%94%BA1-2-32%20%E4%B8%AD%E5%A4%AERITA%E3%83%93%E3%83%AB1%E9%9A%8E">Googleマップで開く</a>
+<div class="src">写真: 準備中 / 外観: 写真なし / 参照元: <a href="https://www.instagram.com/kinatsuse/">八代市公式Instagram「きなっせ」の連載『やつしろ元気の出るごはん』第24回。住所・営業時間・場所の目印（2026-10-11）2026-11-29 取得・検索結果ページで本文と日付を確認</a> / <a href="https://www.instagram.com/ramen_kanji5963">店の公式Instagram。プロフィールに場所と営業時間（2026-11-29 取得・検索結果ページで本文を確認）</a> / <a href="https://www.threads.com/@kanji_0406">姉妹店「お食事処 莞爾」の公式Threads。2026-10-02 にラーメン店開店に伴う休業と再開を告知（2026-11-29 取得）</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-men-wanchan">
+<img class="hero" src="img/yatsushiro/yatsushiro-men-wanchan.jpg" alt="中華レストラン 王張 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-men-wanchan_exterior.jpg" alt="中華レストラン 王張 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">36</span>中華レストラン 王張<span class="yomi">ちゅうかれすとらん わんちゃん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">1971年創業で2026年に55年目。店自身が「ラーメン店からスタートした」と書くとおり、中華料理店だが麺の品数が多い。味のもとになる清湯（チンタン・鶏ガラのスープ）を毎日数時間かけて仕込む。創業時の看板だった特製みそラーメン950円のほか、チャンポン980円、熊本名物のタイピーエン980円、八代名産のトマトを使った「とまぴーえん」1,200円、皿うどん980円、パリパリ麺980円などがある。国道3号線沿いで大型駐車場つき。2026年7月28日の令和8年熊本地震で食器や備品が壊れ食材のほとんどを失ったが、店主が2026年8月12日付で公式サイトに再開を告知した。そのとき「現状でき得る限りの臨時メニューで営業」と書いており、品書きが全部戻っているかは電話で確かめたほうがよい。</div>
+<div class="sig"><b>一皿:</b>チャンポン（自家製の鶏ガラスープで作る中華専門店のちゃんぽん。980円）／タイピーエン（春雨を使う熊本名物。野菜がたっぷり入る。980円）／とまぴーえん（八代名産のトマトをたっぷり使ったタイピーエン。1,200円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>確認できなかった。公式サイトに営業時間の記載が見つからず、食べログには「月〜土 11:00-22:00／日・祝 11:00-21:00、ランチタイム11:00〜15:00（日祝除く）、出前11:00〜21:00」とあるが店自身の情報ではない。2026年8月12日の店主の告知のとおり臨時メニューでの営業が続いている可能性があるため、電話で確かめること（2026-11-29）</td></tr>
+<tr><th>定休日</th><td class="off">確認できなかった。公式サイトに定休日の記載が見つからなかった（2026-11-29）</td></tr>
+<tr><th>住所</th><td>熊本県八代市旭中央通</td></tr>
+<tr><th>予約</th><td>ご予約・ご注文は電話で（公式サイト 2026-11-29 取得）。テイクアウトは事前予約。電話 0965-33-8358 — <a href="tel:0965338358">☎ 0965-33-8358</a> ／ <a href="https://wanchan8246.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>「ラーメン店から始まった中華」で、ちゃんぽん・太平燕・皿うどん・パリパリ麺・五目そば・ジャージャーメンまで麺の品数が最も多く、価格も店自身の公式サイトで全部読める。八代名産のトマトを使った「とまぴーえん」はこの店だけの麺。地震後の確認＝2026-08-12（令和8年8月12日）店の公式サイト https://wanchan8246.com/ に店主名義の告知「【令和８年熊本地震被災から再開しました！】…当店も、食器やビン類や備品が損壊し、食材のほとんどを諦める事態となりましたが、何とか再開できる目途が立ちました。…現状でき得る限りの「臨時メニュー」で営業させていただきます。…令和８年８月１２日　店主」。2026-11-29 に直読みで確認した。営業確認①＝この公式サイトの告知（令和8年熊本地震〈2026-07-28〉より後の店自身の発信）。②＝(ア)「王張 八代 閉店」「中華レストラン王張閉店」をYahoo!検索で引いたが閉店の記載なし（2026-11-29）。(イ)公式SNSのアカウント名は見つからず対象なし。それは閉店の証拠ではない。公式サイトが現役である。(ウ)「王張 八代 移転」「王張 リニューアル」でも移転・閉店の記載なし。八代市観光サイトにもスポットとして掲載されている。写真は公式サイトの掲載写真を採った（料理3本・店内1本・外観1本、透かしなし）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E7%8E%8B%E5%BC%B5%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%97%AD%E4%B8%AD%E5%A4%AE%E9%80%9A">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（wanchan8246.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://wanchan8246.com/">公式サイト。店主名義の「令和８年熊本地震被災から再開しました！」の告知（令和8年8月12日＝2026-08-12）2026-11-29 取得</a> / <a href="https://wanchan8246.com/menu/noodle-dessert/">公式サイト「NOODLE, DESSERT めん類、点心、デザート」。麺の品名と税込価格・料理写真（2026-11-29 取得）</a> / <a href="https://yatsushiro-guide.com/spot/166">八代市観光サイト（一般社団法人DMOやつしろ）のスポット頁。1971年創業の中華レストランとして掲載（2026-11-29 取得）</a> / <a href="https://nainai.co.jp/shop/wancyan">フリーマガジン『ナイナイ』（株式会社NAINAI・八代市）の店舗頁。電話番号（2026-11-29 取得）</a></div>
+</div></div>
+<h2 id="s-cafe" class="c-yellow">喫茶・カフェ・洋食</h2>
+<div class="card" id="c-yatsushiro-cafe-kataru-coffee">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-kataru-coffee.jpg" alt="KATARU COFFEE 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-kataru-coffee_exterior.jpg" alt="KATARU COFFEE 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">37</span>KATARU COFFEE<span class="yomi">かたるこーひー</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">合同会社ピースリボンのコーヒー事業として始まった自家焙煎のコーヒースタンド。新八代駅の東、田園の際に置いたコンテナを店舗にしており、席数は少ない。豆はオリジナルブレンド1種に加え、浅煎り・中煎り・デカフェなどスペシャルティのシングルオリジンを常時そろえ、店の奥の焙煎機で生豆から焼いている。業務用の卸売やオリジナルドリップバッグの別注も受ける。2026年6月12日に2号店「Cafe &amp; Roaster 千丁」（1階が焙煎とカフェ、2階がカフェスペース）が開いた。平日と土日祝で閉店時刻が違い、保育園行事で臨時休業になることがあるため、公式Instagramのストーリーで営業を確かめてから向かうとよい。2026年7月28日の令和8年熊本地震で被災し、8月9日に「RESTART」として営業を再開している。</div>
+<div class="sig"><b>一皿:</b>オリジナルブレンド（店の定番。1種類だけを看板に据えている）／シングルオリジンのハンドドリップ（浅煎りから深煎りまで日替わりで数種）／カフェラテ（豆を指定して淹れてもらえる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>COFFEE STAND 新八代: 月〜金 10:00〜17:00／土・日・祝 10:00〜18:00。Cafe &amp; Roaster 千丁: 10:00〜18:00</td></tr>
+<tr><th>定休日</th><td class="off">COFFEE STAND 新八代は不定休（保育園行事で休みになることあり）。Cafe &amp; Roaster 千丁は定休日なし</td></tr>
+<tr><th>住所</th><td>熊本県八代市上日置町4443-1</td></tr>
+<tr><th>予約</th><td>予約の受付についての記載は公式サイトに無く未確認。コーヒースタンドのため通常は予約不要 — <a href="tel:07031451687">☎ 070-3145-1687</a> ／ <a href="https://www.katarucoffee.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で自家焙煎を自分の店でやっているコーヒースタンドの代表格で、新八代駅からの徒歩圏にある。営業の根拠＝①公式サイト katarucoffee.com のお知らせ欄に「一杯から、またはじめよう。KATARU COFFEE再建への挑戦」「8月9日、パグの日。そしてKATARU COFFEEの『RESTART』が始まります」の記事（2026-11-28 取得）、および公式Instagram @kataru.coffee の2026年9月23日投稿「一杯のコーヒーは、店の奥から。COFFEE STAND 新八代。」（Yahoo!検索結果で日付つきで確認、2026-11-28）。②-1「KATARU COFFEE 閉店」「KATARUCOFFEE 閉店」をYahoo!検索（2026-11-28）→ 当店の閉店情報は0件（当たったのは日々の閉店時刻の投稿のみ）。②-2 公式SNSのアカウント名＝Instagram「カタル / KATARU COFFEE (@kataru.coffee)」、Facebook「カタル / Kataru Coffee」で実在を確認。②-3「KATARU COFFEE 移転」→ 2026年1月24日の移転先住所の告知、「KATARU COFFEE リニューアル」→ 2026年6月12日「カタルコーヒー2号店が今日千丁町にオープンしました」。いずれも営業継続を示す。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=KATARU%20COFFEE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E4%B8%8A%E6%97%A5%E7%BD%AE%E7%94%BA4443-1">Googleマップで開く</a>
+<div class="src">写真: 店舗公式サイト（static.wixstatic.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.katarucoffee.com/">公式サイト（店舗2つの住所・営業時間・駐車場、お知らせ欄の2026年8月9日 RESTART）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=KATARU+COFFEE+%E5%85%AB%E4%BB%A3">公式Instagram @kataru.coffee の2026年9月23日投稿・2026年6月12日の2号店開店（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/yatsushiro-cafe-kissa">くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」（住所・電話・営業時間・駐車場。2026.11.01 更新）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-endelea-coffee">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-endelea-coffee.jpg" alt="ENDELEA COFFEE 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-endelea-coffee_exterior.jpg" alt="ENDELEA COFFEE 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">38</span>ENDELEA COFFEE<span class="yomi">えんでれあこーひー</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">フジローヤル1kgの直火ステンレスドラムと、1960年製のOLD PROBAT 5kg半熱風の2台で焼く自家焙煎店。店名のENDELEAはスワヒリ語で「進化・継続」の意味。浅煎りから深煎りまで常時5種類ほどの自家焙煎豆を置き、ラテは＋50円で好みの豆を選べる。席は6席（最大8名）と小さく、オーナーが選んだレコードが流れる。豆の小売と卸もしており、オンラインストアはBASEで運営。八代市内の八代市立博物館内に「ENDELEA COFFEE MUSEUM」（2026年5月開店、2026年10月3日にリニューアル再開）、熊本市京町にも店がある。営業日の表記は媒体によって食い違いがあるので、来店前に公式Instagramで確かめたい。</div>
+<div class="sig"><b>一皿:</b>自家焙煎のシングルオリジン（浅煎り〜深煎りを常時5種前後）／カフェラテ（＋50円で豆を指定できる）／自家製の焼き菓子</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:00〜18:00（公式Instagramのプロフィール表記）</td></tr>
+<tr><th>定休日</th><td class="off">公式Instagramのプロフィールは「毎日営業」。一方でやつしろぷれすは日曜定休、くまもとオンラインは火曜定休と書いており食い違うため、来店前に公式Instagramで確認したい</td></tr>
+<tr><th>住所</th><td>熊本県八代市横手新町18-1</td></tr>
+<tr><th>予約</th><td>予約の受付についての記載は無く未確認。6席と小さいので満席のことがある — <a href="tel:09036636742">☎ 090-3663-6742</a> ／ <a href="https://endelea.thebase.in/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代市内で焙煎機を2台持ち、豆の小売・卸まで手がける自家焙煎店。県の観光サイトが「八代市にあるローカルコーヒースポット」として単独で紹介している。営業の根拠＝①公式Instagram @endeleacoffee の2026年11月12日投稿（博物館店の営業時間とカフェオレベースの案内）、2026年11月16日投稿（「今週も1週間毎日営業しております」）をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「ENDELEA COFFEE 閉店」「ENDELEACOFFEE 閉店」をYahoo!検索（2026-11-28）→ 当店の廃業情報は0件（当たったのはその日の閉店時刻の投稿のみ）。②-2 公式SNSのアカウント名＝Instagram「ENDELEACOFFEE (@endeleacoffee)」、Facebook「Endelea Coffee (@endeleacoffee)」で実在を確認。②-3「ENDELEA COFFEE 移転」→ 5年前に現店舗へ移った旨の投稿と、博物館店の出店（2026年4月決定・5月開店）。「ENDELEA COFFEE リニューアル」→ 2026年10月3日に博物館店がリニューアルオープン。本店の閉店・移転の告知は無い。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=ENDELEA%20COFFEE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%A8%AA%E6%89%8B%E6%96%B0%E7%94%BA18-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kumaon.kumamoto.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://kumamoto.guide/spots/detail/12768">熊本県観光サイト「くまもっと」（熊本県観光連盟）の店舗ページ。所在地・電話番号・駐車場・ラテ＋50円 2026-11-28 取得</a> / <a href="https://endelea.thebase.in/about">公式オンラインストア ABOUT（焙煎機の機種・店名の由来・所在地）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=ENDELEA+COFFEE+%E9%96%89%E5%BA%97">公式Instagram @endeleacoffee の2026年11月12日・11月16日投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/endelea-coffee">くまもとオンライン（八代市横手新町の自家焙煎コーヒーカフェ・写真）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-hinagu-coffee">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-hinagu-coffee.jpg" alt="ヒナグ珈琲店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-hinagu-coffee_exterior.jpg" alt="ヒナグ珈琲店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">39</span>ヒナグ珈琲店<span class="yomi">ひなぐこーひーてん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">日奈久温泉街の「松の湯」敷地内にある自家焙煎のスペシャルティコーヒー専門店。2023年12月に改築してヒナグ珈琲店としてリニューアルオープンした。ハンドドリップのほかイタリア製のエスプレッソマシンを入れており、ブレンドは10種類ほど、シングルオリジンも常時そろえて100g／200gの量り売りをする。日奈久名物のちくわにちなんだ「CHIKUWAN（ちくワン）ブレンド」や、八代名物の晩白柚を使った「ちくワンまんじゅう ばんぺいゆ味」（1個200円）も置く。2026年7月28日の令和8年熊本地震で被災して長期休業し、2026年10月10日（土）12時から土日祝のみで営業を再開した。平日は開いていないので、訪ねる日に注意したい。オンラインショップでも豆を買える。</div>
+<div class="sig"><b>一皿:</b>CHIKUWAN（ちくワン）ブレンド（日奈久名物のちくわにちなんだ店のオリジナルブレンド）／エスプレッソとラテ（イタリア製マシンで抽出）／ちくワンまんじゅう ばんぺいゆ味（八代の晩白柚を使った饅頭・1個200円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>土・日・祝のみ 12:00〜（2026年10月10日に土日祝のみで営業を再開。令和8年熊本地震の前は通常営業だった）</td></tr>
+<tr><th>定休日</th><td class="off">月〜金（土日祝のみの営業）</td></tr>
+<tr><th>住所</th><td>熊本県八代市日奈久中西町380</td></tr>
+<tr><th>予約</th><td>予約の受付についての記載は公式サイトに無く未確認 — <a href="tel:07091795110">☎ 070-9179-5110</a> ／ <a href="http://hinagucoffee.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の名産である晩白柚を使った菓子を置き、温泉街にある自家焙煎店。地震からの再開も含めて店自身が日付つきで発信している。営業の根拠＝①公式サイト hinagucoffee.jp のトップに「現在、営業日を【土日祝のみ】に限定しております」「クラウドファンディングは9月30日で終了いたしました」の告知（2026-11-28 取得）。公式Instagram @hinagucoffee のプロフィールに「10月10日より土日祝のみ営業再開」、同アカウントの2026年9月27日投稿（テレビ放送の告知）、2026年10月12日投稿（「営業再開後、最初の3日間の営業を終えました」）、2026年11月14日・15日の催しの告知をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「ヒナグ珈琲店 閉店」「ヒナグ珈琲店閉店」をYahoo!検索（2026-11-28）→ 当店の廃業情報は0件（当たったのは2026年7月1日の「（彦一本舗の）閉店に伴い、当店での彦一もなかの販売も終了となります」という他店の閉店の話）。②-2 公式SNSのアカウント名＝Instagram「ヒナグ珈琲店（ヒナグコーヒー）(@hinagucoffee)」、Facebook「ヒナグ珈琲店」で実在を確認。②-3「ヒナグ珈琲店 移転」→ 移転の告知は無し。「ヒナグ珈琲店 リニューアル」→ 2023年12月のリニューアルオープンの記述と、2026年10月10日の営業再開の記述。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%92%E3%83%8A%E3%82%B0%E7%8F%88%E7%90%B2%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%97%A5%E5%A5%88%E4%B9%85%E4%B8%AD%E8%A5%BF%E7%94%BA380">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（higojournal.com）より引用 / 外観: 出典ページ / 参照元: <a href="http://hinagucoffee.jp/">公式サイト（土日祝のみ営業の告知・コーヒー豆の価格表・令和8年熊本地震の被災）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=hinagucoffee+%E5%96%B6%E6%A5%AD%E5%86%8D%E9%96%8B">公式Instagram @hinagucoffee のプロフィールと2026年9月27日・10月12日の投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://higojournal.com/archives/hinagu-coffee.html">肥後ジャーナル「【日奈久】温泉街で出会う、記憶に残る一杯【ヒナグ珈琲店】」（2026年4月の取材記事・店内と外観の写真）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/yatsushiro-cafe-kissa">くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」（住所・電話。2026.11.01 更新）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-sawada-coffee-roasters">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-sawada-coffee-roasters.jpg" alt="自家焙煎珈琲 SAWADA COFFEE ROASTERS 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">40</span>自家焙煎珈琲 SAWADA COFFEE ROASTERS<span class="yomi">じかばいせんこーひー さわだこーひーろーすたーず</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2021年6月6日に新八代駅東口前で開いた、自家焙煎のコーヒーと洋食をあわせて出す店。店内にフルオートメーションの焙煎機を据え、焼きたての豆で淹れる。コーヒーだけでなく、ケチャップオムライス、鉄板ハンバーグ＆エビフライ、デミグラスとんかつ、チキンカツのスパイスカレー、チキン南蛮といった洋食の定食が昼夜そろい、クリームソーダ「青空」など喫茶の品もある。ランチは10:00から、ディナーは17:00から、いずれも品がなくなり次第終了。ランチの予約は受けていない。夜は一皿ずつ仕立てた7〜8品の「夜のおもてなしコース」も用意する。アルコールやテイクアウトにも対応。</div>
+<div class="sig"><b>一皿:</b>ケチャップオムライス（昔ながらのケチャップ味。スープ付き）／鉄板ハンバーグ＆エビフライ（鉄板で供する洋食の定番の組み合わせ）／クリームソーダ「青空」（青いソーダにソフトクリームとさくらんぼ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:00〜21:00（L.O.20:00）。ランチ10:00〜なくなり次第終了、ディナー17:00〜なくなり次第終了（公式Instagramのプロフィール）</td></tr>
+<tr><th>定休日</th><td class="off">木曜・日曜（公式Instagramのプロフィール。NAINAI掲載ページは日曜のみ定休と書いており食い違う）</td></tr>
+<tr><th>住所</th><td>熊本県八代市上日置町4477-3</td></tr>
+<tr><th>予約</th><td>ランチは予約不可（公式Instagramのプロフィール）。夜のコースは問い合わせのうえ要相談 — <a href="tel:09088527365">☎ 090-8852-7365</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>自家焙煎の珈琲店でありながらオムライス・ハンバーグ・カレーの洋食がそろう、この章の守備範囲をそのまま1軒で満たす店。新八代駅前という立地も使いやすい。営業の根拠＝①公式Instagram @sawada.coffee の2026年3月5日投稿（「こんにちは Sawada Coffee です サワダコーヒーでは、皆様に安…」）、2025年12月16日投稿（夜のおもてなしコースの案内）、2025年9月24日投稿（「元気に稼働中です 店内には、焙煎したての香ばしい良い香りが…」）、2025年2月19日投稿（「明日20日はキッチン設備入れ替えで臨時休業です」）をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「SAWADA COFFEE ROASTERS 八代 閉店」「SAWADACOFFEEROASTERS八代 閉店」をYahoo!検索（2026-11-28）→ 廃業情報は0件（当たったのは2025年2月19日の臨時休業の告知のみ）。②-2 公式SNSのアカウント名＝Instagram「SAWADA COFFEE ROASTERS (@sawada.coffee)」で実在を確認。②-3「SAWADA COFFEE ROASTERS 八代 移転」「同 リニューアル」→ いずれも当店に関する記述0件。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E8%87%AA%E5%AE%B6%E7%84%99%E7%85%8E%E7%8F%88%E7%90%B2%20SAWADA%20COFFEE%20ROASTERS%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E4%B8%8A%E6%97%A5%E7%BD%AE%E7%94%BA4477-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（nainai.co.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://search.yahoo.co.jp/search?p=SAWADA+COFFEE+ROASTERS+%E5%85%AB%E4%BB%A3+%E3%82%A4%E3%83%B3%E3%82%B9%E3%82%BF%E3%82%B0%E3%83%A9%E3%83%A0">公式Instagram @sawada.coffee のプロフィール（住所・営業時間・定休日）と2026年3月5日・2025年12月16日・2025年9月24日・2025年2月19日の投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://nainai.co.jp/shop/%E8%87%AA%E5%AE%B6%E7%84%99%E7%85%8E%E7%8F%88%E7%90%B2-sawada-coffee-roasters">八代・県南地域フリーマガジン『ナイナイ』の店舗ページ（住所・電話・営業時間・駐車場12台・料理写真。ページ下部の日付は2024年7月31日／2026年10月29日）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-garden-cafe-sugar">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-garden-cafe-sugar.jpg" alt="Garden &amp; Cafe Sugar 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-garden-cafe-sugar_exterior.jpg" alt="Garden &amp; Cafe Sugar 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">41</span>Garden &amp; Cafe Sugar<span class="yomi">がーでん あんど かふぇ しゅがー</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">運送会社の敷地内に2020年に開いたガーデンカフェ。バラを中心とした四季の花の庭とアーチの通路を眺めながら、サンドイッチやワッフルパフェ、紅茶、ソフトクリームを楽しめる。店内にグランドピアノがあり、コンサートや発表会で貸切になる日がある。八代名産の晩白柚を使った「晩白柚饅頭」を扱い、店頭のほか、くまモンポート八代内の姉妹店「ポート&amp;カフェシュガー」、八代よかとこ物産館、公式オンラインショップでも買える（オンラインは6個入と12個入のみ）。八代港にクルーズ船が入る日は本店が臨時休業になることがあるため、公式サイトのトピックスか公式Instagramを見てから出かけたい。</div>
+<div class="sig"><b>一皿:</b>晩白柚饅頭（八代名産の晩白柚を使った饅頭。1個260円）／ワッフルパフェ（焼きワッフルとソフトクリーム）／サンドイッチのプレート（スープ添え）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜18:00（くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」2026.11.01 更新）</td></tr>
+<tr><th>定休日</th><td class="off">水曜（同上）。ピアノ発表会などで貸切・臨時休業になる日があり、公式サイトのトピックスに掲示される</td></tr>
+<tr><th>住所</th><td>熊本県八代市上片町1583</td></tr>
+<tr><th>予約</th><td>予約の可否は公式サイトに記載が無く未確認。貸切の日があるため電話で確かめるのが確実 — <a href="tel:0965378637">☎ 0965-37-8637</a> ／ <a href="https://gardenandcafesugar.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代名産の晩白柚を使った菓子を自分で作って売っているカフェで、庭が目当てでも行ける。営業の根拠＝①公式サイト gardenandcafesugar.com のトップに公式Instagramの投稿が日付つきで並び、最新が2026年11月19日、ほかに2026年11月11日（貸切営業・臨時休業のお知らせ）、2026年10月18日などの投稿を確認（2026-11-28 取得）。②-1「Garden &amp; Cafe Sugar 八代 閉店」「Garden&amp;CafeSugar八代 閉店」をYahoo!検索（2026-11-28）→ 廃業情報は0件（当たったのは2025年1月16日の店舗工事による臨時休業の告知のみ）。②-2 公式SNSのアカウント名＝Instagram「@gardenandcafe_sugar」、Facebook「Garden and Cafe Sugar」、X「@GardenCafeSugar」で実在を確認。②-3「Garden &amp; Cafe Sugar 八代 移転」「同 リニューアル」→ いずれも当店の移転・改装の記述0件（2020年のオープンの記述のみ）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Garden%20%26%20Cafe%20Sugar%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E4%B8%8A%E7%89%87%E7%94%BA1583">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（gardenandcafesugar.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://gardenandcafesugar.com/">公式サイト（晩白柚饅頭の価格・臨時休業の告知・公式Instagramの2026年11月19日までの投稿）2026-11-28 取得</a> / <a href="https://shop.gardenandcafesugar.com/">公式オンラインショップ（晩白柚饅頭の通販）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/yatsushiro-cafe-kissa">くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」（住所・電話・営業時間・定休日。2026.11.01 更新）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-agreable">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-agreable.jpg" alt="Cafe AgreAble 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-agreable_exterior.jpg" alt="Cafe AgreAble 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">42</span>Cafe AgreAble<span class="yomi">かふぇ あぐれあゔる</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2009年に八代市本町で開き、17年営業したのち、2026年7月6日に古閑中町へ移転してグランドオープンした夫婦営みのイタリアンカフェ。地元八代の野菜を使った前菜プレート、自家製ミニスープ、毎朝店内で焼く自家製酵母パン、手作りドルチェまで付くパスタランチが中心で、パスタはハーフ＆ハーフ・トマト・クリーム・オイルから選べる。人気はトマトとクリームを2種楽しめるハーフ＆ハーフ。ガレットランチや国産黒毛和牛ほほ肉の赤ワイン煮ランチもある。夜は1日4組を目安にした予約制のディナーコースが中心。予約は電話のみで、LINEはお知らせ配信用のため予約を受けていない。移転後しばらくはテイクアウトを休止している。2026年7月28日の令和8年熊本地震で休業したが、約2週間後に営業を再開した。</div>
+<div class="sig"><b>一皿:</b>パスタランチ ハーフ＆ハーフ（トマトとクリームの2種のパスタに前菜プレート・自家製スープ・自家製パン・ドリンク・ドルチェが付く／2,200円）／ガレットランチ（トマトソースまたはクリームソース／2,410円）／AgreAbleディナーコース（前菜・サラダ・パスタかリゾット・自家製パン・ドルチェ／3,300円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>ランチ 11:30〜15:00（オーダーストップ13:30）／ディナー 17:30〜21:30（オーダーストップ20:00）。電話の受付は10:00〜21:00</td></tr>
+<tr><th>定休日</th><td class="off">日曜</td></tr>
+<tr><th>住所</th><td>熊本県八代市古閑中町3019 1F</td></tr>
+<tr><th>予約</th><td>予約は電話のみ（070-5483-1400、受付10:00〜21:00）。ランチも予約優先、ディナーは予約制で1日4組を目安。LINEはお知らせ配信用で予約は受け付けない — <a href="tel:07054831400">☎ 070-5483-1400</a> ／ <a href="https://kumaon.kumamoto.jp/product/cafe-agreable">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で17年続き、移転後も自家製の前菜・パン・ドルチェを通している店。昼は洋食のコース仕立て、夜は予約制と使い分けができる。営業の根拠＝①公式ページ（くまもとオンライン内の「カフェ アグレアヴル【公式】」）のお知らせに「2026.7 7/6(月)グランドオープンしました。」「2026.7 新店舗でのプレオープンを開始しました。」「2026.5 移転のため、本町店を閉店しました。」と日付つきで掲示（2026-11-28 取得）。公式Instagram @cafe.agreable の2026年3月17日投稿（移転のお知らせ）、2026年3月24日投稿、2026年4月25日投稿（現店舗での営業は5月16日まで）をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「Cafe AgreAble 閉店」「CafeAgreAble 閉店」をYahoo!検索（2026-11-28）→ 廃業情報は0件（当たったのは移転にともなう本町店の閉店のみで、新店舗は営業中）。②-2 公式SNSのアカウント名＝Instagram「Agreable / アグレアヴル (@cafe.agreable)」、Facebook「カフェ・アグレアヴル」で実在を確認。②-3「Cafe AgreAble 移転」→ 2026年7月に古閑中町へ移転グランドオープン。「同 リニューアル」→ 同じく2026年7月の移転リニューアル。いずれも営業継続を示す。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Cafe%20AgreAble%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%8F%A4%E9%96%91%E4%B8%AD%E7%94%BA3019%201F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://kumaon.kumamoto.jp/product/cafe-agreable">カフェ アグレアヴル【公式】ページ（移転グランドオープンの日付・全メニューの税込価格・予約方法）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=Cafe+AgreAble+%E7%A7%BB%E8%BB%A2">公式Instagram @cafe.agreable の2026年3月17日・3月24日・4月25日投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/yatsushiro-cafe-kissa">くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」（住所・電話・営業時間・駐車場8台。2026.11.01 更新）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000581280/">ホットペッパーグルメ掲載ページ（料理写真。住所・営業時間は移転前のまま）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-soushien">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-soushien.jpg" alt="洋膳屋 草紫苑 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-soushien_exterior.jpg" alt="洋膳屋 草紫苑 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">43</span>洋膳屋 草紫苑<span class="yomi">ようぜんや そうしえん</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">球磨川の分流・前川のほとりに建つ煉瓦づくりの洋食店。移転して以前より広くなった。昼は8種類のランチセットが柱で、ハンバーグ、生姜焼き、ローストチキン、油淋鶏、海老フライ、ビーフのサイコロステーキを組み合わせて選ぶ。カレーランチやハンバーグカレーもあり、デザートにはクリームソーダやパフェ、コーヒーフロートがそろう。席は30席（カウンター8席、テーブル22席）で、店内は木と照明を使った昭和の喫茶の造り。クレジットカードは使えないので現金を用意したい。予算に応じた貸切プランにも応じる。予約は電話のみで受けている。臨時休業や営業時間の変更が出ることがあるため、公式Instagramを見てから出かけたい。</div>
+<div class="sig"><b>一皿:</b>Aセット ハンバーグとフライ（ライスとスープ付きの看板ランチ／1,180円）／ビーフカレーランチ（サラダとコーヒーかジュースを100円で追加できる／1,100円）／クリームソーダ（昔ながらの喫茶の一杯／600円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>昼 11:30〜15:30（L.O.15:00）／夜 18:00〜21:00（L.O.20:30）（公式Instagramのプロフィール）</td></tr>
+<tr><th>定休日</th><td class="off">月曜・火曜</td></tr>
+<tr><th>住所</th><td>熊本県八代市夕葉町8-15</td></tr>
+<tr><th>予約</th><td>予約は電話のみ（公式Instagramのプロフィール）。予算に応じた貸切プランにも応じる — <a href="tel:0965358623">☎ 0965-35-8623</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で洋食といえば名の挙がる老舗で、ハンバーグ・海老フライ・カレーに加えてクリームソーダやパフェまでそろう、この章の中心に据えたい一軒。営業の根拠＝①公式Instagram @soushien.e の2026年2月19日投稿（「22日(日)から25日(水)までお休みを頂きます。ご迷惑をお掛けします」）、2025年11月13日投稿（連休の営業時間のお知らせ）をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「洋膳屋 草紫苑 閉店」「洋膳屋草紫苑 閉店」をYahoo!検索（2026-11-28）→ 当店の廃業情報は0件（同じ検索結果に出る「閉店」は、明治29年創業の菓子店「お菓子の彦一本舗」が2026年に閉店したという別件）。②-2 公式SNSのアカウント名＝Instagram「洋膳屋 草紫苑 (@soushien.e)」で実在を確認。②-3「洋膳屋 草紫苑 移転」→ 肥後ジャーナル2026年3月15日の記事に「移転してお店が広く綺麗に！」とあり、移転後も営業中。「同 リニューアル」→ 当店の記述0件。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%B4%8B%E8%86%B3%E5%B1%8B%20%E8%8D%89%E7%B4%AB%E8%8B%91%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%A4%95%E8%91%89%E7%94%BA8-15">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（higojournal.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://search.yahoo.co.jp/search?p=%E6%B4%8B%E8%86%B3%E5%B1%8B+%E8%8D%89%E7%B4%AB%E8%8B%91+%E5%85%AB%E4%BB%A3%E5%B8%82%E5%A4%95%E8%91%89%E7%94%BA+%E5%96%B6%E6%A5%AD%E6%99%82%E9%96%93+%E5%AE%9A%E4%BC%91%E6%97%A5">公式Instagram @soushien.e のプロフィール（営業時間・予約は電話のみ）と2026年2月19日・2025年11月13日の投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://higojournal.com/archives/soushien.html">肥後ジャーナル「【八代市】扉を開けばそこは昭和。老舗の風格漂う『洋膳屋 草紫苑』」（2026年3月15日。住所・電話・営業時間・定休日・駐車場8台・店内と料理の写真）2026-11-28 取得</a> / <a href="https://www.hotpepper.jp/strJ000581336/">ホットペッパーグルメ掲載ページ（席数30席・カウンター8席・カード不可・貸切可）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-espresso-d-works">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-espresso-d-works.jpg" alt="ESPRESSO D WORKS 八代 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-espresso-d-works_exterior.jpg" alt="ESPRESSO D WORKS 八代 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">44</span>ESPRESSO D WORKS 八代<span class="yomi">えすぷれっそ でぃー わーくす やつしろ</span></div>
+<div class="chips"><span class="chip official">official</span><span class="chip hotpepper">hotpepper</span></div>
+<div class="desc">東京発のブランドを展開する株式会社ドリームオンが2023年12月12日に開いた大型のベーカリーカフェ。店内に「One Hundred Bakery」のパン売り場を併設し、焼きたてのパンを買って帰ることもできる。看板はパンケーキで、朝9時30分からのモーニング、昼のパスタやオムライス、夜のアラカルトまで時間帯を通して使える。63席（最大80人）で全席禁煙、Wi-Fiあり、クレジットカード・交通系をふくむ電子マネー・PayPayなどのQRコード決済にすべて対応する。ホットペッパーグルメからのネット予約は来店日の前日17時まで受け付ける。水曜だけ16時（ラストオーダー15時）で閉まり、ほかの曜日は21時30分まで。定休日は設けていない。</div>
+<div class="sig"><b>一皿:</b>パンケーキ（ブランドの看板。モーニングから注文できる）／オムライス（デミグラスソースがけ）／焼きたてのパン（併設のOne Hundred Bakeryで販売）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜日・祝・祝前日 9:30〜21:30（料理L.O.20:30／ドリンクL.O.20:30）／水 9:30〜16:00（料理L.O.15:00）。ベーカリーは10:00〜20:00、モーニングは9:30〜</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>熊本県八代市岡町谷川927</td></tr>
+<tr><th>予約</th><td>電話予約のほか、ホットペッパーグルメからのネット予約が可能（リクエスト予約は来店日の前日17時まで） — <a href="tel:0965629647">☎ 0965-62-9647</a> ／ <a href="https://dream-on-company.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代で終日通して使える大型のベーカリーカフェで、朝9時30分から夜まで開いている点がこの章の他店と重ならない。全国チェーンではなく熊本県内はここ1店のみ。営業の根拠＝①ホットペッパーグルメの店舗ページに「2026/08/29 更新」と明記（有料掲載のためこれは店の側が出した更新日。2026-11-28 取得）。あわせて公式Instagram @edw_yatsushiro のプロフィールに営業時間とベーカリーの時間を掲示。②-1「Espresso D Works 八代 閉店」「EspressoDWorks八代 閉店」をYahoo!検索（2026-11-28）→ 当店の閉店情報は0件。②-2 公式SNSのアカウント名＝Instagram「Espresso D Works 八代 (@edw_yatsushiro)」、Facebook「EDW 八代」、LINE公式アカウント「Espresso D Works 八代」で実在を確認。②-3「Espresso D Works 八代 移転」「同 リニューアル」→ いずれも当店の移転・改装の記述0件（2023年12月12日のグランドオープンの記述のみ）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=ESPRESSO%20D%20WORKS%20%E5%85%AB%E4%BB%A3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E5%B2%A1%E7%94%BA%E8%B0%B7%E5%B7%9D927">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kumaon.kumamoto.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004646000/">ホットペッパーグルメ掲載ページ（2026/08/29 更新。住所・営業時間・定休日・63席・支払い方法・駐車場・ネット予約）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=ESPRESSO+D+WORKS+%E5%85%AB%E4%BB%A3+%E5%85%AC%E5%BC%8F%E3%82%B5%E3%82%A4%E3%83%88+%E5%B2%A1%E7%94%BA%E8%B0%B7%E5%B7%9D">公式Instagram @edw_yatsushiro のプロフィール（住所・カフェとベーカリーの営業時間・モーニング）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/d-works-yatsushiro">くまもとオンライン「Espresso D Works 八代｜八代市岡町のカフェでランチ・パンケーキ・ベーカリーを楽しむ」（2025年2月5日。店内・外観・料理の写真）2026-11-28 取得</a></div>
+</div></div>
+<div class="card" id="c-yatsushiro-cafe-base7141">
+<img class="hero" src="img/yatsushiro/yatsushiro-cafe-base7141.jpg" alt="BASE7141 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/yatsushiro/yatsushiro-cafe-base7141_exterior.jpg" alt="BASE7141 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">45</span>BASE7141<span class="yomi">べーす ななイチヨンイチ</span></div>
+<div class="chips"><span class="chip official">official</span></div>
+<div class="desc">2018年10月に開いた、自宅の一部を店にした喫茶店。店主の上角さんはもと工業高校の教員で、若いころに取った調理師免許を生かして退職後に開業した。店名は住所の本野町714-1から。昼の品はナポリタンと黒毛和牛カレーの2つだけで、カレーには北海黄金というじゃがいもを二度揚げした大きなポテトが付く。漬物は94歳の母親の手づくり。席はテーブルの2人席が2つ（4人席に変えられる）とカウンター4席、2人用の半個室がひとつ。ピアノやギターが置かれ、知人の絵や写真が飾ってある。BASE7141ブレンドコーヒーと水出しアイスコーヒーは昼の品と一緒に頼むと50円引き。夜は18:30〜20:30で1日1組2名以上からの事前予約制。店先に店主が描いた絵の看板が出ていることがある。</div>
+<div class="sig"><b>一皿:</b>黒毛和牛カレー（大きな黒毛和牛と北海黄金のポテトフライ、母親手づくりの漬物付き／1,000円）／ナポリタン（喫茶店の定番／800円）／BASE7141ブレンドコーヒー（ランチと一緒だと50円引き）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜17:00。夜は18:30〜20:30（1日1組・2名以上からの事前予約制）</td></tr>
+<tr><th>定休日</th><td class="off">日曜・月曜・火曜（肥後ジャーナル 2026年3月5日の記事。くまもとオンラインは月・火・日定休と同じ内容）</td></tr>
+<tr><th>住所</th><td>熊本県八代市本野町714-1</td></tr>
+<tr><th>予約</th><td>昼は予約なしで利用できる。夜は1日1組・2名以上からの事前予約制で、電話（090-8298-5885）で申し込む。貸切営業の日があるので公式Instagramで確認したい — <a href="tel:09082985885">☎ 090-8298-5885</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>八代の住宅地にある一軒家の喫茶で、ランチをカレーとナポリタンの2品に絞っている。コーヒーも自分で淹れており、この章の「喫茶＋洋食」をいちばん素直に体現する店。営業の根拠＝①公式Instagram @base7141 の2026年9月28日投稿（「BASE7141は10月1日に9年目を迎えます。これもひとえにお客様皆様のおかげだと心から感謝申し上げます」）、2026年9月14日投稿（「営業再開のお知らせです。断水も解消され、水質…」＝令和8年熊本地震のあとの再開）をYahoo!検索結果で日付つきに確認（2026-11-28）。②-1「BASE7141 八代 閉店」「BASE7141八代 閉店」をYahoo!検索（2026-11-28）→ 当店の閉店情報は0件。②-2 公式SNSのアカウント名＝Instagram「base7141」で実在を確認（Facebookアカウントは見つからず、対象なし）。②-3「BASE7141 八代 移転」「同 リニューアル」→ いずれも当店の記述0件。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=BASE7141%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E6%9C%AC%E9%87%8E%E7%94%BA714-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（higojournal.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://higojournal.com/archives/base7141.html">肥後ジャーナル「【八代市】SNSで見た絵に惹かれて店に寄ってみたら…。旨味満タンのカレーとコーヒー【BASE7141】」（公開日 2026.03.05。住所・電話・営業時間・定休日・席数・全品の価格・店内と外観の写真）2026-11-28 取得</a> / <a href="https://search.yahoo.co.jp/search?p=BASE7141+%E5%85%AB%E4%BB%A3+%E3%82%A4%E3%83%B3%E3%82%B9%E3%82%BF%E3%82%B0%E3%83%A9%E3%83%A0+%E5%96%B6%E6%A5%AD">公式Instagram @base7141 の2026年9月28日・9月14日の投稿（Yahoo!検索結果で日付を確認）2026-11-28 取得</a> / <a href="https://kumaon.kumamoto.jp/yatsushiro-cafe-kissa">くまもとオンライン「八代のカフェ・喫茶まとめ【2026年版】」（住所・電話・営業時間・夜の予約制。2026.11.01 更新）2026-11-28 取得</a></div>
+</div></div>
+
+<p class="tiny" style="margin-top:4mm;">本ガイドは個人利用目的で作成。掲載情報は2026年11月時点の調査に基づく。写真出典: 各店の公式サイト・公式SNS、および観光協会・地域情報サイト等の掲載写真（著作権は各サイト・各撮影者に帰属）。引用元は店ごとにカード内へ明記。</p>
+<script>
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+</body>
+</html>
