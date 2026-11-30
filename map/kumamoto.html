@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熊本 の食べ歩き地図</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { color-scheme: light; --ink:#16150f; --ink2:#52514e; --line:#dcdbd4; --bg:#fcfcfb; --acc:#8a2b16; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--acc)}
+  .bar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .bar h1{font-size:15px;margin:0;font-weight:600}
+  .bar .n{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+  .bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff}
+  /* `touch-action:manipulation` ＝ **ダブルタップでページが拡大するのを止める**。
+     付けないと、2回目のタップがブラウザの拡大に食われて絞り込みが働かない端末がある。 */
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation}
+  .chip[aria-pressed="false"]{opacity:.35}
+  .chip b{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sw{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  .vleg{margin:0;padding:5px 12px;font-size:12px;color:#52514e;display:flex;flex-wrap:wrap;gap:3px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .vleg b{font-weight:600;margin-left:2px}
+  #map,#list{position:absolute;inset:0}
+  #list{overflow:auto;display:none;background:var(--bg)}
+  .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+       box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35);font-size:14px}
+  .leaflet-popup-content{margin:10px 12px;width:250px!important}
+  .pop h3{margin:0 0 2px;font-size:15px}
+  .pop .cat{font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .pop .dish{margin:0 0 8px}
+  .pop figure{margin:0}
+  .pop .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .pop img{width:100%;height:132px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+  .pop figcaption{font-size:11px;color:var(--ink2);margin-top:2px}
+  .pop .links{margin:0}
+  .pop .links a{margin-right:10px;font-size:12px}
+  .lhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:2}
+  .lhead input{font:inherit;width:100%;max-width:420px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px}
+  .toc a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+  .toc a:hover{text-decoration:underline}
+  .toc b{font-weight:400;color:#8b8a85;font-variant-numeric:tabular-nums}
+  .grp{padding:0 12px}
+  .grp h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line);
+          display:flex;align-items:center;gap:6px;scroll-margin-top:64px}
+  .grp h2 b{font-weight:400;color:var(--ink2);font-size:12px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  td.nm{font-weight:600;white-space:nowrap}
+  td.ac{white-space:nowrap;text-align:right}
+  td.ac a,td.ac button{font-size:12px;margin-left:8px}
+  .empty{padding:24px 12px;color:var(--ink2)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+  .wrap h2{font-size:15px;margin:26px 0 2px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:56px}
+  .wrap h3{font-size:13px;color:var(--ink2);margin:14px 0 2px;font-weight:600}
+  .lead{color:var(--ink2);margin:6px 0 0}
+  .foot{color:var(--ink2);font-size:12px;margin-top:32px}
+  ul.cities{list-style:none;margin:2px 0 0;padding:0}
+  ul.cities li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.cities .cn{font-weight:600;min-width:9em}
+  ul.cities .cc{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;min-width:5em}
+  ul.cities .cl{margin-left:auto;white-space:nowrap;font-size:12px}
+  ul.cities .cl a{margin-left:10px}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+  .bar{align-items:center}
+@media screen and (max-width:640px){
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html:not(.vm-pc) .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html:not(.vm-pc) .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.vm-pc) .bar .n{margin-left:4px}
+  html:not(.vm-pc) .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html:not(.vm-pc) .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not(.vm-pc) .chip{flex:0 0 auto}
+  html:not(.vm-pc) .leaflet-popup-content{width:min(74vw,250px)!important}
+  html:not(.vm-pc) .pop img{height:104px}
+  html:not(.vm-pc) .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html:not(.vm-pc) .grp table,html:not(.vm-pc) .grp tbody,html:not(.vm-pc) .grp tr,html:not(.vm-pc) .grp td{display:block;width:auto}
+  html:not(.vm-pc) .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html:not(.vm-pc) .grp td{border:0;padding:2px 0}
+  html:not(.vm-pc) .grp td.nm{white-space:normal;font-size:14px}
+  html:not(.vm-pc) .grp td.ac{text-align:left;margin-top:4px}
+  html:not(.vm-pc) .grp td.ac a,html:not(.vm-pc) .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html:not(.vm-pc) ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html:not(.vm-pc) ul.cities .cn{min-width:0}
+  html:not(.vm-pc) ul.cities .cl{margin-left:auto}
+  html:not(.vm-pc) .wrap{padding:12px 12px 40px}
+
+}
+@media screen{
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html.vm-phone .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html.vm-phone .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.vm-phone .bar .n{margin-left:4px}
+  html.vm-phone .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html.vm-phone .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.vm-phone .chip{flex:0 0 auto}
+  html.vm-phone .leaflet-popup-content{width:min(74vw,250px)!important}
+  html.vm-phone .pop img{height:104px}
+  html.vm-phone .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html.vm-phone .grp table,html.vm-phone .grp tbody,html.vm-phone .grp tr,html.vm-phone .grp td{display:block;width:auto}
+  html.vm-phone .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html.vm-phone .grp td{border:0;padding:2px 0}
+  html.vm-phone .grp td.nm{white-space:normal;font-size:14px}
+  html.vm-phone .grp td.ac{text-align:left;margin-top:4px}
+  html.vm-phone .grp td.ac a,html.vm-phone .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html.vm-phone ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html.vm-phone ul.cities .cn{min-width:0}
+  html.vm-phone ul.cities .cl{margin-left:auto}
+  html.vm-phone .wrap{padding:12px 12px 40px}
+
+}
+</style>
+<body style="display:flex;flex-direction:column">
+<header class="bar">
+  <button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button>
+  <h1>熊本 の食べ歩き地図<span class="n">72店</span></h1>
+  <nav>
+    <button id="b-map" class="on">地図</button>
+    <button id="b-list">一覧</button>
+  </nav>
+</header>
+<div class="snavm" role="dialog" aria-label="熊本 の地図 メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">熊本 の地図 メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この都市</div><a href="../japan/kumamoto/kumamoto.html"><span class="sn-e">📄</span>熊本のガイド記事</a><div class="sn-s">ほかの都市</div><a href="index.html"><span class="sn-e">📖</span>都市の一覧（117都市）</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<div class="chips" id="chips"></div>
+<p id="vleg" class="vleg"></p>
+<main>
+  <div id="map"></div>
+  <div id="list"></div>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COLOR={"麺類": "#2a78d6", "和食": "#eb6834", "洋食・アジア": "#1baf7a", "カフェ・酒場": "#4a3aa7"}, CAT={"麺類": ["麺類"], "郷土料理": ["和食"], "和食": ["和食"], "寿司・海鮮": ["和食"], "ご当地名物": ["和食"], "洋食・各国料理": ["洋食・アジア"], "アジア・エスニック": ["洋食・アジア"], "カフェ・パン・スイーツ": ["カフェ・酒場"], "居酒屋・焼肉": ["カフェ・酒場"], "ビール・バー": ["カフェ・酒場"], "屋台・食べ歩き": ["カフェ・酒場"], "市場・食材店": ["カフェ・酒場"]}, VENUE={"レストラン": "🍴", "カフェ": "☕", "バー・居酒屋・パブ": "🍺", "食材の店": "🥩", "ベーカリー・パティスリー": "🥐", "食べ歩き": "🍢"}, DATA=[{"i": 0, "n": "菅乃屋 新市街店", "c": ["和食"], "v": "レストラン", "lat": 32.799625, "lng": 130.706558, "d": "馬刺し盛合せ五種（赤身・霜降りなど5部位を一皿に盛る。3,600円）／桜しゃぶ鍋（馬肉のしゃぶしゃぶ。4,500円）／馬焼き盛合せ五種（馬肉5部位の焼肉。2,800円）", "a": "熊本県熊本市中央区新市街2-10 コンフォートホテル熊本1F", "m": "https://www.google.com/maps/search/?api=1&query=%E8%8F%85%E4%B9%83%E5%B1%8B%20%E6%96%B0%E5%B8%82%E8%A1%97%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%B8%82%E8%A1%972-10%20%E3%82%B3%E3%83%B3%E3%83%95%E3%82%A9%E3%83%BC%E3%83%88%E3%83%9B%E3%83%86%E3%83%AB%E7%86%8A%E6%9C%AC1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-suganoya-shinshigai", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-suganoya-shinshigai.jpg", "ext": ""}, {"i": 1, "n": "熊本馬肉ダイニング 馬桜 下通り店", "c": ["和食"], "v": "レストラン", "lat": 32.800137, "lng": 130.708206, "d": "特上馬刺し盛り（4種の部位を盛った看板の馬刺し。2人前6,000円）／桜せいろ蒸し（商標登録されている馬肉のせいろ蒸し）／さくら鍋（特製出汁で馬肉をしゃぶしゃぶする当店オリジナルの鍋。1人前5,200円・2人前から）", "a": "熊本県熊本市中央区下通1-12-1 光園下通ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E9%A6%AC%E8%82%89%E3%83%80%E3%82%A4%E3%83%8B%E3%83%B3%E3%82%B0%20%E9%A6%AC%E6%A1%9C%20%E4%B8%8B%E9%80%9A%E3%82%8A%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1-12-1%20%E5%85%89%E5%9C%92%E4%B8%8B%E9%80%9A%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-umasakura-shimotori", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-umasakura-shimotori.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-umasakura-shimotori_exterior.jpg"}, {"i": 2, "n": "馬料理 天國本店", "c": ["和食"], "v": "レストラン", "lat": 32.784447, "lng": 130.691467, "d": "馬肉刺身5種盛り（馬刺しにレバ刺・アバラ刺・心臓刺・タテ髪刺を加えた盛り合わせ。8,000円）／馬ホルモン醤油炊き（馬のホルモンを醤油で炊き上げる。3,000円）／馬のしゃぶしゃぶ（細かくサシの入った馬肉を出汁にくぐらせる。単品10,000円）", "a": "熊本県熊本市西区二本木2-13-12 天國ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%A6%AC%E6%96%99%E7%90%86%20%E5%A4%A9%E5%9C%8B%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E4%BA%8C%E6%9C%AC%E6%9C%A82-13-12%20%E5%A4%A9%E5%9C%8B%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-tengoku-honten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-tengoku-honten.jpg", "ext": ""}, {"i": 3, "n": "馬刺し＆馬肉料理 笑う門", "c": ["和食"], "v": "レストラン", "lat": 32.800838, "lng": 130.707397, "d": "馬にぎり（馬刺しを酢飯に合わせた肉寿司。1,320円）／馬のレバー刺身（1頭からわずかしか取れない希少部位。入荷次第の数量限定。1,650円）／上馬刺し（赤身でも霜降りでもない当店名物の部位。1,639円）", "a": "熊本県熊本市中央区下通1-9-4 宇都宮ビル3F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%A6%AC%E5%88%BA%E3%81%97%EF%BC%86%E9%A6%AC%E8%82%89%E6%96%99%E7%90%86%20%E7%AC%91%E3%81%86%E9%96%80%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1-9-4%20%E5%AE%87%E9%83%BD%E5%AE%AE%E3%83%93%E3%83%AB3F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-waraumon", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-waraumon.jpg", "ext": ""}, {"i": 4, "n": "大衆馬肉酒場 三村 熊本下通り店", "c": ["和食"], "v": "レストラン", "lat": 32.799583, "lng": 130.707916, "d": "桜刺五点盛り（厳選した5部位の馬刺し。熊本流・会津流・信州流の3通りの食べ方で楽しむ。2,300円）／馬焼（卓上の網で焼いて余分な脂を落とす看板メニュー。1,000円〜）／肉鍋（味噌仕立ての割下で薄切りの馬肉を煮て卵にくぐらせる。1人前1,800円）", "a": "熊本県熊本市中央区下通2丁目1-31 味万ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E8%A1%86%E9%A6%AC%E8%82%89%E9%85%92%E5%A0%B4%20%E4%B8%89%E6%9D%91%20%E7%86%8A%E6%9C%AC%E4%B8%8B%E9%80%9A%E3%82%8A%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A2%E4%B8%81%E7%9B%AE1-31%20%E5%91%B3%E4%B8%87%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-mimura-shimotori", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-mimura-shimotori.jpg", "ext": ""}, {"i": 5, "n": "熊本馬刺個室 旬処悟とう 別庭", "c": ["和食"], "v": "レストラン", "lat": 32.803062, "lng": 130.709091, "d": "馬刺し四種（特選霜降り・赤身・フタエゴ・コウネを一皿で食べ比べる）／レバー刺し（2,260円）／厳選馬肉のすき焼き・ハリハリ鍋（価格は店に問い合わせ）", "a": "熊本県熊本市中央区手取本町2-11 DARTビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E9%A6%AC%E5%88%BA%E5%80%8B%E5%AE%A4%20%E6%97%AC%E5%87%A6%E6%82%9F%E3%81%A8%E3%81%86%20%E5%88%A5%E5%BA%AD%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%89%8B%E5%8F%96%E6%9C%AC%E7%94%BA2-11%20DART%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-gotou-bettei", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-gotou-bettei.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-gotou-bettei_exterior.jpg"}, {"i": 6, "n": "熊本馬刺 安坐", "c": ["和食"], "v": "レストラン", "lat": 32.801163, "lng": 130.709793, "d": "「1％の出会い」極上三角バラ（馬肉全体の約1%しか取れない希少部位の馬刺し。3,718円）／贅沢馬刺し盛り合わせ（三角バラ・馬あばら・バラウス・上赤身・馬肩ロース・タテガミの6種。2人前3,828円）／馬しょうが焼き（焼いた馬肉を生姜で。2,640円）", "a": "熊本県熊本市中央区下通1-6-12 天神壱番館2階", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E9%A6%AC%E5%88%BA%20%E5%AE%89%E5%9D%90%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1-6-12%20%E5%A4%A9%E7%A5%9E%E5%A3%B1%E7%95%AA%E9%A4%A82%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-agura", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-agura.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-agura_exterior.jpg"}, {"i": 7, "n": "馬刺し・馬串・魚 馬か家 んま", "c": ["和食"], "v": "バー・居酒屋・パブ", "lat": 32.800648, "lng": 130.706894, "d": "レア馬串（からし酢味噌を合わせるレア焼きの馬串。タン・ハツモト・心根＝大動脈・ビンタ＝頬肉など。280円〜）／純国産の生馬刺し（一度も冷凍しない馬刺し。1,700円〜）／馬の白子ポン酢（馬の脊髄。1頭から200gほどしか取れない。720円）", "a": "熊本県熊本市中央区下通1丁目9-29 森天会館ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E9%A6%AC%E5%88%BA%E3%81%97%E3%83%BB%E9%A6%AC%E4%B8%B2%E3%83%BB%E9%AD%9A%20%E9%A6%AC%E3%81%8B%E5%AE%B6%20%E3%82%93%E3%81%BE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1%E4%B8%81%E7%9B%AE9-29%20%E6%A3%AE%E5%A4%A9%E4%BC%9A%E9%A4%A8%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-nmakaya-nma", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-nmakaya-nma.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-nmakaya-nma_exterior.jpg"}, {"i": 8, "n": "熊本郷土料理と創作料理 地酒とワイン 五郎八本店", "c": ["和食"], "v": "レストラン", "lat": 32.800995, "lng": 130.706284, "d": "馬刺し盛り合わせ（国産の最高級馬肉を希少部位を含む6部位で。2人前5,500円・3人前8,250円）／馬肉のしゃぶしゃぶ（薄切りの馬肉を出汁にさっとくぐらせる。1人前3,630円・2人前から）／ネッコ（馬の大動脈）の塩胡椒炒め（1,320円）", "a": "熊本県熊本市中央区花畑町12-8 銀杏会館B1F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E9%83%B7%E5%9C%9F%E6%96%99%E7%90%86%E3%81%A8%E5%89%B5%E4%BD%9C%E6%96%99%E7%90%86%20%E5%9C%B0%E9%85%92%E3%81%A8%E3%83%AF%E3%82%A4%E3%83%B3%20%E4%BA%94%E9%83%8E%E5%85%AB%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E8%8A%B1%E7%95%91%E7%94%BA12-8%20%E9%8A%80%E6%9D%8F%E4%BC%9A%E9%A4%A8B1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-basashi-gorohachi-honten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-basashi-gorohachi-honten.jpg", "ext": ""}, {"i": 9, "n": "熊本ラーメン 黒亭 本店", "c": ["麺類"], "v": "レストラン", "lat": 32.786118, "lng": 130.691666, "d": "玉子入りラーメン（卵黄2個・肩ロースチャーシュー・茹でたてもやしをのせた一番人気。生卵が苦手なら味玉1個に変更できる）／ラーメン（豚頭骨のスープ、焦がしにんにく油、中太ストレート麺、ねぎ・きくらげ・のり）／昔ながらのモモチャーシューメン（本店限定。脂身の少ない豚モモのチャーシュー）", "a": "熊本県熊本市西区二本木2丁目1-23", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E9%BB%92%E4%BA%AD%20%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E4%BA%8C%E6%9C%AC%E6%9C%A82%E4%B8%81%E7%9B%AE1-23", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-kokutei-honten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-kokutei-honten.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-kokutei-honten_exterior.jpg"}, {"i": 10, "n": "こむらさき 上通中央店", "c": ["麺類"], "v": "レストラン", "lat": 32.806126, "lng": 130.711456, "d": "王様ラーメン（薄切りチャーシューをたっぷりのせた看板の一杯、850円）／ラーメン（にんにくチップと自家製細麺のあっさり豚骨、750円）／特製チャーシューメン（厚めの特製チャーシュー入り、1,300円）", "a": "熊本県熊本市中央区上通町8-16", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%93%E3%82%80%E3%82%89%E3%81%95%E3%81%8D%20%E4%B8%8A%E9%80%9A%E4%B8%AD%E5%A4%AE%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA8-16", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-komurasaki-kamitori", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-komurasaki-kamitori.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-komurasaki-kamitori_exterior.jpg"}, {"i": 11, "n": "桂花ラーメン 本店", "c": ["麺類"], "v": "レストラン", "lat": 32.801819, "lng": 130.707458, "d": "桂花ラーメン（豚骨鶏ガラの白湯スープにマー油、自家製チャーシュー・味付玉子・メンマ・茎ワカメ・わけぎ）／太肉麺（ターローメン。豚バラの角煮「太肉」とキャベツをのせた看板）／五香肉ラーメン（五香の下味をつけて揚げた豚肩肉をキャベツとともにのせる）", "a": "熊本県熊本市中央区花畑町11-9 K-1ビル", "m": "https://www.google.com/maps/search/?api=1&query=%E6%A1%82%E8%8A%B1%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E8%8A%B1%E7%95%91%E7%94%BA11-9%20K-1%E3%83%93%E3%83%AB", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-keika-honten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-keika-honten.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-keika-honten_exterior.jpg"}, {"i": 12, "n": "天外天 熊本駅店", "c": ["麺類"], "v": "レストラン", "lat": 32.788967, "lng": 130.688232, "d": "ラーメン（豚骨＋鶏ガラのあっさりスープに炒りにんにくと生玉ねぎのみじん切り、自家製麺）／佐賀1番摘み海苔のトッピング（厚みのある海苔をスープに溶かして食べる）／チャーシューめし（角切りチャーシューを甘辛く煮て卵黄をのせた丼）", "a": "熊本県熊本市西区春日3-15-30 肥後よかモン市場1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E5%A4%96%E5%A4%A9%20%E7%86%8A%E6%9C%AC%E9%A7%85%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E6%98%A5%E6%97%A53-15-30%20%E8%82%A5%E5%BE%8C%E3%82%88%E3%81%8B%E3%83%A2%E3%83%B3%E5%B8%82%E5%A0%B41F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-tengaiten-kumamotoeki", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-tengaiten-kumamotoeki.jpg", "ext": ""}, {"i": 13, "n": "火の国文龍 総本店", "c": ["麺類"], "v": "レストラン", "lat": 32.822605, "lng": 130.790894, "d": "とんこつ こってり（背脂をたっぷり使い、写真に撮ると脂が反射するほど濃いスープ）／とんこつ ふつう（それでも十分に濃い標準の一杯、記事掲載時800円）／替え玉（記事掲載時100円。濃いスープを最後まで味わうために頼む人が多い）", "a": "熊本県熊本市東区戸島4丁目2-47", "m": "https://www.google.com/maps/search/?api=1&query=%E7%81%AB%E3%81%AE%E5%9B%BD%E6%96%87%E9%BE%8D%20%E7%B7%8F%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E6%88%B8%E5%B3%B64%E4%B8%81%E7%9B%AE2-47", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-hinokuni-bunryu", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-hinokuni-bunryu.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-hinokuni-bunryu_exterior.jpg"}, {"i": 14, "n": "大黒ラーメン", "c": ["麺類"], "v": "レストラン", "lat": 32.831703, "lng": 130.710312, "d": "ラーメン（豚骨100％のスープにマー油と焦がしにんにく、富喜製麺所の中太ストレート麺）／チャーシューメン（豚バラをスープで煮込んだ柔らかいチャーシューを増量）／玉子入り（卵を落として味を丸くする定番の組み合わせ）", "a": "熊本県熊本市北区高平1丁目1-14", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%BB%92%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8C%97%E5%8C%BA%E9%AB%98%E5%B9%B31%E4%B8%81%E7%9B%AE1-14", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-daikoku-takahira", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-daikoku-takahira.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-daikoku-takahira_exterior.jpg"}, {"i": 15, "n": "熊本ラーメン 黒龍紅 駅前本店", "c": ["麺類"], "v": "レストラン", "lat": 32.787319, "lng": 130.689926, "d": "チャーシュー麺（6時間煮込んだ厚いチャーシューをたっぷりのせた一番人気）／元祖とまとラーメン（豚骨スープに熊本産トマトの果汁を合わせた一杯）／手作り棒餃子（創業から25年以上の名物。にら・にんにく・しょうがを効かせ、鉄板で熱いまま出す）", "a": "熊本県熊本市西区春日2丁目5-7", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E9%BB%92%E9%BE%8D%E7%B4%85%20%E9%A7%85%E5%89%8D%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E6%98%A5%E6%97%A52%E4%B8%81%E7%9B%AE5-7", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-kokuryukou-ekimae", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-kokuryukou-ekimae.jpg", "ext": ""}, {"i": 16, "n": "味千拉麺 本店", "c": ["麺類"], "v": "レストラン", "lat": 32.787903, "lng": 130.742081, "d": "味千ラーメン（千味油を使った豚骨スープと中太麺の看板）／復刻版 味千ラーメン（こってりした豚骨スープと中太麺で創業時の味を追った一杯）／よくばりラーメン（自慢のトッピングを盛り合わせた一杯）", "a": "熊本県熊本市中央区水前寺6-20-24", "m": "https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E5%8D%83%E6%8B%89%E9%BA%BA%20%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B0%B4%E5%89%8D%E5%AF%BA6-20-24", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-ajisen-honten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-ajisen-honten.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-ajisen-honten_exterior.jpg"}, {"i": 17, "n": "たまご麺や いっぷくラーメン", "c": ["麺類"], "v": "レストラン", "lat": 32.770588, "lng": 130.725906, "d": "たまごラーメン（毎日手作りする玉子麺と自家製のとんこつスープ）／天草大王 塩ラーメン（熊本の地鶏・天草大王を使った塩味。姉妹店のマルイチ食堂でも出している）／自家製餃子（麺やスープと同じく店で仕込む）", "a": "熊本県熊本市南区田井島221-1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%81%BE%E3%81%94%E9%BA%BA%E3%82%84%20%E3%81%84%E3%81%A3%E3%81%B7%E3%81%8F%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8D%97%E5%8C%BA%E7%94%B0%E4%BA%95%E5%B3%B6221-1", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-ramen-ippuku-taijima", "food": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-ippuku-taijima.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-ramen-ippuku-taijima_exterior.jpg"}, {"i": 18, "n": "熊本郷土料理 青柳", "c": ["郷土料理"], "v": "レストラン", "lat": 32.802086, "lng": 130.708359, "d": "本丸御膳（江戸時代の肥後の料理書「料理方秘」などから起こした復刻料理。昼4,400円、夜は6,600円・8,800円・11,000円の3コース）／からし蓮根（蓮根の穴に麦味噌と和がらしを詰め、空豆粉の衣で揚げた肥後の名物。800円）／ひともじのぐるぐる（分葱の一種「一文字」を茹でて白根に巻き、酢味噌で食べる。600円）", "a": "熊本県熊本市中央区下通1丁目2-10", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E9%83%B7%E5%9C%9F%E6%96%99%E7%90%86%20%E9%9D%92%E6%9F%B3%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1%E4%B8%81%E7%9B%AE2-10", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-aoyagi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-aoyagi.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-aoyagi_exterior.jpg"}, {"i": 19, "n": "だご汁茶寮 ここのつ", "c": ["郷土料理"], "v": "カフェ", "lat": 32.789455, "lng": 130.752487, "d": "ここのつランチ（木箱前菜・だご汁・ご飯・ぜんざい。平日1,550円）／ここのつご膳（木箱前菜・小鉢2品・だご汁・ご飯・ぜんざい。平日1,800円）／馬刺しご膳（木箱前菜・だご汁・ご飯・馬刺し・ぜんざい。2,900円）", "a": "熊本県熊本市東区尾ノ上1丁目9-8", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%A0%E3%81%94%E6%B1%81%E8%8C%B6%E5%AF%AE%20%E3%81%93%E3%81%93%E3%81%AE%E3%81%A4%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E5%B0%BE%E3%83%8E%E4%B8%8A1%E4%B8%81%E7%9B%AE9-8", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-coconotu", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-coconotu.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-coconotu_exterior.jpg"}, {"i": 20, "n": "だご汁食堂 みのり", "c": ["郷土料理"], "v": "レストラン", "lat": 32.849911, "lng": 130.760406, "d": "しょうゆだご汁（鰹と昆布の出汁に手打ちのだごと根菜。850円）／焼きチーズカレーだご汁（和風だしのカレーにチーズを焼きのせたもの。1,100円）／天婦羅定食（天ぷら・小鉢・サラダ・ミニだご汁付き。1,500円）", "a": "熊本県熊本市北区楠6丁目1-52 光ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%A0%E3%81%94%E6%B1%81%E9%A3%9F%E5%A0%82%20%E3%81%BF%E3%81%AE%E3%82%8A%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A5%A06%E4%B8%81%E7%9B%AE1-52%20%E5%85%89%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-minori", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-minori.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-minori_exterior.jpg"}, {"i": 21, "n": "日々麹舎 上乃裏店", "c": ["郷土料理"], "v": "レストラン", "lat": 32.807953, "lng": 130.712463, "d": "だご汁おにぎりセット（味を2種類から選べるだご汁に、具を選ぶおにぎりと山内塩麹漬物が付く。おにぎり1個で1,100円）／熊本阿蘇高菜めし・だご汁セット（阿蘇高菜のめしにだご汁、自家製だし巻き玉子と漬物が付く。1,705円）／日々麹舎 一汁三菜おにぎり膳（おにぎり・だご汁に小鉢や唐揚げなどを添えた膳。おにぎり1個で2,035円）", "a": "熊本県熊本市中央区南坪井町5-8", "m": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E3%80%85%E9%BA%B9%E8%88%8E%20%E4%B8%8A%E4%B9%83%E8%A3%8F%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%97%E5%9D%AA%E4%BA%95%E7%94%BA5-8", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-hibikoujiya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-hibikoujiya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-hibikoujiya_exterior.jpg"}, {"i": 22, "n": "峠の茶屋公園 だご汁や", "c": ["郷土料理"], "v": "レストラン", "lat": 32.818645, "lng": 130.656433, "d": "だご汁（肥後赤鶏の鶏ガラと醤油のスープに自家製の手打ち麺状のだご。鉄鍋で提供。単品990円）／たけのこご飯 だご汁定食（春は近隣の山で採れたたけのこを使う。小鉢付きで1,210円）／茶屋まんじゅう（注文を受けてから揚げるまんじゅう）", "a": "熊本県熊本市西区河内町岳5-4", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B3%A0%E3%81%AE%E8%8C%B6%E5%B1%8B%E5%85%AC%E5%9C%92%20%E3%81%A0%E3%81%94%E6%B1%81%E3%82%84%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E6%B2%B3%E5%86%85%E7%94%BA%E5%B2%B35-4", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-tougenochaya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-tougenochaya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-tougenochaya_exterior.jpg"}, {"i": 23, "n": "元祖 森からし蓮根 本店", "c": ["郷土料理"], "v": "食材の店", "lat": 32.79924, "lng": 130.696915, "d": "からし蓮根（茹でた蓮根の穴に麦味噌と和がらしを詰め、うこんで色をつけた衣で揚げたもの。輪切りにすると細川家の家紋に似た模様が出る。中サイズ1本箱1,620円）／れんこんチップス（蓮根を薄く切って揚げた菓子。詰め合わせに入る）／2026熊本地震復興セット（からし蓮根・醤油・チップス・柿の種の詰め合わせ3,423円）", "a": "熊本県熊本市中央区新町2丁目12-32", "m": "https://www.google.com/maps/search/?api=1&query=%E5%85%83%E7%A5%96%20%E6%A3%AE%E3%81%8B%E3%82%89%E3%81%97%E8%93%AE%E6%A0%B9%20%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E7%94%BA2%E4%B8%81%E7%9B%AE12-32", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-morikarashirenkon", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-morikarashirenkon.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-morikarashirenkon_exterior.jpg"}, {"i": 24, "n": "くま純", "c": ["郷土料理"], "v": "ベーカリー・パティスリー", "lat": 32.798031, "lng": 130.697098, "d": "熊本いきなり団子（厚く切った九州産さつまいもと甘さを控えた粒あんを薄い生地で包んで蒸したもの。10個入2,200円）／いもくり団子（さつまいもの上にこしあんと大きな栗をのせたもの）／黒豆むらさき（黒豆の風味を加えた紫いものいきなり団子）", "a": "熊本県熊本市中央区新町2-14-4", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8F%E3%81%BE%E7%B4%94%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E7%94%BA2-14-4", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-kumajun", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-kumajun.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-kumajun_exterior.jpg"}, {"i": 25, "n": "肥後屋", "c": ["郷土料理"], "v": "ベーカリー・パティスリー", "lat": 32.846313, "lng": 130.754349, "d": "いきなり団子 小豆あん（九州産さつまいもで粒あんを挟んだ三層構造。生地にほんのり塩気がある）／いきなり団子 紫芋（紫芋のあんを使ったもの）／いきなり団子 よもぎ（よもぎを練り込んだ生地のもの）", "a": "熊本県熊本市北区楡木3丁目11番51号", "m": "https://www.google.com/maps/search/?api=1&query=%E8%82%A5%E5%BE%8C%E5%B1%8B%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A5%A1%E6%9C%A83%E4%B8%81%E7%9B%AE11%E7%95%AA51%E5%8F%B7", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-higoya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-higoya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-higoya_exterior.jpg"}, {"i": 26, "n": "いきなり団子専門店 わか屋", "c": ["郷土料理"], "v": "ベーカリー・パティスリー", "lat": 32.79599, "lng": 130.745087, "d": "紅はるか×こしあん（なめらかなこしあんと輪切りの紅はるか。1個200円）／栗かぐや×粒あん（栗のような風味の新品種さつまいもを使った限定の団子）／いきなり団子 食べ比べセット（4種を同数ずつ詰めた冷凍の詰め合わせ。1,600円）", "a": "熊本県熊本市中央区上水前寺2丁目8-24 上水前寺コーポ107", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%81%8D%E3%81%AA%E3%82%8A%E5%9B%A3%E5%AD%90%E5%B0%82%E9%96%80%E5%BA%97%20%E3%82%8F%E3%81%8B%E5%B1%8B%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E6%B0%B4%E5%89%8D%E5%AF%BA2%E4%B8%81%E7%9B%AE8-24%20%E4%B8%8A%E6%B0%B4%E5%89%8D%E5%AF%BA%E3%82%B3%E3%83%BC%E3%83%9D107", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-kyodo-wakaya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-wakaya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-kyodo-wakaya_exterior.jpg"}, {"i": 27, "n": "あか牛Dining yoka-yoka サクラマチ店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.800598, "lng": 130.7043, "d": "名物あか牛丼（レアに焼いたあか牛のスライスを敷き詰め、中央に半熟卵。2,475円）／あか牛炎のハンバーグ（日本ギフト大賞2018 熊本賞を受けたハンバーグを、炎に包まれたまま運んでくる）／あか牛ハンバーグ＆あか牛サイコロステーキのコンボ（昼の看板。3,630円）", "a": "熊本県熊本市中央区桜町3番10号 SAKURAMACHI Kumamoto 3F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%82%E3%81%8B%E7%89%9BDining%20yoka-yoka%20%E3%82%B5%E3%82%AF%E3%83%A9%E3%83%9E%E3%83%81%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%A1%9C%E7%94%BA3%E7%95%AA10%E5%8F%B7%20SAKURAMACHI%20Kumamoto%203F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-yokayoka-sakuramachi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-yokayoka-sakuramachi.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-yokayoka-sakuramachi_exterior.jpg"}, {"i": 28, "n": "GRILL末松", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.800755, "lng": 130.709824, "d": "熊本県産あか牛のステーキ（120g・180g・240g・300gから選ぶ。セットはライス・前菜・サラダ・味噌汁付きで2,680円〜）／熊本県産あか牛ステーキコース（前菜5種盛り、ロースト野菜とミモレットチーズのサラダ、あか牛ステーキ、ライス、味噌汁、自家製デザート＆カフェの全6品。4,000円）／末松特製あらびきハンバーグ（黒毛和牛の粗挽き肉を手ごね。150g 1,680円）", "a": "熊本県熊本市中央区中央街4-1 ビジネスホテルシャトル1F", "m": "https://www.google.com/maps/search/?api=1&query=GRILL%E6%9C%AB%E6%9D%BE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%AD%E5%A4%AE%E8%A1%974-1%20%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%83%9B%E3%83%86%E3%83%AB%E3%82%B7%E3%83%A3%E3%83%88%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-grill-suematsu", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-grill-suematsu.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-grill-suematsu_exterior.jpg"}, {"i": 29, "n": "antica locanda MIYAMOTO", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.803448, "lng": 130.718689, "d": "熊本在住の客限定のコース（11,000円。＋3,800円でメインを熟成牛に変更できる）／Seasons（熊本の四季の食材を追う17,800円のコース）／ランチコース（前菜・パスタ・ステーキ・デザート・食後の飲み物。6,500円）", "a": "熊本県熊本市中央区新屋敷1丁目9番15号 濫觴ビル102号室", "m": "https://www.google.com/maps/search/?api=1&query=antica%20locanda%20MIYAMOTO%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%B1%8B%E6%95%B71%E4%B8%81%E7%9B%AE9%E7%95%AA15%E5%8F%B7%20%E6%BF%AB%E8%A7%B4%E3%83%93%E3%83%AB102%E5%8F%B7%E5%AE%A4", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-antica-locanda-miyamoto", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-antica-locanda-miyamoto.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-antica-locanda-miyamoto_exterior.jpg"}, {"i": 30, "n": "あか牛 炭火焼肉 炭薫", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.807899, "lng": 130.713211, "d": "あか牛丼（レアに焼いたあか牛に自家製の醤油ダレを合わせた丼。1,400円）／あか牛ハラミ（横隔膜。2,600円）／あか牛のタタキ（1,200円）", "a": "熊本県熊本市中央区南坪井町7-17 オツヅキビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%82%E3%81%8B%E7%89%9B%20%E7%82%AD%E7%81%AB%E7%84%BC%E8%82%89%20%E7%82%AD%E8%96%AB%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%97%E5%9D%AA%E4%BA%95%E7%94%BA7-17%20%E3%82%AA%E3%83%84%E3%83%85%E3%82%AD%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-sumika", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-sumika.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-sumika_exterior.jpg"}, {"i": 31, "n": "熊本和牛 はらべこ", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.806568, "lng": 130.713318, "d": "特選あか牛和牛盛り合わせ（2人前。赤身と霜降りを一皿に）／あか牛のすき焼き（1人前から。もつ鍋・しゃぶしゃぶも同様に1人前から）／縛り牛タン（厚切りのタンを結んで焼く名物。1ヶ600円、前日までの要予約）", "a": "熊本県熊本市中央区南坪井町2-20 第5ミヤモト歩小路ビル101", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E5%92%8C%E7%89%9B%20%E3%81%AF%E3%82%89%E3%81%B9%E3%81%93%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%97%E5%9D%AA%E4%BA%95%E7%94%BA2-20%20%E7%AC%AC5%E3%83%9F%E3%83%A4%E3%83%A2%E3%83%88%E6%AD%A9%E5%B0%8F%E8%B7%AF%E3%83%93%E3%83%AB101", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-harabeko", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-harabeko.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-harabeko_exterior.jpg"}, {"i": 32, "n": "鉄板ダイニング和", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.764088, "lng": 130.726547, "d": "手ごねあか牛ハンバーグ（熊本県産あか牛と県産豚えころとんに11種のスパイス。200g 1,500円、ライス・スープ・サラダ付き）／熊本県産牛 肉厚すき焼き（生卵・ご飯付き。シャトーブリアン120g 3,580円／フィレ120g 2,980円）／〈熊本あか牛〉なごみチャーハン（肉めし。1,200円）", "a": "熊本県熊本市南区田井島3丁目9-150", "m": "https://www.google.com/maps/search/?api=1&query=%E9%89%84%E6%9D%BF%E3%83%80%E3%82%A4%E3%83%8B%E3%83%B3%E3%82%B0%E5%92%8C%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8D%97%E5%8C%BA%E7%94%B0%E4%BA%95%E5%B3%B63%E4%B8%81%E7%9B%AE9-150", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-teppan-nagomi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-teppan-nagomi.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-teppan-nagomi_exterior.jpg"}, {"i": 33, "n": "熟成和牛焼肉 MIZUKI", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.79821, "lng": 130.707169, "d": "特選焼肉肉づくしコース（8品で9,000円）／熟成タンと上タン食べ比べ（5,600円）／焼きすき サーロイン（溶き玉子を付けた1枚焼きすき。1,500円）", "a": "熊本県熊本市中央区新市街12-10 アメニティ新市街2F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%9F%E6%88%90%E5%92%8C%E7%89%9B%E7%84%BC%E8%82%89%20MIZUKI%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%B8%82%E8%A1%9712-10%20%E3%82%A2%E3%83%A1%E3%83%8B%E3%83%86%E3%82%A3%E6%96%B0%E5%B8%82%E8%A1%972F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-mizuki", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-mizuki.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-mizuki_exterior.jpg"}, {"i": 34, "n": "ヒレ肉じゅんちゃん", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.80146, "lng": 130.709045, "d": "名物ブロック焼き（1kg相当のヒレ肉の塊を焼いて裂く。シャトーブリアン付き、ヒレ1kg 14,300円〜）／じゅんちゃんハラミ（厚切りのハラミ）／牛ヒレ肉汁カレー（昼の定番。1,400円、サラダ・味噌汁付き）", "a": "熊本県熊本市中央区安政町5-21 ライブリー1ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%92%E3%83%AC%E8%82%89%E3%81%98%E3%82%85%E3%82%93%E3%81%A1%E3%82%83%E3%82%93%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%89%E6%94%BF%E7%94%BA5-21%20%E3%83%A9%E3%82%A4%E3%83%96%E3%83%AA%E3%83%BC1%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-hireniku-junchan", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-hireniku-junchan.jpg", "ext": ""}, {"i": 35, "n": "いわせ精肉店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 32.812386, "lng": 130.781296, "d": "精肉店スペシャル盛り合わせ（手切りの黒毛和牛を集めた看板の盛り合わせ。5,478円）／精肉店名物 ぜったいカルビ（店の定番のカルビ）／コンビランチ（焼肉に40種以上のビュッフェが付く昼の定番。3,168円）", "a": "熊本県熊本市東区戸島西2-4-10", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%82%8F%E3%81%9B%E7%B2%BE%E8%82%89%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E6%88%B8%E5%B3%B6%E8%A5%BF2-4-10", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-akaushi-iwase-seinikuten", "food": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-iwase-seinikuten.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-akaushi-iwase-seinikuten_exterior.jpg"}, {"i": 36, "n": "天草海鮮 萬満", "c": ["寿司・海鮮", "居酒屋・焼肉"], "v": "レストラン", "lat": 32.798115, "lng": 130.703323, "d": "刺身 盛り合わせ（天草直送の魚を数種。二人前2200円から）／天草海鮮コース（季節の鮮魚を使った4000円・5000円・6000円の3段階。2時間飲み放題付き・2名から予約可）／せせりの黒コショウ焼（鶏の首回りの肉を黒こしょうで焼いた一品。759円）", "a": "熊本県熊本市中央区練兵町10-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E8%8D%89%E6%B5%B7%E9%AE%AE%20%E8%90%AC%E6%BA%80%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E7%B7%B4%E5%85%B5%E7%94%BA10-1", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-manman", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-manman.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-manman_exterior.jpg"}, {"i": 37, "n": "熊本名物・浜料理 侍", "c": ["寿司・海鮮", "居酒屋・焼肉"], "v": "レストラン", "lat": 32.801468, "lng": 130.710724, "d": "皮はぎのお造り（生け簀から揚げてすぐ引く薄造り。肝を自家製ポン酢に溶いて身と一緒に食べる）／いけすの活魚（おこぜ・あこう・がらかぶ・ふぐ・車えびのおどりなど。時価）／トマトの天ぷら 680円（外はさくり、中はクリームソースが出てくる揚げ物）", "a": "熊本県熊本市中央区安政町2-23 とまとビル(旧岡上ビル)3・4階", "m": "https://www.google.com/maps/search/?api=1&query=%E7%86%8A%E6%9C%AC%E5%90%8D%E7%89%A9%E3%83%BB%E6%B5%9C%E6%96%99%E7%90%86%20%E4%BE%8D%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%89%E6%94%BF%E7%94%BA2-23%20%E3%81%A8%E3%81%BE%E3%81%A8%E3%83%93%E3%83%AB%28%E6%97%A7%E5%B2%A1%E4%B8%8A%E3%83%93%E3%83%AB%293%E3%83%BB4%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-samurai", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-samurai.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-samurai_exterior.jpg"}, {"i": 38, "n": "魚ときどき焼きもの ふたみ", "c": ["寿司・海鮮", "居酒屋・焼肉"], "v": "レストラン", "lat": 32.800648, "lng": 130.706894, "d": "本日のお刺身盛り合わせ 2,728円（その日の鮮魚を盛り合わせる）／イカの一夜干し 968円（炙って出す）／だし巻き玉子（プレーン660円・明太子825円・お好み焼き風748円・チーズ748円の4種）", "a": "熊本県熊本市中央区下通1丁目9-29 森天会館ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AD%9A%E3%81%A8%E3%81%8D%E3%81%A9%E3%81%8D%E7%84%BC%E3%81%8D%E3%82%82%E3%81%AE%20%E3%81%B5%E3%81%9F%E3%81%BF%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1%E4%B8%81%E7%9B%AE9-29%20%E6%A3%AE%E5%A4%A9%E4%BC%9A%E9%A4%A8%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-futami", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-futami.jpg", "ext": ""}, {"i": 39, "n": "炉端 den.", "c": ["居酒屋・焼肉"], "v": "食材の店", "lat": 32.807823, "lng": 130.712128, "d": "肉盛り（自家製サルシッチャ・あそび豚の肩ロース・天草大王・味彩牛のイチボをすべて炭火で焼いた盛り合わせ）／季節のフルーツと自家製チーズ豆腐 980円（旬の果物と生ハムを合わせた店の看板サラダ）／国産クラフトビール（日本各地から取り寄せる樽生と瓶）", "a": "熊本県熊本市中央区南坪井町5-4 ドルハウス2F D号", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%89%E7%AB%AF%20den.%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%97%E5%9D%AA%E4%BA%95%E7%94%BA5-4%20%E3%83%89%E3%83%AB%E3%83%8F%E3%82%A6%E3%82%B92F%20D%E5%8F%B7", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-robata-den", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-robata-den.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-robata-den_exterior.jpg"}, {"i": 40, "n": "炭火焼鳥専門店 たろう", "c": ["居酒屋・焼肉"], "v": "食材の店", "lat": 32.805153, "lng": 130.712265, "d": "にんにくタレの焼鳥（数十種の香辛料と厳選したにんにくで作る秘伝のタレ。3種の味12本 2,420円）／とり釜飯 748円（注文を受けてから炊く釜飯）／ササミとチーズの春巻き 638円", "a": "熊本県熊本市中央区上通町7-20", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%E9%B3%A5%E5%B0%82%E9%96%80%E5%BA%97%20%E3%81%9F%E3%82%8D%E3%81%86%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA7-20", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-tarou", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-tarou.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-tarou_exterior.jpg"}, {"i": 41, "n": "立ち呑みコリキ", "c": ["居酒屋・焼肉"], "v": "バー・居酒屋・パブ", "lat": 32.800571, "lng": 130.706772, "d": "本マグロにら醤油（脂の乗った本マグロに特製のにら醤油を絡める）／自家製からすみと大根／苺のクリームチーズ白和え 800円（苺の甘みとクリームチーズを白和えにした一品）", "a": "熊本県熊本市中央区花畑町13-10 パワーズビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E3%81%A1%E5%91%91%E3%81%BF%E3%82%B3%E3%83%AA%E3%82%AD%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E8%8A%B1%E7%95%91%E7%94%BA13-10%20%E3%83%91%E3%83%AF%E3%83%BC%E3%82%BA%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-coriki", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-coriki.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-coriki_exterior.jpg"}, {"i": 42, "n": "魚と巻き串のお店 弥酒", "c": ["寿司・海鮮"], "v": "食材の店", "lat": 32.799541, "lng": 130.707733, "d": "野菜巻き串（トマト・レタスなどを豚バラやベーコンで巻いて炭火で焼く。1本220円〜330円）／鮮魚盛り（市場直送のその日の魚を盛り合わせる）／ひともじぐるぐる 471円（わけぎを巻いて酢味噌で食べる熊本の一品）", "a": "熊本県熊本市中央区新市街3-13 五島ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AD%9A%E3%81%A8%E5%B7%BB%E3%81%8D%E4%B8%B2%E3%81%AE%E3%81%8A%E5%BA%97%20%E5%BC%A5%E9%85%92%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%B8%82%E8%A1%973-13%20%E4%BA%94%E5%B3%B6%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-iyasaka", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-iyasaka.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-iyasaka_exterior.jpg"}, {"i": 43, "n": "大漁食堂HERO海 熊本駅店", "c": ["寿司・海鮮", "居酒屋・焼肉"], "v": "レストラン", "lat": 32.788967, "lng": 130.688232, "d": "日替りの刺身盛り（牛深から届いたその日の魚。3点盛り1,078円／5点盛り1,958円／7点盛り2,948円）／きびなご唐揚げ 638円（牛深産のきびなごを丸ごと揚げる）／おやじのカレー 1,078円（牛深の「とん食堂」から受け継いだレシピ）", "a": "熊本県熊本市西区春日3丁目15-30 アミュプラザくまもと 肥後よかモン市場", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E6%BC%81%E9%A3%9F%E5%A0%82HERO%E6%B5%B7%20%E7%86%8A%E6%9C%AC%E9%A7%85%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E6%98%A5%E6%97%A53%E4%B8%81%E7%9B%AE15-30%20%E3%82%A2%E3%83%9F%E3%83%A5%E3%83%97%E3%83%A9%E3%82%B6%E3%81%8F%E3%81%BE%E3%82%82%E3%81%A8%20%E8%82%A5%E5%BE%8C%E3%82%88%E3%81%8B%E3%83%A2%E3%83%B3%E5%B8%82%E5%A0%B4", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-heroumi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-heroumi.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-heroumi_exterior.jpg"}, {"i": 44, "n": "天草水軍 健軍店", "c": ["寿司・海鮮", "居酒屋・焼肉"], "v": "レストラン", "lat": 32.778042, "lng": 130.761078, "d": "刺盛（松・竹・梅の3段階。1〜2人前の海鮮7種1,309円から4〜5人前の海鮮11種3,289円まで）／イカの浜焼き 649円（焼き場で炭火にかける丸ごとのイカ）／サザエ壺焼き 759円", "a": "熊本県熊本市東区若葉1-3-6", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E8%8D%89%E6%B0%B4%E8%BB%8D%20%E5%81%A5%E8%BB%8D%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E8%8B%A5%E8%91%891-3-6", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-izakaya-amakusa-suigun", "food": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-amakusa-suigun.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-izakaya-amakusa-suigun_exterior.jpg"}, {"i": 45, "n": "水前寺東濱屋", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 32.787083, "lng": 130.734787, "d": "特上セイロ蒸し 6,710円（蒸籠飯の上に蒲焼2切れ、飯の中にも2切れ。1尾半ぶんでミニサラダと小鉢付き）／うざく 1,375円（代々伝わる土佐酢で和えた鰻ときゅうりの酢の物）／鰻の骨せんべい 770円（鰻の中骨を素揚げして塩で整えたもの）", "a": "熊本県熊本市中央区出水1-8-27 東濱屋ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B0%B4%E5%89%8D%E5%AF%BA%E6%9D%B1%E6%BF%B1%E5%B1%8B%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%87%BA%E6%B0%B41-8-27%20%E6%9D%B1%E6%BF%B1%E5%B1%8B%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-suizenji-higashihamaya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-suizenji-higashihamaya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-suizenji-higashihamaya_exterior.jpg"}, {"i": 46, "n": "うなぎ 川魚料理 かわ専", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 32.789364, "lng": 130.772614, "d": "かわ専のひつまぶし 5,350円（蒸さずに焼いた鰻を刻んで飯に広げたもの。肝吸・香の物・小鉢付き）／とろろまぶし丼 4,500円（ひつまぶしにとろろを合わせた丼。肝吸・香の物・小鉢付き）／かわ専会席 6,100円（やまめの背切と塩焼き、鰻の素焼3切れとかば焼3切れ、うざくなどを組んだ会席）", "a": "熊本県熊本市東区佐土原1丁目12-1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%AA%E3%81%8E%20%E5%B7%9D%E9%AD%9A%E6%96%99%E7%90%86%20%E3%81%8B%E3%82%8F%E5%B0%82%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E4%BD%90%E5%9C%9F%E5%8E%9F1%E4%B8%81%E7%9B%AE12-1", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-kawasen", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-kawasen.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-kawasen_exterior.jpg"}, {"i": 47, "n": "炭火割烹 すずのね", "c": ["和食"], "v": "レストラン", "lat": 32.803665, "lng": 130.711945, "d": "おまかせコース 全9品 9,900円（前菜、吸物、お造り、焼物、蓋物、強肴、揚物、御飯、甘味を炭火の焼物を軸に組む夜のコース）／お昼のおまかせコース 全9品 12,100円（馬刺しを含む熊本の品を織り込んだ昼限定のコース）／馬刺し盛り合わせ 3,980円（熊本の馬刺しを数種盛り合わせた単品）", "a": "熊本県熊本市中央区上通町5-41 熊八長屋ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E5%89%B2%E7%83%B9%20%E3%81%99%E3%81%9A%E3%81%AE%E3%81%AD%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA5-41%20%E7%86%8A%E5%85%AB%E9%95%B7%E5%B1%8B%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-suzunone", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-suzunone.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-suzunone_exterior.jpg"}, {"i": 48, "n": "神水茶寮", "c": ["和食", "寿司・海鮮"], "v": "レストラン", "lat": 32.781521, "lng": 130.749893, "d": "木斛コース 6,600円（季節のお造り三種、落花生豆腐、湯葉真丈、海老芋の揚げ出し、鰤の照り煮、あそび豚の角煮などの会席。この価格帯から個室が使える）／肥後会席 7,700円（馬刺し・一文字ぐるぐる・辛子蓮根・馬ホルモンの前菜五種を組んだ熊本の郷土の会席。3日前までの予約）／肥後膳 1,980円（平日昼限定。九織御膳、お造り二種、茶碗蒸し、コーヒーとデザートが付く御膳）", "a": "熊本県熊本市東区健軍4-6-5", "m": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E6%B0%B4%E8%8C%B6%E5%AF%AE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E5%81%A5%E8%BB%8D4-6-5", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-kuwamizu-saryo", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-kuwamizu-saryo.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-kuwamizu-saryo_exterior.jpg"}, {"i": 49, "n": "和食 満潮", "c": ["和食"], "v": "レストラン", "lat": 32.788628, "lng": 130.744156, "d": "満潮御膳 4,950円（刺身、天ぷら、銀ダラの西京焼き、茶碗蒸し、馬刺し、小鉢、吸い物にコーヒーかアイスが付く）／釜飯御膳 4,400円（旬・五目・鯛・赤鶏・蛸・海老から選ぶ釜飯に刺身と天ぷらを添えた御膳）／松花堂弁当（松）4,950円（要予約。刺身、酢の物、銀ダラの西京焼き、天ぷら、茶碗蒸し、炊き合わせを詰めた弁当）", "a": "熊本県熊本市中央区水前寺6丁目33-19", "m": "https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E9%A3%9F%20%E6%BA%80%E6%BD%AE%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B0%B4%E5%89%8D%E5%AF%BA6%E4%B8%81%E7%9B%AE33-19", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-mancho", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-mancho.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-mancho_exterior.jpg"}, {"i": 50, "n": "鮨 銀八", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 32.799938, "lng": 130.707382, "d": "おまかせコース『匠』全17品 9,000円（お造り、焼物、逸品に握り8貫を組んだコース）／握り（中とろ・鯵・金目鯛は時価。天草と熊本近海の魚を寝かせて旨味を寄せる）／車海老の天ぷら 1,628円（鮨店ながら油の温度と衣を調整して出す天ぷら）", "a": "熊本県熊本市中央区下通1丁目11-20 丁半ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AE%A8%20%E9%8A%80%E5%85%AB%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8B%E9%80%9A1%E4%B8%81%E7%9B%AE11-20%20%E4%B8%81%E5%8D%8A%E3%83%93%E3%83%AB2F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-sushi-ginpachi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-sushi-ginpachi.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-sushi-ginpachi_exterior.jpg"}, {"i": 51, "n": "魚飯時", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 32.803356, "lng": 130.712631, "d": "最高の朝食 2,200円（炊きたての土鍋ご飯に旬の魚と小鉢を組んだ朝だけの膳。8:15〜9:15の予約制）／旬の贅沢御膳 2,800円（土鍋ご飯と職人が選んだ魚を組んだ昼の和御膳。+650円で季節の炊き込みご飯に替えられる）／おまかせ鮨コース 11,000円（九州の旬の食材を中心に一貫ずつ出す夜のコース）", "a": "熊本県熊本市中央区水道町1-9 Rビル1F-1（手取神社参道内）", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AD%9A%E9%A3%AF%E6%99%82%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B0%B4%E9%81%93%E7%94%BA1-9%20R%E3%83%93%E3%83%AB1F-1%EF%BC%88%E6%89%8B%E5%8F%96%E7%A5%9E%E7%A4%BE%E5%8F%82%E9%81%93%E5%86%85%EF%BC%89", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-sahanji", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-sahanji.jpg", "ext": ""}, {"i": 52, "n": "天ぷら割烹 京咲", "c": ["和食", "寿司・海鮮"], "v": "レストラン", "lat": 32.816425, "lng": 130.705673, "d": "季節のコース 10,000円（税込。前肴・お造里・季節の逸品に、車海老2・魚介3・野菜ほか5の天ぷら10品と天丼または天茶を組む）／車海老の天ぷら（コースの軸。揚げる音と香りをカウンター越しに見せる）／天茶（締めに選べる、天ぷらに出汁を注ぐ一品）", "a": "熊本県熊本市中央区京町本丁10-6", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E3%81%B7%E3%82%89%E5%89%B2%E7%83%B9%20%E4%BA%AC%E5%92%B2%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%BA%AC%E7%94%BA%E6%9C%AC%E4%B8%8110-6", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-tempura-kyosaku", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-tempura-kyosaku.jpg", "ext": ""}, {"i": 53, "n": "うなぎの柳川 白山本店", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 32.793034, "lng": 130.722534, "d": "うな重【江戸前】4,500円（蒸してから焼く江戸前仕立て。香の物・肝吸い付き）／ひつまぶし【特上】4,800円（刻んだ蒲焼を飯に広げ、薬味と出汁で三通りに食べる。香の物・肝吸い付き）／柳川定食 4,800円（肝焼き・う巻き・茶碗蒸し・香の物・肝吸いを組んだ定食）", "a": "熊本県熊本市中央区白山2丁目11-19 富永ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%AA%E3%81%8E%E3%81%AE%E6%9F%B3%E5%B7%9D%20%E7%99%BD%E5%B1%B1%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E7%99%BD%E5%B1%B12%E4%B8%81%E7%9B%AE11-19%20%E5%AF%8C%E6%B0%B8%E3%83%93%E3%83%AB1F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-washoku-unagi-no-yanagawa", "food": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-unagi-no-yanagawa.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-washoku-unagi-no-yanagawa_exterior.jpg"}, {"i": 54, "n": "中国名菜 紅蘭亭 下通本店", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.801727, "lng": 130.708939, "d": "太平燕（緑豆春雨に揚げ玉子・海鮮・豚肉・野菜を入れた塩味のスープ麺）／酢排骨（骨付き豚肉の甘酢あんかけ）／春巻（4種の具を入れた揚げ春巻3本）", "a": "熊本県熊本市中央区安政町5-26 紅蘭亭ビル2〜6階", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%9B%BD%E5%90%8D%E8%8F%9C%20%E7%B4%85%E8%98%AD%E4%BA%AD%20%E4%B8%8B%E9%80%9A%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%89%E6%94%BF%E7%94%BA5-26%20%E7%B4%85%E8%98%AD%E4%BA%AD%E3%83%93%E3%83%AB2%E3%80%9C6%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-kourantei", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-kourantei.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-kourantei_exterior.jpg"}, {"i": 55, "n": "中華旬菜 燕燕", "c": ["アジア・エスニック"], "v": "レストラン", "lat": 32.797791, "lng": 130.703247, "d": "太平燕（野菜出汁と鶏がらの合わせスープに春雨と海鮮・野菜・ゆで卵を入れた熊本名物）／麻辣湯燕（山椒とラー油を効かせた燕燕オリジナルの辛い太平燕）／四川麻婆豆腐（花椒を効かせた本格四川の麻婆豆腐）", "a": "熊本県熊本市中央区練兵町54-4 松崎ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E6%97%AC%E8%8F%9C%20%E7%87%95%E7%87%95%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E7%B7%B4%E5%85%B5%E7%94%BA54-4%20%E6%9D%BE%E5%B4%8E%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-enen", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-enen.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-enen_exterior.jpg"}, {"i": 56, "n": "餃子Lab ツキトハナ", "c": ["洋食・各国料理"], "v": "食材の店", "lat": 32.79821, "lng": 130.707169, "d": "焼き餃子（熊本産ニラと豚肉の餡を色つきのオリジナルの皮で包んだ看板。6個・10個）／水餃子（同じ餡を茹でて少し辛みのあるスープで出す）／点心と旬野菜のセイロ（蒸し点心と餃子、蒸し野菜を合わせた一品）", "a": "熊本県熊本市中央区新市街12-10 アメニティ新市街1階", "m": "https://www.google.com/maps/search/?api=1&query=%E9%A4%83%E5%AD%90Lab%20%E3%83%84%E3%82%AD%E3%83%88%E3%83%8F%E3%83%8A%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%96%B0%E5%B8%82%E8%A1%9712-10%20%E3%82%A2%E3%83%A1%E3%83%8B%E3%83%86%E3%82%A3%E6%96%B0%E5%B8%82%E8%A1%971%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-tsukitohana", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-tsukitohana.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-tsukitohana_exterior.jpg"}, {"i": 57, "n": "FU TENG TENG 上通店", "c": ["アジア・エスニック"], "v": "レストラン", "lat": 32.803856, "lng": 130.711227, "d": "福天麻婆豆腐（花椒を効かせた同社の看板の麻婆豆腐。白麻婆・四川麻婆も選べる）／北京ダック（1羽16枚は要予約、1/4羽4枚からも注文できる）／海老のチリソース煮（上海料理の定番として昼夜とも出る一品）", "a": "熊本県熊本市中央区上通町5-48", "m": "https://www.google.com/maps/search/?api=1&query=FU%20TENG%20TENG%20%E4%B8%8A%E9%80%9A%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA5-48", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-futengteng", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-futengteng.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-futengteng_exterior.jpg"}, {"i": 58, "n": "GRILL de GYAN", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.807446, "lng": 130.713272, "d": "100%馬肉のハンバーグ（熊本らしく馬肉だけで作るハンバーグ）／GYANピザ（具だくさんの看板のピザ。9インチと11インチ）／県産黒毛和牛の赤ワイン煮込み デミグラスソース（熊本県産黒毛和牛を使った煮込み）", "a": "熊本県熊本市中央区南坪井町5-21", "m": "https://www.google.com/maps/search/?api=1&query=GRILL%20de%20GYAN%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8D%97%E5%9D%AA%E4%BA%95%E7%94%BA5-21", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-grilldegyan", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-grilldegyan.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-grilldegyan_exterior.jpg"}, {"i": 59, "n": "洋食屋ターレ", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.782566, "lng": 130.676361, "d": "ハンバーグ（デミグラスソースのほか和風ソース、ハヤシライス仕立てなどがある看板）／オムライス（デミグラスソースとケチャップから選べる）／日替わりサラダ付きのランチ（直送の魚のカルパッチョや自家製サラダチキンなどが添えられる）", "a": "熊本県熊本市西区田崎町484（田崎市場内 えびす会3番街）", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B4%8B%E9%A3%9F%E5%B1%8B%E3%82%BF%E3%83%BC%E3%83%AC%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E8%A5%BF%E5%8C%BA%E7%94%B0%E5%B4%8E%E7%94%BA484%EF%BC%88%E7%94%B0%E5%B4%8E%E5%B8%82%E5%A0%B4%E5%86%85%20%E3%81%88%E3%81%B3%E3%81%99%E4%BC%9A3%E7%95%AA%E8%A1%97%EF%BC%89", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-turret", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-turret.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-turret_exterior.jpg"}, {"i": 60, "n": "ゲルマンハウス German Haus", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.790001, "lng": 130.744797, "d": "金賞ハム・ソーセージの盛り合わせ（DLGの国際品質競技会で金賞を取った自社製のハムとソーセージ）／シュークルート（ザワークラウトとソーセージ・豚肉を煮込んだアルザス・ドイツ風の一皿）／あか毛和牛サーロインステーキ（熊本県産あか牛を使ったディナーのメイン）", "a": "熊本県熊本市中央区水前寺6丁目38-16", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%B2%E3%83%AB%E3%83%9E%E3%83%B3%E3%83%8F%E3%82%A6%E3%82%B9%20German%20Haus%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B0%B4%E5%89%8D%E5%AF%BA6%E4%B8%81%E7%9B%AE38-16", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-germanhaus", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-germanhaus.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-germanhaus_exterior.jpg"}, {"i": 61, "n": "中国名菜 China・PANDA", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.838734, "lng": 130.718872, "d": "太平燕（春雨と野菜・海鮮・揚げ玉子を入れた熊本名物。開店当時から味を変えていない）／四川麻婆豆腐（辛さ5段階、固形燃料で熱した鍋のまま出す看板料理）／カリカリエビマヨ（衣を立てて揚げた海老のマヨネーズ和え）", "a": "熊本県熊本市北区高平3丁目42-1", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%9B%BD%E5%90%8D%E8%8F%9C%20China%E3%83%BBPANDA%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8C%97%E5%8C%BA%E9%AB%98%E5%B9%B33%E4%B8%81%E7%9B%AE42-1", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-chinapanda", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-chinapanda.jpg", "ext": ""}, {"i": 62, "n": "花小町", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 32.901844, "lng": 130.692764, "d": "シン熊本料理のおまかせコース（県内6つの食域の食材を一皿ずつ辿る構成）／黒アワビとそば粉の一皿（天草の黒アワビを使った看板の一品）／モンゴウイカと天草のカリフラワー（天草の魚介と野菜を合わせた前菜）", "a": "熊本県熊本市北区植木町岩野266-22", "m": "https://www.google.com/maps/search/?api=1&query=%E8%8A%B1%E5%B0%8F%E7%94%BA%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A4%8D%E6%9C%A8%E7%94%BA%E5%B2%A9%E9%87%8E266-22", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-yoshoku-hanakomachi", "food": "../japan/kumamoto/img/kumamoto/kumamoto-yoshoku-hanakomachi.jpg", "ext": ""}, {"i": 63, "n": "岡田珈琲 上通本店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.803291, "lng": 130.710434, "d": "岡田ブレンド（創業以来の自家焙煎ブレンド。豆の販売もする）／ホットサンドイッチ（自社工場で焼く自家製パンを使う喫茶の定番。公式Instagramで紹介されている）／手作りケーキ（1階のショーケースから選ぶ。熊本産の素材を使った生菓子と焼き菓子）", "a": "熊本県熊本市中央区上通町1-20", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B2%A1%E7%94%B0%E7%8F%88%E7%90%B2%20%E4%B8%8A%E9%80%9A%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA1-20", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-okadacoffee", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-okadacoffee.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-okadacoffee_exterior.jpg"}, {"i": 64, "n": "珈琲中川", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.802807, "lng": 130.709808, "d": "中川ブレンド珈琲（450円の看板ブレンド）／モーニングAセット（トースト・サラダ〈ゆで玉子かチーズを選ぶ〉・ドリンク。590円）／クリームソーダ（780円。昭和からの定番）", "a": "熊本県熊本市中央区手取本町5-21 キクタビル地下1階", "m": "https://www.google.com/maps/search/?api=1&query=%E7%8F%88%E7%90%B2%E4%B8%AD%E5%B7%9D%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%89%8B%E5%8F%96%E6%9C%AC%E7%94%BA5-21%20%E3%82%AD%E3%82%AF%E3%82%BF%E3%83%93%E3%83%AB%E5%9C%B0%E4%B8%8B1%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-coffeenakagawa", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-coffeenakagawa.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-coffeenakagawa_exterior.jpg"}, {"i": 65, "n": "スイス下通店 カフェ", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.801781, "lng": 130.709183, "d": "リキュールマロン（創業当時から製法を変えていないバターケーキ。リキュールシロップを含ませた生地に熊本県産渋皮栗入りのバタークリームをサンド）／苺のショートケーキ（熊本産の牛乳と有精卵を使った生地に純生クリームと白桃をサンド）／スイスプリン（熊本阿蘇産の牛乳ASOMILKと熊本産の有精卵のプリン）", "a": "熊本県熊本市中央区安政町5-2", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%82%A4%E3%82%B9%E4%B8%8B%E9%80%9A%E5%BA%97%20%E3%82%AB%E3%83%95%E3%82%A7%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%89%E6%94%BF%E7%94%BA5-2", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-swiss-shimotori", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-swiss-shimotori.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-swiss-shimotori_exterior.jpg"}, {"i": 66, "n": "まる味屋珈琲店 本店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.756371, "lng": 130.675507, "d": "珈琲店の本気コーヒーゼリーパフェ（人気1位。コーヒーゼリーとソフトクリームを重ねたパフェ）／水出しアイスコーヒー（濃く抽出した自慢の水出し。ミルクフォームを載せてもらえる）／食べる水出し珈琲（水出し珈琲をゼリーに仕立てた名物）", "a": "熊本県熊本市南区合志4丁目2-3", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%BE%E3%82%8B%E5%91%B3%E5%B1%8B%E7%8F%88%E7%90%B2%E5%BA%97%20%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E5%8D%97%E5%8C%BA%E5%90%88%E5%BF%974%E4%B8%81%E7%9B%AE2-3", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-marumiya", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-marumiya.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-marumiya_exterior.jpg"}, {"i": 67, "n": "お菓子の香梅 白山本店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.792046, "lng": 130.720413, "d": "陣太鼓ソフト（ミルクソフトに「特製陣太鼓」を丸ごと1個混ぜ込んだご当地ソフトクリーム）／香梅のぜんざい（ほまれ大納言と焼き目をつけた国産米の焼き餅のぜんざい。店内限定）／誉の陣太鼓（大納言小豆で求肥を包んで太鼓の形に固めた看板銘菓。持ち帰り用）", "a": "熊本県熊本市中央区白山1-6-31", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E8%8F%93%E5%AD%90%E3%81%AE%E9%A6%99%E6%A2%85%20%E7%99%BD%E5%B1%B1%E6%9C%AC%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E7%99%BD%E5%B1%B11-6-31", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-kobai-hakusan", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-kobai-hakusan.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-kobai-hakusan_exterior.jpg"}, {"i": 68, "n": "10-6 並木坂フルーツパーラー", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.805992, "lng": 130.712021, "d": "季節のパフェ（八百屋が仕入れた旬の果物を使う。ぶどう・いちじく・桃など時期で替わる）／ワッフル（焼きたてにフルーツ・生クリーム・クッキーを盛る）／フルーツ100%生搾りジュース（無添加。テイクアウトもできる）", "a": "熊本県熊本市中央区上通町10-6 2階", "m": "https://www.google.com/maps/search/?api=1&query=10-6%20%E4%B8%A6%E6%9C%A8%E5%9D%82%E3%83%95%E3%83%AB%E3%83%BC%E3%83%84%E3%83%91%E3%83%BC%E3%83%A9%E3%83%BC%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E4%B8%8A%E9%80%9A%E7%94%BA10-6%202%E9%9A%8E", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-tenroku-namikizaka", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-tenroku-namikizaka.jpg", "ext": ""}, {"i": 69, "n": "前川珈琲 戸島店", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 32.813377, "lng": 130.783081, "d": "バケツパフェ（バケツ型の器に盛る大きなパフェ。ミックスベリー・チョコバナナ・キャラメルナッツから選び、数人で分けて食べる）／前川バーガー（熊本あか牛100%のパティを使うハンバーガー。フライドポテト付き）／前川ブレンド（看板のブレンドコーヒー。おかわりは+220円）", "a": "熊本県熊本市東区戸島西2丁目4-30", "m": "https://www.google.com/maps/search/?api=1&query=%E5%89%8D%E5%B7%9D%E7%8F%88%E7%90%B2%20%E6%88%B8%E5%B3%B6%E5%BA%97%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E6%9D%B1%E5%8C%BA%E6%88%B8%E5%B3%B6%E8%A5%BF2%E4%B8%81%E7%9B%AE4-30", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-maekawa-toshima", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-maekawa-toshima.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-maekawa-toshima_exterior.jpg"}, {"i": 70, "n": "一休本舗 水前寺店（甘味茶屋 一休庵）", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 32.793022, "lng": 130.741486, "d": "京風たこ焼き（注文を受けてから焼く。6個540円・9個680円。大きな蛸が入る。約20分かかる）／熊本いきなり団子汁（さつまいもと餡の団子を汁に仕立てた郷土の味。味噌と醤油から選べる。730円）／焼き餅ぜんざい（一休庵の甘味で1番人気。白玉ぜんざいにも替えられる。620円）", "a": "熊本県熊本市中央区水前寺6丁目10-27", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E4%BC%91%E6%9C%AC%E8%88%97%20%E6%B0%B4%E5%89%8D%E5%AF%BA%E5%BA%97%EF%BC%88%E7%94%98%E5%91%B3%E8%8C%B6%E5%B1%8B%20%E4%B8%80%E4%BC%91%E5%BA%B5%EF%BC%89%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B0%B4%E5%89%8D%E5%AF%BA6%E4%B8%81%E7%9B%AE10-27", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-ikkyuuan-suizenji", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-ikkyuuan-suizenji.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-ikkyuuan-suizenji_exterior.jpg"}, {"i": 71, "n": "ガレット食堂 コントマトル", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 32.802242, "lng": 130.710068, "d": "コンプレット（自家製ハム・チーズ・たまごの基本のガレット。1,550円）／ガレットランチB（ガレット＋自家製ドレッシングのグリーンサラダ＋スープ＋ドリンク。1,900円）／デザートガレット・クレープ（バター&シュガー、ショコラ、シナモンシュガーなど。生地をそば粉か小麦粉から選べる）", "a": "熊本県熊本市中央区安政町1-6 桑本ビル3F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%AC%E3%83%AC%E3%83%83%E3%83%88%E9%A3%9F%E5%A0%82%20%E3%82%B3%E3%83%B3%E3%83%88%E3%83%9E%E3%83%88%E3%83%AB%20%E7%86%8A%E6%9C%AC%E7%9C%8C%E7%86%8A%E6%9C%AC%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%89%E6%94%BF%E7%94%BA1-6%20%E6%A1%91%E6%9C%AC%E3%83%93%E3%83%AB3F", "u": "../japan/kumamoto/kumamoto.html#c-kumamoto-cafe-kontomatoru", "food": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-kontomatoru.jpg", "ext": "../japan/kumamoto/img/kumamoto/kumamoto-cafe-kontomatoru_exterior.jpg"}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- カテゴリの絞り込み（既定は全部オン） ---------------------------------
+   1店が複数カテゴリを持つ（例: ご当地名物かつビール・バー）。
+   **どちらのカテゴリで絞っても出る**ように、積ではなく和で判定する。 */
+const CATS=[];
+for(const k in CAT){ if(DATA.some(r=>r.c.includes(k))) CATS.push(k); }
+const on=new Set(CATS);
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(k=>{
+  const n=DATA.filter(r=>r.c.includes(k)).length;
+  return `<button class="chip" data-cat="${esc(k)}" aria-pressed="true" `+
+         `title="1回で切り替え / 2回続けて押すとこのカテゴリだけ">`+
+         `<span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>${esc(k)} <b>${n}</b></button>`;
+}).join('')+'<button class="chip" id="c-all" aria-pressed="true">すべて</button>';
+/* ---- 業態の凡例（ピンの絵文字。2026-09-26 ユーザー指示の6種・強い順） ---- */
+const vleg=document.getElementById('vleg');
+if(vleg) vleg.innerHTML=Object.keys(VENUE).map(v=>`<span>${VENUE[v]} ${esc(v)} <b>${DATA.filter(r=>r.v===v).length}</b></span>`).join('');
+
+/* ---- 地図 ---------------------------------------------------------------- */
+const pts=DATA.filter(r=>r.lat!=null);
+const map=L.map('map',{zoomControl:true}).setView([32.801571,130.716638],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const marks={};
+for(const r of pts){
+  const fam=CAT[r.c[0]]?CAT[r.c[0]][0]:'カフェ・酒場', gly=VENUE[r.v]||'🍴';
+  const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-14],
+    html:`<div class="pin" style="background:${COLOR[fam]}">${gly}</div>`});
+  let h=`<div class="pop"><h3>${esc(r.n)}</h3><p class="cat">${gly} ${esc(r.v||'')} ・ ${esc(r.c.join(' / '))}</p>`;
+  if(r.d) h+=`<p class="dish">${esc(r.d)}</p>`;
+  if(r.food||r.ext){
+    h+='<div class="imgs">';
+    if(r.food) h+=`<figure><img loading="lazy" src="${esc(r.food)}" alt="${esc(r.n)}の料理"><figcaption>料理</figcaption></figure>`;
+    if(r.ext) h+=`<figure><img loading="lazy" src="${esc(r.ext)}" alt="${esc(r.n)}の外観"><figcaption>外観</figcaption></figure>`;
+    h+='</div>';
+  }
+  h+=`<p class="links"><a href="${esc(r.u)}">記事で読む</a>`+
+     (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">Googleマップ</a>`:'')+'</p></div>';
+  const mk=L.marker([r.lat,r.lng],{icon:icon,title:r.n}).bindPopup(h);
+  marks[r.i]=mk;
+}
+if(pts.length) map.fitBounds(L.featureGroup(Object.values(marks)).getBounds().pad(0.05));
+
+/* ---- 一覧（カテゴリごと・目次つき・検索つき） ------------------------------- */
+const list=document.getElementById('list');
+list.innerHTML='<div class="lhead"><input id="q" type="search" placeholder="店名・一皿・住所で探す" '+
+  'autocomplete="off"><div class="toc" id="toc"></div></div><div id="grps"></div>';
+const q=document.getElementById('q'), toc=document.getElementById('toc'), grps=document.getElementById('grps');
+
+function shown(){
+  const t=q.value.trim().toLowerCase();
+  return DATA.filter(r=>{
+    if(!r.c.some(c=>on.has(c))) return false;
+    if(!t) return true;
+    return (r.n+' '+r.d+' '+r.a+' '+r.c.join(' ')).toLowerCase().includes(t);
+  });
+}
+function render(){
+  const rs=shown();
+  /* 複数カテゴリの店は**そのすべての見出しに出す**（利用者はどちらからも探すため） */
+  const parts=[], tocp=[];
+  for(const k of CATS){
+    if(!on.has(k)) continue;
+    const rows=rs.filter(r=>r.c.includes(k));
+    if(!rows.length) continue;
+    const id='g-'+CATS.indexOf(k);
+    tocp.push(`<a href="#${id}">${esc(k)} <b>${rows.length}</b></a>`);
+    parts.push(`<section class="grp"><h2 id="${id}"><span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>`+
+      `${esc(k)} <b>${rows.length}店</b></h2><table><tbody>`+
+      rows.map(r=>`<tr><td class="nm">${VENUE[r.v]||''} ${esc(r.n)}</td><td>${esc(r.d)}</td><td class="ac">`+
+        (r.lat!=null?`<button data-go="${r.i}">地図</button>`:'<span style="color:#9a9995;font-size:12px">座標なし</span>')+
+        `<a href="${esc(r.u)}">記事</a>`+
+        (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">MAP</a>`:'')+
+        `</td></tr>`).join('')+'</tbody></table></section>');
+  }
+  toc.innerHTML=tocp.join('');
+  grps.innerHTML=parts.length?parts.join(''):'<p class="empty">条件に合う店がありません。</p>';
+}
+
+/* ---- 表示の切り替えと配線 -------------------------------------------------- */
+const bMap=document.getElementById('b-map'), bList=document.getElementById('b-list');
+function view(v){
+  const m=v==='map';
+  document.getElementById('map').style.display=m?'block':'none';
+  list.style.display=m?'none':'block';
+  bMap.classList.toggle('on',m); bList.classList.toggle('on',!m);
+  if(m) map.invalidateSize();
+}
+bMap.onclick=()=>view('map'); bList.onclick=()=>view('list');
+
+function refresh(){
+  for(const r of pts){
+    const has=r.c.some(c=>on.has(c)), mk=marks[r.i];
+    if(has && !map.hasLayer(mk)) mk.addTo(map);
+    if(!has && map.hasLayer(mk)) map.removeLayer(mk);
+  }
+  render();
+}
+/* ---- 絞り込みチップの操作 --------------------------------------------------
+   1回＝そのカテゴリを足す/外す。**2回続けて押す＝そのカテゴリだけにする**
+   （ユーザー依頼 2026-09-20「地図ページのフィルタダブルタップでそれだけ選択
+   他選択解除できるようにしてくれ」）。すでにそれ1つだけなら、もう一度の
+   ダブルタップで全部に戻す（単独にした人が元へ戻る道を持てるように）。
+
+   **1回目の切り替えを打ち消してから単独にする**のが要点。打ち消さずに足し引きで
+   組み立てると、「1回目で消える → 2回目で自分だけ」の順になり、
+   **指の速さで結果が変わる**（押した順は同じなのに、間隔が空くと単に消える）。
+   `on.clear()` から組み直せば、2回目の時点の状態は間隔によらず1つに定まる。
+
+   `dblclick` を使わない理由: スマホの Safari は要素によって `dblclick` を出さず、
+   出しても `click` 2回の**後**に来るので、上の「打ち消し」が1手遅れる。
+   時刻の差（400ms）で自前に判定するほうが、PCでも端末でも同じ道を通る。 */
+let lastK=null, lastT=0, before=null;
+chips.onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.cat, t=Date.now();
+  const dbl=(k && k===lastK && t-lastT<400);
+  /* **2回で1組として数え直す**。`lastT=t` のままにすると3回目・4回目が前の組と鎖に
+     なり、同じ押し方でも間隔しだいで結果が変わる（実測＝3回目が「単独→全部戻す」を
+     引き継いで1種になった）。組が成立したら時計を捨てる。 */
+  lastK=k||null; lastT=dbl?0:t;
+  if(!dbl) before=new Set(on);   /* 組が始まる前の状態を控える（下で使う） */
+  if(dbl){
+    /* 「すでにこれ1つだけか」は、**組が始まる前**の状態で判定する。
+       いまの `on` は1回目のタップで既に動いており（単独状態なら空になっている）、
+       それを見ると「1つだけ」を取り逃す（実測＝戻す操作が効かなかった）。 */
+    const solo=(before.size===1 && before.has(k));
+    on.clear();
+    if(solo) CATS.forEach(c=>on.add(c)); else on.add(k);
+  }else if(b.id==='c-all'){
+    const all=on.size===CATS.length;
+    on.clear(); if(!all) CATS.forEach(c=>on.add(c));
+  }else{
+    on.has(k)?on.delete(k):on.add(k);
+  }
+  for(const el of chips.querySelectorAll('.chip[data-cat]'))
+    el.setAttribute('aria-pressed', on.has(el.dataset.cat)?'true':'false');
+  document.getElementById('c-all').setAttribute('aria-pressed', on.size?'true':'false');
+  refresh();
+};
+q.oninput=render;
+grps.onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  const mk=marks[b.dataset.go]; if(!mk) return;
+  view('map'); map.setView(mk.getLatLng(),17); mk.openPopup();
+};
+refresh(); view('map');
+
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+/* この都市を「直前に見た地図」として覚える（都市一覧の先頭ボタンがここへ戻る）。 */
+window.__snRemember('kumamoto', "熊本");
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+
+</script>
