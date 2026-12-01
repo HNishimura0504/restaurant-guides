@@ -116,8 +116,10 @@
 | 長崎県 | 佐世保市 | 50 | [japan/nagasaki/](japan/nagasaki/) |
 | 熊本県 | 熊本市 | 72 | [japan/kumamoto/](japan/kumamoto/) |
 | 熊本県 | 八代市 | 45 | [japan/kumamoto/](japan/kumamoto/) |
+| 大分県 | 大分市 | 50 | [japan/oita/](japan/oita/) |
+| 大分県 | 別府市 | 46 | [japan/oita/](japan/oita/) |
 
-小計 88冊 / 4908店
+小計 90冊 / 5004店
 
 ## 欧州
 

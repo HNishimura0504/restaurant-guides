@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大分 の食べ歩き地図</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { color-scheme: light; --ink:#16150f; --ink2:#52514e; --line:#dcdbd4; --bg:#fcfcfb; --acc:#8a2b16; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--acc)}
+  .bar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .bar h1{font-size:15px;margin:0;font-weight:600}
+  .bar .n{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+  .bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff}
+  /* `touch-action:manipulation` ＝ **ダブルタップでページが拡大するのを止める**。
+     付けないと、2回目のタップがブラウザの拡大に食われて絞り込みが働かない端末がある。 */
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation}
+  .chip[aria-pressed="false"]{opacity:.35}
+  .chip b{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sw{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  .vleg{margin:0;padding:5px 12px;font-size:12px;color:#52514e;display:flex;flex-wrap:wrap;gap:3px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .vleg b{font-weight:600;margin-left:2px}
+  #map,#list{position:absolute;inset:0}
+  #list{overflow:auto;display:none;background:var(--bg)}
+  .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+       box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35);font-size:14px}
+  .leaflet-popup-content{margin:10px 12px;width:250px!important}
+  .pop h3{margin:0 0 2px;font-size:15px}
+  .pop .cat{font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .pop .dish{margin:0 0 8px}
+  .pop figure{margin:0}
+  .pop .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .pop img{width:100%;height:132px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+  .pop figcaption{font-size:11px;color:var(--ink2);margin-top:2px}
+  .pop .links{margin:0}
+  .pop .links a{margin-right:10px;font-size:12px}
+  .lhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:2}
+  .lhead input{font:inherit;width:100%;max-width:420px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px}
+  .toc a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+  .toc a:hover{text-decoration:underline}
+  .toc b{font-weight:400;color:#8b8a85;font-variant-numeric:tabular-nums}
+  .grp{padding:0 12px}
+  .grp h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line);
+          display:flex;align-items:center;gap:6px;scroll-margin-top:64px}
+  .grp h2 b{font-weight:400;color:var(--ink2);font-size:12px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  td.nm{font-weight:600;white-space:nowrap}
+  td.ac{white-space:nowrap;text-align:right}
+  td.ac a,td.ac button{font-size:12px;margin-left:8px}
+  .empty{padding:24px 12px;color:var(--ink2)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+  .wrap h2{font-size:15px;margin:26px 0 2px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:56px}
+  .wrap h3{font-size:13px;color:var(--ink2);margin:14px 0 2px;font-weight:600}
+  .lead{color:var(--ink2);margin:6px 0 0}
+  .foot{color:var(--ink2);font-size:12px;margin-top:32px}
+  ul.cities{list-style:none;margin:2px 0 0;padding:0}
+  ul.cities li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.cities .cn{font-weight:600;min-width:9em}
+  ul.cities .cc{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;min-width:5em}
+  ul.cities .cl{margin-left:auto;white-space:nowrap;font-size:12px}
+  ul.cities .cl a{margin-left:10px}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+  .bar{align-items:center}
+@media screen and (max-width:640px){
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html:not(.vm-pc) .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html:not(.vm-pc) .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.vm-pc) .bar .n{margin-left:4px}
+  html:not(.vm-pc) .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html:not(.vm-pc) .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not(.vm-pc) .chip{flex:0 0 auto}
+  html:not(.vm-pc) .leaflet-popup-content{width:min(74vw,250px)!important}
+  html:not(.vm-pc) .pop img{height:104px}
+  html:not(.vm-pc) .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html:not(.vm-pc) .grp table,html:not(.vm-pc) .grp tbody,html:not(.vm-pc) .grp tr,html:not(.vm-pc) .grp td{display:block;width:auto}
+  html:not(.vm-pc) .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html:not(.vm-pc) .grp td{border:0;padding:2px 0}
+  html:not(.vm-pc) .grp td.nm{white-space:normal;font-size:14px}
+  html:not(.vm-pc) .grp td.ac{text-align:left;margin-top:4px}
+  html:not(.vm-pc) .grp td.ac a,html:not(.vm-pc) .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html:not(.vm-pc) ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html:not(.vm-pc) ul.cities .cn{min-width:0}
+  html:not(.vm-pc) ul.cities .cl{margin-left:auto}
+  html:not(.vm-pc) .wrap{padding:12px 12px 40px}
+
+}
+@media screen{
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html.vm-phone .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html.vm-phone .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.vm-phone .bar .n{margin-left:4px}
+  html.vm-phone .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html.vm-phone .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.vm-phone .chip{flex:0 0 auto}
+  html.vm-phone .leaflet-popup-content{width:min(74vw,250px)!important}
+  html.vm-phone .pop img{height:104px}
+  html.vm-phone .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html.vm-phone .grp table,html.vm-phone .grp tbody,html.vm-phone .grp tr,html.vm-phone .grp td{display:block;width:auto}
+  html.vm-phone .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html.vm-phone .grp td{border:0;padding:2px 0}
+  html.vm-phone .grp td.nm{white-space:normal;font-size:14px}
+  html.vm-phone .grp td.ac{text-align:left;margin-top:4px}
+  html.vm-phone .grp td.ac a,html.vm-phone .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html.vm-phone ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html.vm-phone ul.cities .cn{min-width:0}
+  html.vm-phone ul.cities .cl{margin-left:auto}
+  html.vm-phone .wrap{padding:12px 12px 40px}
+
+}
+</style>
+<body style="display:flex;flex-direction:column">
+<header class="bar">
+  <button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button>
+  <h1>大分 の食べ歩き地図<span class="n">50店</span></h1>
+  <nav>
+    <button id="b-map" class="on">地図</button>
+    <button id="b-list">一覧</button>
+  </nav>
+</header>
+<div class="snavm" role="dialog" aria-label="大分 の地図 メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">大分 の地図 メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この都市</div><a href="../japan/oita/oita.html"><span class="sn-e">📄</span>大分のガイド記事</a><div class="sn-s">ほかの都市</div><a href="index.html"><span class="sn-e">📖</span>都市の一覧（119都市）</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<div class="chips" id="chips"></div>
+<p id="vleg" class="vleg"></p>
+<main>
+  <div id="map"></div>
+  <div id="list"></div>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COLOR={"麺類": "#2a78d6", "和食": "#eb6834", "洋食・アジア": "#1baf7a", "カフェ・酒場": "#4a3aa7"}, CAT={"麺類": ["麺類"], "郷土料理": ["和食"], "和食": ["和食"], "寿司・海鮮": ["和食"], "ご当地名物": ["和食"], "洋食・各国料理": ["洋食・アジア"], "アジア・エスニック": ["洋食・アジア"], "カフェ・パン・スイーツ": ["カフェ・酒場"], "居酒屋・焼肉": ["カフェ・酒場"], "ビール・バー": ["カフェ・酒場"], "屋台・食べ歩き": ["カフェ・酒場"], "市場・食材店": ["カフェ・酒場"]}, VENUE={"レストラン": "🍴", "カフェ": "☕", "バー・居酒屋・パブ": "🍺", "食材の店": "🥩", "ベーカリー・パティスリー": "🥐", "食べ歩き": "🍢"}, DATA=[{"i": 0, "n": "焼とり やわら 本店", "c": ["和食"], "v": "レストラン", "lat": 33.238200793294226, "lng": 131.60874164424965, "d": "とり天（大分名物の鶏むね・ももの天ぷら。揚げ物の759円帯）／博多水炊き（鶏ガラを10時間炊いただしの鍋。一人前2,530円、追加のぶつ切りやつみれは各660円）／りゅうきゅう（大分の郷土料理で、魚の切り身をしょうゆだれで和えたもの。759円）", "a": "大分県大分市府内町3丁目3-13 D-Style府内2階", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E3%81%A8%E3%82%8A%20%E3%82%84%E3%82%8F%E3%82%89%20%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3%E4%B8%81%E7%9B%AE3-13%20D-Style%E5%BA%9C%E5%86%852%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-yawara-honten", "food": "../japan/oita/img/oita/oita-toriten-yawara-honten.jpg", "ext": "../japan/oita/img/oita/oita-toriten-yawara-honten_exterior.jpg"}, {"i": 1, "n": "豊後郷土愛酒場 鶏王", "c": ["和食"], "v": "レストラン", "lat": 33.2371612, "lng": 131.6097972, "d": "鶏王のとり天（店名を冠した大分名物の鶏天。759円）／鶏王の豪快唐揚げ（大ぶりの鶏唐揚げ。759円）／とりめし（鶏の炊き込みご飯。539円）", "a": "大分県大分市府内町2-4-5 若竹ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E8%B1%8A%E5%BE%8C%E9%83%B7%E5%9C%9F%E6%84%9B%E9%85%92%E5%A0%B4%20%E9%B6%8F%E7%8E%8B%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA2-4-5%20%E8%8B%A5%E7%AB%B9%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-torio", "food": "../japan/oita/img/oita/oita-toriten-torio.jpg", "ext": "../japan/oita/img/oita/oita-toriten-torio_exterior.jpg"}, {"i": 2, "n": "本格焼鳥酒処 羽屋 本店", "c": ["和食"], "v": "レストラン", "lat": 33.237549752704965, "lng": 131.60577596060273, "d": "大分名物とり天（鶏の天ぷら。630円）／自家製 塩からあげ（650円）／宮崎地頭鶏のおさしみ（数量限定の鶏刺し。1,350円）", "a": "大分県大分市都町2丁目2番地6号 ニュー都町ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E6%9C%AC%E6%A0%BC%E7%84%BC%E9%B3%A5%E9%85%92%E5%87%A6%20%E7%BE%BD%E5%B1%8B%20%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA2%E4%B8%81%E7%9B%AE2%E7%95%AA%E5%9C%B06%E5%8F%B7%20%E3%83%8B%E3%83%A5%E3%83%BC%E9%83%BD%E7%94%BA%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-haneya-honten", "food": "../japan/oita/img/oita/oita-toriten-haneya-honten.jpg", "ext": "../japan/oita/img/oita/oita-toriten-haneya-honten_exterior.jpg"}, {"i": 3, "n": "房ず", "c": ["和食"], "v": "レストラン", "lat": 33.236099134273935, "lng": 131.608337716072, "d": "大分名物鶏天（大分で「とり天」と並んで使う呼び方の鶏の天ぷら。620円）／若鶏の塩唐揚げ（590円。甘ダレ味も同額）／サーモンのりゅうきゅう（郷土料理りゅうきゅうをサーモンで仕立てたもの。610円）", "a": "大分県大分市府内町3-5-31 2階", "m": "https://www.google.com/maps/search/?api=1&query=%E6%88%BF%E3%81%9A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3-5-31%202%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-bouzu", "food": "../japan/oita/img/oita/oita-toriten-bouzu.jpg", "ext": "../japan/oita/img/oita/oita-toriten-bouzu_exterior.jpg"}, {"i": 4, "n": "炭火焼 かがりび 大分竹町", "c": ["和食"], "v": "レストラン", "lat": 33.2379244, "lng": 131.60455869999998, "d": "大分名物 鶏の天ぷら（通称 とり天。850円）／冠地どりのタタキ（大分県の地鶏「おおいた冠地どり」の表面を炙った刺身。1,800円）／冠地どりの手羽元から揚げ（980円）", "a": "大分県大分市中央町3丁目91", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%20%E3%81%8B%E3%81%8C%E3%82%8A%E3%81%B3%20%E5%A4%A7%E5%88%86%E7%AB%B9%E7%94%BA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA3%E4%B8%81%E7%9B%AE91", "u": "../japan/oita/oita.html#c-oita-toriten-kagaribi", "food": "../japan/oita/img/oita/oita-toriten-kagaribi.jpg", "ext": "../japan/oita/img/oita/oita-toriten-kagaribi_exterior.jpg"}, {"i": 5, "n": "焼きとり しのぶ 本店", "c": ["和食"], "v": "レストラン", "lat": 33.23712779273263, "lng": 131.60591952443428, "d": "【郷土料理】豊後 とり天（大分の郷土料理である鶏の天ぷら。638円）／地鶏のたたき（748円）／特製地鶏ダシの柚子塩ラーメン（締めの一杯。495円）", "a": "大分県大分市中央町2丁目6-7 フジヒロビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E3%81%8D%E3%81%A8%E3%82%8A%20%E3%81%97%E3%81%AE%E3%81%B6%20%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA2%E4%B8%81%E7%9B%AE6-7%20%E3%83%95%E3%82%B8%E3%83%92%E3%83%AD%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-shinobu-honten", "food": "../japan/oita/img/oita/oita-toriten-shinobu-honten.jpg", "ext": "../japan/oita/img/oita/oita-toriten-shinobu-honten_exterior.jpg"}, {"i": 6, "n": "個室焼鳥酒処 こはね 府内町店", "c": ["和食"], "v": "レストラン", "lat": 33.23579193462148, "lng": 131.6077036145725, "d": "名物とり天（650円）／鶏のひつまぶし（鶏をのせた飯を薬味とだしで食べ分ける一品。820円）／みつせ鶏の温玉つくね（2本530円）", "a": "大分県大分市府内町2-2-20 いたやビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E5%80%8B%E5%AE%A4%E7%84%BC%E9%B3%A5%E9%85%92%E5%87%A6%20%E3%81%93%E3%81%AF%E3%81%AD%20%E5%BA%9C%E5%86%85%E7%94%BA%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA2-2-20%20%E3%81%84%E3%81%9F%E3%82%84%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-toriten-kohane-funaimachi", "food": "../japan/oita/img/oita/oita-toriten-kohane-funaimachi.jpg", "ext": "../japan/oita/img/oita/oita-toriten-kohane-funaimachi_exterior.jpg"}, {"i": 7, "n": "銀しゃも鶏焼肉 玄", "c": ["和食"], "v": "レストラン", "lat": 33.21202837030063, "lng": 131.59580663656865, "d": "銀しゃも タレ・塩（七輪で焼く銀しゃもの焼肉。1,580円）／鶏刺し五種盛り（部位違いの鶏刺し。1,480円）／とり天（880円）", "a": "大分県大分市二又町3丁目682-1", "m": "https://www.google.com/maps/search/?api=1&query=%E9%8A%80%E3%81%97%E3%82%83%E3%82%82%E9%B6%8F%E7%84%BC%E8%82%89%20%E7%8E%84%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%BA%8C%E5%8F%88%E7%94%BA3%E4%B8%81%E7%9B%AE682-1", "u": "../japan/oita/oita.html#c-oita-toriten-gen", "food": "../japan/oita/img/oita/oita-toriten-gen.jpg", "ext": ""}, {"i": 8, "n": "焼とり凡 片島店", "c": ["和食"], "v": "レストラン", "lat": 33.21499343296376, "lng": 131.6278895914565, "d": "大分名物とり天（748円）／とり天南蛮（とり天に南蛮だれを合わせた一品。858円）／自家製おおいた唐揚げ（748円）", "a": "大分県大分市大字片島925-1", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E3%81%A8%E3%82%8A%E5%87%A1%20%E7%89%87%E5%B3%B6%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%A4%A7%E5%AD%97%E7%89%87%E5%B3%B6925-1", "u": "../japan/oita/oita.html#c-oita-toriten-bon-katashima", "food": "../japan/oita/img/oita/oita-toriten-bon-katashima.jpg", "ext": ""}, {"i": 9, "n": "あまべの郷　関あじ関さば館", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.234066, "lng": 131.869873, "d": "関の海鮮丼（旬の地魚を何種も盛った名物の丼）、関あじ御膳（関あじの刺身に味噌汁・御飯・小鉢・茶碗蒸しが付く）、関さばの一夜干し（1階直売所で買える土産）", "a": "大分県大分市大字白木949", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%82%E3%81%BE%E3%81%B9%E3%81%AE%E9%83%B7%E3%80%80%E9%96%A2%E3%81%82%E3%81%98%E9%96%A2%E3%81%95%E3%81%B0%E9%A4%A8%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%A4%A7%E5%AD%97%E7%99%BD%E6%9C%A8949", "u": "../japan/oita/oita.html#c-oita-seafood-sekiajisekisabakan", "food": "../japan/oita/img/oita/oita-seafood-sekiajisekisabakan.jpg", "ext": "../japan/oita/img/oita/oita-seafood-sekiajisekisabakan_exterior.jpg"}, {"i": 10, "n": "大分臼杵ふぐ　良の家", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.237831, "lng": 131.648102, "d": "ふぐ刺し（臼杵のとらふぐを薄造りにしたもの）、城下かれい（春から初夏にかけての日出沖の高級がれい）、ふぐ会席「扇」（ふぐ皮の和え物・ふぐ刺し・竜田揚げ・茶碗蒸し・雑炊までの会席）", "a": "大分県大分市東原2丁目1-18", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E5%88%86%E8%87%BC%E6%9D%B5%E3%81%B5%E3%81%90%E3%80%80%E8%89%AF%E3%81%AE%E5%AE%B6%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E6%9D%B1%E5%8E%9F2%E4%B8%81%E7%9B%AE1-18", "u": "../japan/oita/oita.html#c-oita-seafood-yoshinoya", "food": "../japan/oita/img/oita/oita-seafood-yoshinoya.jpg", "ext": ""}, {"i": 11, "n": "第二海源丸　大分都町店", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.241417072586486, "lng": 131.60484732575162, "d": "旬魚の刺身盛り合わせ（生け簀から揚げた天然活魚の盛り合わせ）、ふぐコース（ふぐ刺し・焼きふぐ・ふぐ寿司などを個人盛りで出す）、豊後あじ／豊後さばの刺身", "a": "大分県大分市都町3丁目6-38 第一ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%AC%AC%E4%BA%8C%E6%B5%B7%E6%BA%90%E4%B8%B8%E3%80%80%E5%A4%A7%E5%88%86%E9%83%BD%E7%94%BA%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA3%E4%B8%81%E7%9B%AE6-38%20%E7%AC%AC%E4%B8%80%E3%83%93%E3%83%AB1F", "u": "../japan/oita/oita.html#c-oita-seafood-kaigenmaru", "food": "../japan/oita/img/oita/oita-seafood-kaigenmaru.jpg", "ext": "../japan/oita/img/oita/oita-seafood-kaigenmaru_exterior.jpg"}, {"i": 12, "n": "めじろのねじろ", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.2375002, "lng": 131.6089201, "d": "関さばの一本姿造り（佐賀関直送の関さばを丸ごと一本使う姿造り）、関あじの一本姿造り（同じく関あじを一本使う）、吟仕込みのりゅうきゅう（刺身を大分の地酒・八鹿のタレに漬けた郷土料理）", "a": "大分県大分市府内町3-2-25", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%81%E3%81%98%E3%82%8D%E3%81%AE%E3%81%AD%E3%81%98%E3%82%8D%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3-2-25", "u": "../japan/oita/oita.html#c-oita-seafood-mejirononejiro", "food": "../japan/oita/img/oita/oita-seafood-mejirononejiro.jpg", "ext": "../japan/oita/img/oita/oita-seafood-mejirononejiro_exterior.jpg"}, {"i": 13, "n": "一魚一会　本店", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.24008963572412, "lng": 131.6043335, "d": "生簀あげ関アジ（生け簀から直前に締めて造りにする関あじ）、厳選お任せ握り8貫（赤酢のシャリで握る鮨）、極上のどぐろ（炙り刺しと塩焼き）", "a": "大分県大分市都町3-2-28", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E9%AD%9A%E4%B8%80%E4%BC%9A%E3%80%80%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA3-2-28", "u": "../japan/oita/oita.html#c-oita-seafood-ichigyoichie", "food": "../japan/oita/img/oita/oita-seafood-ichigyoichie.jpg", "ext": ""}, {"i": 14, "n": "寿司めいじん　羽屋店", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.2147201, "lng": 131.598569, "d": "活魚の寿司（活ブリ・活ヒラメなど大分魚市場の朝〆鮮魚を握る）、こだわりの銀シャリ（大分県産米を店内で毎日炊く）、持ち帰り寿司（1人前から電話で注文できる）", "a": "大分県大分市羽屋1058-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AF%BF%E5%8F%B8%E3%82%81%E3%81%84%E3%81%98%E3%82%93%E3%80%80%E7%BE%BD%E5%B1%8B%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%BE%BD%E5%B1%8B1058-1", "u": "../japan/oita/oita.html#c-oita-seafood-sushimeijin-haya", "food": "../japan/oita/img/oita/oita-seafood-sushimeijin-haya.jpg", "ext": ""}, {"i": 15, "n": "魚馬ル", "c": ["寿司・海鮮"], "v": "食材の店", "lat": 33.213673928020405, "lng": 131.5587744424779, "d": "鮮魚5点盛り（大分の鮮魚を5種盛り合わせた刺身）、絶品魚馬ル盛り（鮮魚3点と馬刺し2種を一皿にした看板の盛り合わせ）、カワハギお造り（肝を添えた一品）", "a": "大分県大分市賀来西1丁目12番3号", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AD%9A%E9%A6%AC%E3%83%AB%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E8%B3%80%E6%9D%A5%E8%A5%BF1%E4%B8%81%E7%9B%AE12%E7%95%AA3%E5%8F%B7", "u": "../japan/oita/oita.html#c-oita-seafood-uomaru", "food": "../japan/oita/img/oita/oita-seafood-uomaru.jpg", "ext": "../japan/oita/img/oita/oita-seafood-uomaru_exterior.jpg"}, {"i": 16, "n": "NARUMI", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.234570645095594, "lng": 131.60829764646206, "d": "クエの握り（香りで食べさせる店主のスペシャリテ）、モイカの握り（甘い部位が舌に当たるよう切り付けた熟成のイカ）、おまかせコース（四季の一品と握りで組む12,000円台のコース）", "a": "大分県大分市金池町2丁目1-8 DBビル103号", "m": "https://www.google.com/maps/search/?api=1&query=NARUMI%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%87%91%E6%B1%A0%E7%94%BA2%E4%B8%81%E7%9B%AE1-8%20DB%E3%83%93%E3%83%AB103%E5%8F%B7", "u": "../japan/oita/oita.html#c-oita-seafood-narumi", "food": "../japan/oita/img/oita/oita-seafood-narumi.jpg", "ext": "../japan/oita/img/oita/oita-seafood-narumi_exterior.jpg"}, {"i": 17, "n": "海鮮浜焼き　なにわともあれ", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.216153771076804, "lng": 131.59569527769628, "d": "海鮮焼き5個セット（緋扇貝2枚・牡蠣2個・帆立1枚を自分で焼く）、魚介類カンカン焼き（緋扇貝・牡蠣・海老・帆立を直火で蒸し焼きにする）、浜茶屋のマグロステーキ（特製ソースで食べる焼きマグロ）", "a": "大分県大分市二又町1丁目2-185-1 第2竹山ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%AE%AE%E6%B5%9C%E7%84%BC%E3%81%8D%E3%80%80%E3%81%AA%E3%81%AB%E3%82%8F%E3%81%A8%E3%82%82%E3%81%82%E3%82%8C%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%BA%8C%E5%8F%88%E7%94%BA1%E4%B8%81%E7%9B%AE2-185-1%20%E7%AC%AC2%E7%AB%B9%E5%B1%B1%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-seafood-naniwatomoare", "food": "../japan/oita/img/oita/oita-seafood-naniwatomoare.jpg", "ext": "../japan/oita/img/oita/oita-seafood-naniwatomoare_exterior.jpg"}, {"i": 18, "n": "郷土料理処 こつこつ庵", "c": ["郷土料理"], "v": "レストラン", "lat": 33.237949, "lng": 131.610962, "d": "だんご汁（小麦粉を手ごね・手のばしした平たい麺と県産野菜を味噌仕立てにした汁）/ やせうま（だんご汁と同じ生地を茹で、きな粉と砂糖をまぶした甘味）/ 琉球（新鮮な魚の切り身を特製のタレであえ、ごまとねぎをまぶしたもの。この店は漬け込まず生の刺身で作る）", "a": "大分県大分市府内町3丁目8-19", "m": "https://www.google.com/maps/search/?api=1&query=%E9%83%B7%E5%9C%9F%E6%96%99%E7%90%86%E5%87%A6%20%E3%81%93%E3%81%A4%E3%81%93%E3%81%A4%E5%BA%B5%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3%E4%B8%81%E7%9B%AE8-19", "u": "../japan/oita/oita.html#c-oita-kyodo-kotsukotsuan", "food": "../japan/oita/img/oita/oita-kyodo-kotsukotsuan.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-kotsukotsuan_exterior.jpg"}, {"i": 19, "n": "おおいた酒飯屋 仁太", "c": ["郷土料理"], "v": "レストラン", "lat": 33.23282370246989, "lng": 131.60675591843938, "d": "りゅうきゅう（新鮮な魚を特製の醤油だれに漬けた大分の郷土料理。825円、小盛り429円）/ だんご汁風 味噌仁太鍋（博多もつと炭火焼きの香りを味噌仕立てにし、大分の団子を加えた鍋。1,848円）/ 自家製 魚ロッケ（魚のすり身を使った大判のコロッケ。825円、小盛り440円）", "a": "大分県大分市要町1番14号 アミュプラザおおいた1F 豊後にわさきいっぷく横丁内", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%8A%E3%81%84%E3%81%9F%E9%85%92%E9%A3%AF%E5%B1%8B%20%E4%BB%81%E5%A4%AA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E8%A6%81%E7%94%BA1%E7%95%AA14%E5%8F%B7%20%E3%82%A2%E3%83%9F%E3%83%A5%E3%83%97%E3%83%A9%E3%82%B6%E3%81%8A%E3%81%8A%E3%81%84%E3%81%9F1F%20%E8%B1%8A%E5%BE%8C%E3%81%AB%E3%82%8F%E3%81%95%E3%81%8D%E3%81%84%E3%81%A3%E3%81%B7%E3%81%8F%E6%A8%AA%E4%B8%81%E5%86%85", "u": "../japan/oita/oita.html#c-oita-kyodo-jinta", "food": "../japan/oita/img/oita/oita-kyodo-jinta.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-jinta_exterior.jpg"}, {"i": 20, "n": "萬徳屋本家 天まで上がれ 牧店", "c": ["郷土料理"], "v": "レストラン", "lat": 33.2394439, "lng": 131.63606630000004, "d": "豊後郷土料理コース（豊後アジの刺身、大分名物のとり天、ふぐの唐揚げ、じゃこ飯、だんご汁、デザートのやせうままで入る）/ 大分郷土料理セット / お造りと豊後米仕上牛上ロース御膳（小鉢・酢の物・お造り・天ぷら・上ロース100g・御飯・茶碗蒸し・味噌汁・香の物・デザート）", "a": "大分県大分市牧1-3-12", "m": "https://www.google.com/maps/search/?api=1&query=%E8%90%AC%E5%BE%B3%E5%B1%8B%E6%9C%AC%E5%AE%B6%20%E5%A4%A9%E3%81%BE%E3%81%A7%E4%B8%8A%E3%81%8C%E3%82%8C%20%E7%89%A7%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%89%A71-3-12", "u": "../japan/oita/oita.html#c-oita-kyodo-tenmadeagare", "food": "../japan/oita/img/oita/oita-kyodo-tenmadeagare.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-tenmadeagare_exterior.jpg"}, {"i": 21, "n": "酒と魚と郷土料理 笑楽（しょうらく）", "c": ["郷土料理"], "v": "レストラン", "lat": 33.237052084200094, "lng": 131.60847795500592, "d": "大分名物 琉球（刺身を醤油だれであえた郷土料理。800円）/ 大分名物 とり天（からしとポン酢で食べる。750円）/ ふぐ三昧コース（ふぐ刺し・ふぐの唐揚げ・ふぐちり鍋・ふぐ雑炊など全8品。6,600円）", "a": "大分県大分市府内町3-3-17", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E3%81%A8%E9%AD%9A%E3%81%A8%E9%83%B7%E5%9C%9F%E6%96%99%E7%90%86%20%E7%AC%91%E6%A5%BD%EF%BC%88%E3%81%97%E3%82%87%E3%81%86%E3%82%89%E3%81%8F%EF%BC%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3-3-17", "u": "../japan/oita/oita.html#c-oita-kyodo-shoraku", "food": "../japan/oita/img/oita/oita-kyodo-shoraku.jpg", "ext": ""}, {"i": 22, "n": "酒と肴 宵ノ音 大分中央町店", "c": ["郷土料理"], "v": "レストラン", "lat": 33.2367326, "lng": 131.6047451, "d": "琉球（その日仕入れた鮮魚を特製の醤油だれに漬け、胡麻と薬味をきかせた大分の郷土料理。858円）/ 琉球の茶漬け（858円）/ とり天（858円）", "a": "大分県大分市中央町3丁目2-29 2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E3%81%A8%E8%82%B4%20%E5%AE%B5%E3%83%8E%E9%9F%B3%20%E5%A4%A7%E5%88%86%E4%B8%AD%E5%A4%AE%E7%94%BA%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA3%E4%B8%81%E7%9B%AE2-29%202F", "u": "../japan/oita/oita.html#c-oita-kyodo-yoinone", "food": "../japan/oita/img/oita/oita-kyodo-yoinone.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-yoinone_exterior.jpg"}, {"i": 23, "n": "完全個室～割烹dining 桟敷坐（さじきざ）大分都町店", "c": ["郷土料理"], "v": "レストラン", "lat": 33.24131847945702, "lng": 131.60519451965487, "d": "りゅうきゅう（その時々の刺身を醤油や味醂に漬け込んだ大分の郷土料理。900円）/ おおいた名物 とり天（980円）/ 名物 桟敷坐のお造り盛り（関あじ・本鮪・天使の海老・関さば・雲丹・旬の豊後鮮魚など。3,500円）", "a": "大分県大分市都町2-6-13 日の丸ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AE%8C%E5%85%A8%E5%80%8B%E5%AE%A4%EF%BD%9E%E5%89%B2%E7%83%B9dining%20%E6%A1%9F%E6%95%B7%E5%9D%90%EF%BC%88%E3%81%95%E3%81%98%E3%81%8D%E3%81%96%EF%BC%89%E5%A4%A7%E5%88%86%E9%83%BD%E7%94%BA%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA2-6-13%20%E6%97%A5%E3%81%AE%E4%B8%B8%E3%83%93%E3%83%AB1F", "u": "../japan/oita/oita.html#c-oita-kyodo-sajikiza", "food": "../japan/oita/img/oita/oita-kyodo-sajikiza.jpg", "ext": ""}, {"i": 24, "n": "酒食 回", "c": ["郷土料理"], "v": "食材の店", "lat": 33.23624665769126, "lng": 131.60668213854683, "d": "大分づくしコース（関あじ・関さば・とり天・りゅうきゅう・だんご汁など大分の名物を9品で通すコース。5,500円）/ 鮮魚の刺し盛り / ふぐ刺しと豊のしゃものコース（5,500円・8品。関あじ関さば付きは7,700円・9品）", "a": "大分県大分市中央町3-4-13", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E9%A3%9F%20%E5%9B%9E%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA3-4-13", "u": "../japan/oita/oita.html#c-oita-kyodo-kai", "food": "../japan/oita/img/oita/oita-kyodo-kai.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-kai_exterior.jpg"}, {"i": 25, "n": "おさる茶屋", "c": ["郷土料理"], "v": "レストラン", "lat": 33.25929255600258, "lng": 131.53440063345116, "d": "やせうま（平たくのばした小麦粉の生地を茹で、きな粉と砂糖をまぶした大分の郷土菓子）/ 郷土料理セット / うみじおソフトクリーム（佐伯・米水津の天然塩を合わせたソフトクリーム）", "a": "大分県大分市神崎3078-40 高崎山おさる館1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%95%E3%82%8B%E8%8C%B6%E5%B1%8B%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%A5%9E%E5%B4%8E3078-40%20%E9%AB%98%E5%B4%8E%E5%B1%B1%E3%81%8A%E3%81%95%E3%82%8B%E9%A4%A81F", "u": "../japan/oita/oita.html#c-oita-kyodo-osaruchaya", "food": "../japan/oita/img/oita/oita-kyodo-osaruchaya.jpg", "ext": "../japan/oita/img/oita/oita-kyodo-osaruchaya_exterior.jpg"}, {"i": 26, "n": "麺堂香 高城店", "c": ["麺類"], "v": "レストラン", "lat": 33.243835, "lng": 131.651077, "d": "特製とんこつラーメン（豚骨ラーメンに豚チャーシュー1枚・味玉半分・もやしを足したもの）／特製ド濃厚豚骨ラーメン（この一杯のために別に炊いた濃度の高い豚骨スープ）／野菜ラーメン（炒めた野菜を豚骨スープにのせたもの）", "a": "大分県大分市日吉町1-22", "m": "https://www.google.com/maps/search/?api=1&query=%E9%BA%BA%E5%A0%82%E9%A6%99%20%E9%AB%98%E5%9F%8E%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E6%97%A5%E5%90%89%E7%94%BA1-22", "u": "../japan/oita/oita.html#c-oita-men-mendoukaori", "food": "../japan/oita/img/oita/oita-men-mendoukaori.jpg", "ext": "../japan/oita/img/oita/oita-men-mendoukaori_exterior.jpg"}, {"i": 27, "n": "ラーメンごくまる 大在店", "c": ["麺類"], "v": "レストラン", "lat": 33.244289, "lng": 131.707886, "d": "ごくまるとんこつ（焦がしにんにくの黒マー油と特製辛みそを合わせた看板の一杯）／鬼旨とんこつ（特製スープを使う濃いめの一杯）／チャーシューとんこつ（チャーシューを増やしたもの）", "a": "大分県大分市角子南1-133", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%81%94%E3%81%8F%E3%81%BE%E3%82%8B%20%E5%A4%A7%E5%9C%A8%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E8%A7%92%E5%AD%90%E5%8D%971-133", "u": "../japan/oita/oita.html#c-oita-men-gokumaru-oozai", "food": "", "ext": ""}, {"i": 28, "n": "鶏そば 萬吉 駅中本店", "c": ["麺類"], "v": "レストラン", "lat": 33.23324354225871, "lng": 131.6063330226877, "d": "ご存知！萬吉の鶏そば（冠地どりのガラのスープに特注の平打ち玉子麺、若鶏のほぐし身と千切り白ねぎ）／ミニ鶏そば定食（ミニ鶏そば・ご飯・とり天・小鉢・サラダ・お新香）／萬吉のおむすび（県産特選米を使う12種類）", "a": "大分県大分市要町1-14 アミュプラザおおいた4F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%B6%8F%E3%81%9D%E3%81%B0%20%E8%90%AC%E5%90%89%20%E9%A7%85%E4%B8%AD%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E8%A6%81%E7%94%BA1-14%20%E3%82%A2%E3%83%9F%E3%83%A5%E3%83%97%E3%83%A9%E3%82%B6%E3%81%8A%E3%81%8A%E3%81%84%E3%81%9F4F", "u": "../japan/oita/oita.html#c-oita-men-mankichi", "food": "../japan/oita/img/oita/oita-men-mankichi.jpg", "ext": "../japan/oita/img/oita/oita-men-mankichi_exterior.jpg"}, {"i": 29, "n": "石臼挽き信州お蕎麦。KUNPU", "c": ["麺類"], "v": "レストラン", "lat": 33.238251855768084, "lng": 131.6069173274006, "d": "せいろ蕎麦（石臼挽きの外二そば）／天ぷら蕎麦（揚げたての天ぷらと冷たい蕎麦）／冷やしラー油肉蕎麦（ピリ辛のたれと肉を合わせた一杯）", "a": "大分県大分市中央町1-5-3", "m": "https://www.google.com/maps/search/?api=1&query=%E7%9F%B3%E8%87%BC%E6%8C%BD%E3%81%8D%E4%BF%A1%E5%B7%9E%E3%81%8A%E8%95%8E%E9%BA%A6%E3%80%82KUNPU%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA1-5-3", "u": "../japan/oita/oita.html#c-oita-men-kunpu", "food": "../japan/oita/img/oita/oita-men-kunpu.jpg", "ext": "../japan/oita/img/oita/oita-men-kunpu_exterior.jpg"}, {"i": 30, "n": "そば会", "c": ["麺類"], "v": "レストラン", "lat": 33.242294, "lng": 131.609528, "d": "せいろ（石臼挽きのそば粉で打つ冷たい蕎麦）／天せいろ（海老・大葉・カボチャ・茄子・舞茸・人参の天ぷらと冷たい蕎麦）／鴨南そば（鴨出汁の温かい蕎麦に焼きネギ・三つ葉・柚子）", "a": "大分県大分市中島西1丁目2-24 日宝グランディビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%9D%E3%81%B0%E4%BC%9A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%B3%B6%E8%A5%BF1%E4%B8%81%E7%9B%AE2-24%20%E6%97%A5%E5%AE%9D%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%87%E3%82%A3%E3%83%93%E3%83%AB1F", "u": "../japan/oita/oita.html#c-oita-men-sobakai", "food": "../japan/oita/img/oita/oita-men-sobakai.jpg", "ext": "../japan/oita/img/oita/oita-men-sobakai_exterior.jpg"}, {"i": 31, "n": "蕎麦割烹8", "c": ["麺類"], "v": "レストラン", "lat": 33.244816, "lng": 131.720993, "d": "ざるそば（打ち立て・湯がきたての冷たい蕎麦）／蕎麦御前（そば・天麩羅・八寸を一膳にしたミニコース）／鶏おろしそば 山形風（辛味大根のおろしと鶏を合わせた冷たい蕎麦）", "a": "大分県大分市大在中央2丁目1-3 1階", "m": "https://www.google.com/maps/search/?api=1&query=%E8%95%8E%E9%BA%A6%E5%89%B2%E7%83%B98%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%A4%A7%E5%9C%A8%E4%B8%AD%E5%A4%AE2%E4%B8%81%E7%9B%AE1-3%201%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-men-sobakappo8", "food": "../japan/oita/img/oita/oita-men-sobakappo8.jpg", "ext": ""}, {"i": 32, "n": "蕎麦Cafe蕎屋kyouya", "c": ["麺類"], "v": "レストラン", "lat": 33.239845, "lng": 131.63591, "d": "二八そば（国産のそばの実を石臼で自家製粉して手打ちしたもの）／ミニ天丼セット（蕎麦に揚げたての天丼を付けたもの）／そば茶プリン（そば茶を使った甘味）", "a": "大分県大分市牧1丁目3-3", "m": "https://www.google.com/maps/search/?api=1&query=%E8%95%8E%E9%BA%A6Cafe%E8%95%8E%E5%B1%8Bkyouya%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%89%A71%E4%B8%81%E7%9B%AE3-3", "u": "../japan/oita/oita.html#c-oita-men-kyouya", "food": "../japan/oita/img/oita/oita-men-kyouya.jpg", "ext": ""}, {"i": 33, "n": "府内のおうどん", "c": ["麺類"], "v": "レストラン", "lat": 33.240181, "lng": 131.608612, "d": "府内のおうどん（国東産わかめをのせた温かい基本の一杯）／大分県産「とり天」のおうどん（大分名物のとり天をのせたもの）／カレーのおうどん（タマネギの旨味を引き出したパキスタンカレーと細めの自家製麺）", "a": "大分県大分市荷揚町3番46号 荷揚リンクスクエア2階", "m": "https://www.google.com/maps/search/?api=1&query=%E5%BA%9C%E5%86%85%E3%81%AE%E3%81%8A%E3%81%86%E3%81%A9%E3%82%93%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E8%8D%B7%E6%8F%9A%E7%94%BA3%E7%95%AA46%E5%8F%B7%20%E8%8D%B7%E6%8F%9A%E3%83%AA%E3%83%B3%E3%82%AF%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A22%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-men-funaino-oudon", "food": "../japan/oita/img/oita/oita-men-funaino-oudon.jpg", "ext": "../japan/oita/img/oita/oita-men-funaino-oudon_exterior.jpg"}, {"i": 34, "n": "酒処 花吉", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.2382195, "lng": 131.60973869999998, "d": "新鮮お造り（その日に仕入れた地魚。単品注文もでき、盛り合わせは希望に合わせて組む）／日替わり花吉セット（好きなドリンクに造りと3品が付く仕事帰り向けの一式）／鍋コース（旬の食材を使う冬の献立）", "a": "大分県大分市府内町3丁目5-13 石松ビル2 2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E5%87%A6%20%E8%8A%B1%E5%90%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA3%E4%B8%81%E7%9B%AE5-13%20%E7%9F%B3%E6%9D%BE%E3%83%93%E3%83%AB2%202F", "u": "../japan/oita/oita.html#c-oita-izakaya-hanayoshi", "food": "../japan/oita/img/oita/oita-izakaya-hanayoshi.jpg", "ext": ""}, {"i": 35, "n": "京風おでんと串カツ 燦きらり", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.2409249, "lng": 131.6054947, "d": "王道おでん盛り（大根・コンニャク・玉子・ちくわ・ゴボ天の5種）／京おでん盛り（九条ネギ・生麩・ゆば・焼とうふを京風のだしで炊く）／ふわトロ豚角煮（店の看板にしている煮込み）", "a": "大分県大分市都町2丁目5-13 白銀ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E9%A2%A8%E3%81%8A%E3%81%A7%E3%82%93%E3%81%A8%E4%B8%B2%E3%82%AB%E3%83%84%20%E7%87%A6%E3%81%8D%E3%82%89%E3%82%8A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA2%E4%B8%81%E7%9B%AE5-13%20%E7%99%BD%E9%8A%80%E3%83%93%E3%83%AB2F", "u": "../japan/oita/oita.html#c-oita-izakaya-sankirari", "food": "../japan/oita/img/oita/oita-izakaya-sankirari.jpg", "ext": "../japan/oita/img/oita/oita-izakaya-sankirari_exterior.jpg"}, {"i": 36, "n": "おでん屋次郎", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.240490068505736, "lng": 131.6059880989883, "d": "おでん（大根・玉子・こんにゃく・牛すじなどの定番を一品150円から）／炭火焼きの牛カルビ（低温で火を入れてから炭火で焼き上げる）／炭火の魚介（帆立・海老を殻ごと焼く）", "a": "大分県大分市都町2丁目4-4 都会館1階", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%A7%E3%82%93%E5%B1%8B%E6%AC%A1%E9%83%8E%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA2%E4%B8%81%E7%9B%AE4-4%20%E9%83%BD%E4%BC%9A%E9%A4%A81%E9%9A%8E", "u": "../japan/oita/oita.html#c-oita-izakaya-odenya-jiro", "food": "../japan/oita/img/oita/oita-izakaya-odenya-jiro.jpg", "ext": ""}, {"i": 37, "n": "酒肴美味 六根", "c": ["居酒屋・焼肉"], "v": "食材の店", "lat": 33.2373142328669, "lng": 131.6062342594652, "d": "和牛の和風ローストビーフ（赤ワインと出汁醤油を合わせたたれで仕上げる。4,200円・5,300円のコースに入る）／久保田農園直送 季節野菜のバーニャカウダー（県内の農園から直送した野菜）／お造り盛り合わせ（県産の旬魚。姿造りの相談ができる）", "a": "大分県大分市中央町2-123-2", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E8%82%B4%E7%BE%8E%E5%91%B3%20%E5%85%AD%E6%A0%B9%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA2-123-2", "u": "../japan/oita/oita.html#c-oita-izakaya-rokkon", "food": "../japan/oita/img/oita/oita-izakaya-rokkon.jpg", "ext": ""}, {"i": 38, "n": "囲炉裏炭火焼き 湊", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.23657617937671, "lng": 131.61013455607565, "d": "鴨の炭火焼き（囲炉裏で仕上げる看板の一品）／2種の生麩の田楽（囲炉裏であぶる）／おおいた和牛のローストビーフ（県産和牛を使った酒の肴）", "a": "大分県大分市府内町2-5-3 矢崎ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9B%B2%E7%82%89%E8%A3%8F%E7%82%AD%E7%81%AB%E7%84%BC%E3%81%8D%20%E6%B9%8A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%BA%9C%E5%86%85%E7%94%BA2-5-3%20%E7%9F%A2%E5%B4%8E%E3%83%93%E3%83%AB2F", "u": "../japan/oita/oita.html#c-oita-izakaya-minato", "food": "../japan/oita/img/oita/oita-izakaya-minato.jpg", "ext": "../japan/oita/img/oita/oita-izakaya-minato_exterior.jpg"}, {"i": 39, "n": "かみ風船 中央町店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.23578968193053, "lng": 131.6061276444125, "d": "関あじの活造り（400g。店内の生簀から引いて造りにする）／お造り（イカ・タイ・ぶり・サーモンの盛り合わせ）／手造りつくね（店で練る定番の一品）", "a": "大分県大分市中央町2-15", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%BF%E9%A2%A8%E8%88%B9%20%E4%B8%AD%E5%A4%AE%E7%94%BA%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA2-15", "u": "../japan/oita/oita.html#c-oita-izakaya-kamifusen", "food": "../japan/oita/img/oita/oita-izakaya-kamifusen.jpg", "ext": "../japan/oita/img/oita/oita-izakaya-kamifusen_exterior.jpg"}, {"i": 40, "n": "宇へのと宙", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.24027550899074, "lng": 131.603475257715, "d": "なでしこ姫鶏のタタキ（若いメス鶏だけを使い低温で火を入れる）／手作り揚げ餃子（店で一つずつ包み、熱い鉄板で出す）／豊後牛となでしこ姫鶏のすき焼き（県産和牛と地鶏を合わせる）", "a": "大分県大分市都町3-4-5 銀座会館2F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AE%87%E3%81%B8%E3%81%AE%E3%81%A8%E5%AE%99%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E9%83%BD%E7%94%BA3-4-5%20%E9%8A%80%E5%BA%A7%E4%BC%9A%E9%A4%A82F", "u": "../japan/oita/oita.html#c-oita-izakaya-ueno-to-chu", "food": "../japan/oita/img/oita/oita-izakaya-ueno-to-chu.jpg", "ext": ""}, {"i": 41, "n": "居心地屋 禧楽", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 33.236251956928605, "lng": 131.60705551458352, "d": "旬菜たっぷり元祖 禧楽麺（1,210円。店の名を冠した締めの麺）／お刺身盛り合わせ（大分県産の旬魚を職人が見立てる）／里芋の和風唐揚げ（660円の定番の肴）", "a": "大分県大分市中央町1-3-12 大一ビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E5%BF%83%E5%9C%B0%E5%B1%8B%20%E7%A6%A7%E6%A5%BD%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA1-3-12%20%E5%A4%A7%E4%B8%80%E3%83%93%E3%83%AB2F", "u": "../japan/oita/oita.html#c-oita-izakaya-kiraku", "food": "../japan/oita/img/oita/oita-izakaya-kiraku.jpg", "ext": ""}, {"i": 42, "n": "CIELO CAFE", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.2489751, "lng": 131.57509819999996, "d": "至福のパンケーキ（店の看板のパンケーキ。ハーフサイズ750円もある）／シエロブレンド（自家焙煎の豆を浅煎り・中煎り・深煎りから選べるブレンド）／自家焙煎珈琲のアフォガード（自家焙煎のエスプレッソをアイスにかける）", "a": "大分県大分市神崎字蟹喰62-8", "m": "https://www.google.com/maps/search/?api=1&query=CIELO%20CAFE%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%A5%9E%E5%B4%8E%E5%AD%97%E8%9F%B9%E5%96%B062-8", "u": "../japan/oita/oita.html#c-oita-cafe-cielo", "food": "../japan/oita/img/oita/oita-cafe-cielo.jpg", "ext": "../japan/oita/img/oita/oita-cafe-cielo_exterior.jpg"}, {"i": 43, "n": "ArtTable いろのわ", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.223700654720076, "lng": 131.60207175711668, "d": "おんせん県おおいた とり天御膳（大分の鶏の天ぷらを定食仕立てにしたもの 1,700円）／温泉パプリカのコンポート杏仁（自家農園の温泉パプリカを煮て杏仁に重ねた甘味 480円）／農家仲間の気まぐれピッツァ（仲間の農家が作った野菜で焼くピザ 1,650円）", "a": "大分県大分市上野865番地 大分市美術館内", "m": "https://www.google.com/maps/search/?api=1&query=ArtTable%20%E3%81%84%E3%82%8D%E3%81%AE%E3%82%8F%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%8A%E9%87%8E865%E7%95%AA%E5%9C%B0%20%E5%A4%A7%E5%88%86%E5%B8%82%E7%BE%8E%E8%A1%93%E9%A4%A8%E5%86%85", "u": "../japan/oita/oita.html#c-oita-cafe-ironowa", "food": "../japan/oita/img/oita/oita-cafe-ironowa.jpg", "ext": "../japan/oita/img/oita/oita-cafe-ironowa_exterior.jpg"}, {"i": 44, "n": "ラニカフェ", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 33.2357808308251, "lng": 131.60755992650866, "d": "抹茶パンケーキ（生地に抹茶を混ぜたパンケーキ 1,375円）／ガーリックシュリンプ（ハワイの定番。単品858円、プレート1,243円）／モチコチキン（もち粉をまぶして揚げたハワイの鶏の唐揚げ 1,243円）", "a": "大分県大分市中央町2-3-16", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%8B%E3%82%AB%E3%83%95%E3%82%A7%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA2-3-16", "u": "../japan/oita/oita.html#c-oita-cafe-lani", "food": "../japan/oita/img/oita/oita-cafe-lani.jpg", "ext": "../japan/oita/img/oita/oita-cafe-lani_exterior.jpg"}, {"i": 45, "n": "かぎのしっぽ SAKURAZAKA Cafe", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 33.2348916, "lng": 131.6392018, "d": "かぎのしっぽプレート Aランチ（主菜に小鉢と雑穀ごはんが付くプレート 1,560円）／デミオムライス（デミグラスソースのオムライス。スープ・サラダ付き 1,200円）／SAKURAZAKA生プリン（持ち帰りもできる瓶入りのプリン 380円）", "a": "大分県大分市希望が丘1丁目1045-21", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%8E%E3%81%AE%E3%81%97%E3%81%A3%E3%81%BD%20SAKURAZAKA%20Cafe%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%B8%8C%E6%9C%9B%E3%81%8C%E4%B8%981%E4%B8%81%E7%9B%AE1045-21", "u": "../japan/oita/oita.html#c-oita-cafe-kaginoshippo", "food": "../japan/oita/img/oita/oita-cafe-kaginoshippo.jpg", "ext": "../japan/oita/img/oita/oita-cafe-kaginoshippo_exterior.jpg"}, {"i": 46, "n": "no.not.cafe.moon", "c": ["洋食・各国料理", "カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.241980754117215, "lng": 131.61359295677195, "d": "アサイーボウル（アサイーに果物を重ねた一皿 550円〜）／しろさきカリー（数量限定のカレー 1,180円。温玉のせは1,280円）／HARE/PANのあんバターメルト（食パン専門店の食パンで焼く餡とバターのホットサンド 980円）", "a": "大分県大分市城崎町3丁目2-28 親和ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=no.not.cafe.moon%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%9F%8E%E5%B4%8E%E7%94%BA3%E4%B8%81%E7%9B%AE2-28%20%E8%A6%AA%E5%92%8C%E3%83%93%E3%83%AB1F", "u": "../japan/oita/oita.html#c-oita-cafe-nonotmoon", "food": "../japan/oita/img/oita/oita-cafe-nonotmoon.jpg", "ext": "../japan/oita/img/oita/oita-cafe-nonotmoon_exterior.jpg"}, {"i": 47, "n": "Dish 本店", "c": ["洋食・各国料理", "カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.2447907164203, "lng": 131.57117673892736, "d": "宝石箱のオムライス（白いオムレツから黄身が流れ出す白いオムライスに魚卵を散らす 2,200円）／魔法使いのオムライス（卓上で仕上げるオムライス 2,200円）／鉄板ナポリタンハンバーグ（鉄の皿で出すハンバーグとナポリタン 2,200円）", "a": "大分県大分市八幡東茶屋台1933-85", "m": "https://www.google.com/maps/search/?api=1&query=Dish%20%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%85%AB%E5%B9%A1%E6%9D%B1%E8%8C%B6%E5%B1%8B%E5%8F%B01933-85", "u": "../japan/oita/oita.html#c-oita-cafe-dish", "food": "../japan/oita/img/oita/oita-cafe-dish.jpg", "ext": "../japan/oita/img/oita/oita-cafe-dish_exterior.jpg"}, {"i": 48, "n": "BURTON cafe&kitchen", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 33.235028424959715, "lng": 131.66549094081836, "d": "BURTONのハンバーグ 和風ペッパーソース（ライス付き 1,550円）／ローストビーフライス（1,580円）／バースデードーナツタワー（併設の焼き菓子店のドーナツを積み上げる誕生日用。2日前までに電話で注文）", "a": "大分県大分市小池原644-3", "m": "https://www.google.com/maps/search/?api=1&query=BURTON%20cafe%26kitchen%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E5%B0%8F%E6%B1%A0%E5%8E%9F644-3", "u": "../japan/oita/oita.html#c-oita-cafe-burton", "food": "../japan/oita/img/oita/oita-cafe-burton.jpg", "ext": "../japan/oita/img/oita/oita-cafe-burton_exterior.jpg"}, {"i": 49, "n": "RISTORANTE Oba", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 33.247779905588054, "lng": 131.582174869003, "d": "ランチコース（前菜からデザートまで6品 4,400円）／ディナーコース（9品 11,000円）／special コース（10品 16,500円。予約は3日前まで）", "a": "大分県大分市生石港町2丁目10-10", "m": "https://www.google.com/maps/search/?api=1&query=RISTORANTE%20Oba%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%A4%A7%E5%88%86%E5%B8%82%E7%94%9F%E7%9F%B3%E6%B8%AF%E7%94%BA2%E4%B8%81%E7%9B%AE10-10", "u": "../japan/oita/oita.html#c-oita-cafe-oba", "food": "../japan/oita/img/oita/oita-cafe-oba.jpg", "ext": "../japan/oita/img/oita/oita-cafe-oba_exterior.jpg"}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- カテゴリの絞り込み（既定は全部オン） ---------------------------------
+   1店が複数カテゴリを持つ（例: ご当地名物かつビール・バー）。
+   **どちらのカテゴリで絞っても出る**ように、積ではなく和で判定する。 */
+const CATS=[];
+for(const k in CAT){ if(DATA.some(r=>r.c.includes(k))) CATS.push(k); }
+const on=new Set(CATS);
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(k=>{
+  const n=DATA.filter(r=>r.c.includes(k)).length;
+  return `<button class="chip" data-cat="${esc(k)}" aria-pressed="true" `+
+         `title="1回で切り替え / 2回続けて押すとこのカテゴリだけ">`+
+         `<span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>${esc(k)} <b>${n}</b></button>`;
+}).join('')+'<button class="chip" id="c-all" aria-pressed="true">すべて</button>';
+/* ---- 業態の凡例（ピンの絵文字。2026-09-26 ユーザー指示の6種・強い順） ---- */
+const vleg=document.getElementById('vleg');
+if(vleg) vleg.innerHTML=Object.keys(VENUE).map(v=>`<span>${VENUE[v]} ${esc(v)} <b>${DATA.filter(r=>r.v===v).length}</b></span>`).join('');
+
+/* ---- 地図 ---------------------------------------------------------------- */
+const pts=DATA.filter(r=>r.lat!=null);
+const map=L.map('map',{zoomControl:true}).setView([33.236466,131.616862],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const marks={};
+for(const r of pts){
+  const fam=CAT[r.c[0]]?CAT[r.c[0]][0]:'カフェ・酒場', gly=VENUE[r.v]||'🍴';
+  const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-14],
+    html:`<div class="pin" style="background:${COLOR[fam]}">${gly}</div>`});
+  let h=`<div class="pop"><h3>${esc(r.n)}</h3><p class="cat">${gly} ${esc(r.v||'')} ・ ${esc(r.c.join(' / '))}</p>`;
+  if(r.d) h+=`<p class="dish">${esc(r.d)}</p>`;
+  if(r.food||r.ext){
+    h+='<div class="imgs">';
+    if(r.food) h+=`<figure><img loading="lazy" src="${esc(r.food)}" alt="${esc(r.n)}の料理"><figcaption>料理</figcaption></figure>`;
+    if(r.ext) h+=`<figure><img loading="lazy" src="${esc(r.ext)}" alt="${esc(r.n)}の外観"><figcaption>外観</figcaption></figure>`;
+    h+='</div>';
+  }
+  h+=`<p class="links"><a href="${esc(r.u)}">記事で読む</a>`+
+     (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">Googleマップ</a>`:'')+'</p></div>';
+  const mk=L.marker([r.lat,r.lng],{icon:icon,title:r.n}).bindPopup(h);
+  marks[r.i]=mk;
+}
+if(pts.length) map.fitBounds(L.featureGroup(Object.values(marks)).getBounds().pad(0.05));
+
+/* ---- 一覧（カテゴリごと・目次つき・検索つき） ------------------------------- */
+const list=document.getElementById('list');
+list.innerHTML='<div class="lhead"><input id="q" type="search" placeholder="店名・一皿・住所で探す" '+
+  'autocomplete="off"><div class="toc" id="toc"></div></div><div id="grps"></div>';
+const q=document.getElementById('q'), toc=document.getElementById('toc'), grps=document.getElementById('grps');
+
+function shown(){
+  const t=q.value.trim().toLowerCase();
+  return DATA.filter(r=>{
+    if(!r.c.some(c=>on.has(c))) return false;
+    if(!t) return true;
+    return (r.n+' '+r.d+' '+r.a+' '+r.c.join(' ')).toLowerCase().includes(t);
+  });
+}
+function render(){
+  const rs=shown();
+  /* 複数カテゴリの店は**そのすべての見出しに出す**（利用者はどちらからも探すため） */
+  const parts=[], tocp=[];
+  for(const k of CATS){
+    if(!on.has(k)) continue;
+    const rows=rs.filter(r=>r.c.includes(k));
+    if(!rows.length) continue;
+    const id='g-'+CATS.indexOf(k);
+    tocp.push(`<a href="#${id}">${esc(k)} <b>${rows.length}</b></a>`);
+    parts.push(`<section class="grp"><h2 id="${id}"><span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>`+
+      `${esc(k)} <b>${rows.length}店</b></h2><table><tbody>`+
+      rows.map(r=>`<tr><td class="nm">${VENUE[r.v]||''} ${esc(r.n)}</td><td>${esc(r.d)}</td><td class="ac">`+
+        (r.lat!=null?`<button data-go="${r.i}">地図</button>`:'<span style="color:#9a9995;font-size:12px">座標なし</span>')+
+        `<a href="${esc(r.u)}">記事</a>`+
+        (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">MAP</a>`:'')+
+        `</td></tr>`).join('')+'</tbody></table></section>');
+  }
+  toc.innerHTML=tocp.join('');
+  grps.innerHTML=parts.length?parts.join(''):'<p class="empty">条件に合う店がありません。</p>';
+}
+
+/* ---- 表示の切り替えと配線 -------------------------------------------------- */
+const bMap=document.getElementById('b-map'), bList=document.getElementById('b-list');
+function view(v){
+  const m=v==='map';
+  document.getElementById('map').style.display=m?'block':'none';
+  list.style.display=m?'none':'block';
+  bMap.classList.toggle('on',m); bList.classList.toggle('on',!m);
+  if(m) map.invalidateSize();
+}
+bMap.onclick=()=>view('map'); bList.onclick=()=>view('list');
+
+function refresh(){
+  for(const r of pts){
+    const has=r.c.some(c=>on.has(c)), mk=marks[r.i];
+    if(has && !map.hasLayer(mk)) mk.addTo(map);
+    if(!has && map.hasLayer(mk)) map.removeLayer(mk);
+  }
+  render();
+}
+/* ---- 絞り込みチップの操作 --------------------------------------------------
+   1回＝そのカテゴリを足す/外す。**2回続けて押す＝そのカテゴリだけにする**
+   （ユーザー依頼 2026-09-20「地図ページのフィルタダブルタップでそれだけ選択
+   他選択解除できるようにしてくれ」）。すでにそれ1つだけなら、もう一度の
+   ダブルタップで全部に戻す（単独にした人が元へ戻る道を持てるように）。
+
+   **1回目の切り替えを打ち消してから単独にする**のが要点。打ち消さずに足し引きで
+   組み立てると、「1回目で消える → 2回目で自分だけ」の順になり、
+   **指の速さで結果が変わる**（押した順は同じなのに、間隔が空くと単に消える）。
+   `on.clear()` から組み直せば、2回目の時点の状態は間隔によらず1つに定まる。
+
+   `dblclick` を使わない理由: スマホの Safari は要素によって `dblclick` を出さず、
+   出しても `click` 2回の**後**に来るので、上の「打ち消し」が1手遅れる。
+   時刻の差（400ms）で自前に判定するほうが、PCでも端末でも同じ道を通る。 */
+let lastK=null, lastT=0, before=null;
+chips.onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.cat, t=Date.now();
+  const dbl=(k && k===lastK && t-lastT<400);
+  /* **2回で1組として数え直す**。`lastT=t` のままにすると3回目・4回目が前の組と鎖に
+     なり、同じ押し方でも間隔しだいで結果が変わる（実測＝3回目が「単独→全部戻す」を
+     引き継いで1種になった）。組が成立したら時計を捨てる。 */
+  lastK=k||null; lastT=dbl?0:t;
+  if(!dbl) before=new Set(on);   /* 組が始まる前の状態を控える（下で使う） */
+  if(dbl){
+    /* 「すでにこれ1つだけか」は、**組が始まる前**の状態で判定する。
+       いまの `on` は1回目のタップで既に動いており（単独状態なら空になっている）、
+       それを見ると「1つだけ」を取り逃す（実測＝戻す操作が効かなかった）。 */
+    const solo=(before.size===1 && before.has(k));
+    on.clear();
+    if(solo) CATS.forEach(c=>on.add(c)); else on.add(k);
+  }else if(b.id==='c-all'){
+    const all=on.size===CATS.length;
+    on.clear(); if(!all) CATS.forEach(c=>on.add(c));
+  }else{
+    on.has(k)?on.delete(k):on.add(k);
+  }
+  for(const el of chips.querySelectorAll('.chip[data-cat]'))
+    el.setAttribute('aria-pressed', on.has(el.dataset.cat)?'true':'false');
+  document.getElementById('c-all').setAttribute('aria-pressed', on.size?'true':'false');
+  refresh();
+};
+q.oninput=render;
+grps.onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  const mk=marks[b.dataset.go]; if(!mk) return;
+  view('map'); map.setView(mk.getLatLng(),17); mk.openPopup();
+};
+refresh(); view('map');
+
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+/* この都市を「直前に見た地図」として覚える（都市一覧の先頭ボタンがここへ戻る）。 */
+window.__snRemember('oita', "大分");
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+
+</script>
