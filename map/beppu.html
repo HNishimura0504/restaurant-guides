@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>別府 の食べ歩き地図</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { color-scheme: light; --ink:#16150f; --ink2:#52514e; --line:#dcdbd4; --bg:#fcfcfb; --acc:#8a2b16; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--acc)}
+  .bar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .bar h1{font-size:15px;margin:0;font-weight:600}
+  .bar .n{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+  .bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff}
+  /* `touch-action:manipulation` ＝ **ダブルタップでページが拡大するのを止める**。
+     付けないと、2回目のタップがブラウザの拡大に食われて絞り込みが働かない端末がある。 */
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation}
+  .chip[aria-pressed="false"]{opacity:.35}
+  .chip b{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sw{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  .vleg{margin:0;padding:5px 12px;font-size:12px;color:#52514e;display:flex;flex-wrap:wrap;gap:3px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .vleg b{font-weight:600;margin-left:2px}
+  #map,#list{position:absolute;inset:0}
+  #list{overflow:auto;display:none;background:var(--bg)}
+  .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+       box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35);font-size:14px}
+  .leaflet-popup-content{margin:10px 12px;width:250px!important}
+  .pop h3{margin:0 0 2px;font-size:15px}
+  .pop .cat{font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .pop .dish{margin:0 0 8px}
+  .pop figure{margin:0}
+  .pop .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .pop img{width:100%;height:132px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+  .pop figcaption{font-size:11px;color:var(--ink2);margin-top:2px}
+  .pop .links{margin:0}
+  .pop .links a{margin-right:10px;font-size:12px}
+  .lhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:2}
+  .lhead input{font:inherit;width:100%;max-width:420px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px}
+  .toc a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+  .toc a:hover{text-decoration:underline}
+  .toc b{font-weight:400;color:#8b8a85;font-variant-numeric:tabular-nums}
+  .grp{padding:0 12px}
+  .grp h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line);
+          display:flex;align-items:center;gap:6px;scroll-margin-top:64px}
+  .grp h2 b{font-weight:400;color:var(--ink2);font-size:12px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  td.nm{font-weight:600;white-space:nowrap}
+  td.ac{white-space:nowrap;text-align:right}
+  td.ac a,td.ac button{font-size:12px;margin-left:8px}
+  .empty{padding:24px 12px;color:var(--ink2)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+  .wrap h2{font-size:15px;margin:26px 0 2px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:56px}
+  .wrap h3{font-size:13px;color:var(--ink2);margin:14px 0 2px;font-weight:600}
+  .lead{color:var(--ink2);margin:6px 0 0}
+  .foot{color:var(--ink2);font-size:12px;margin-top:32px}
+  ul.cities{list-style:none;margin:2px 0 0;padding:0}
+  ul.cities li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.cities .cn{font-weight:600;min-width:9em}
+  ul.cities .cc{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;min-width:5em}
+  ul.cities .cl{margin-left:auto;white-space:nowrap;font-size:12px}
+  ul.cities .cl a{margin-left:10px}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+  .bar{align-items:center}
+@media screen and (max-width:640px){
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html:not(.vm-pc) .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html:not(.vm-pc) .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.vm-pc) .bar .n{margin-left:4px}
+  html:not(.vm-pc) .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html:not(.vm-pc) .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not(.vm-pc) .chip{flex:0 0 auto}
+  html:not(.vm-pc) .leaflet-popup-content{width:min(74vw,250px)!important}
+  html:not(.vm-pc) .pop img{height:104px}
+  html:not(.vm-pc) .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html:not(.vm-pc) .grp table,html:not(.vm-pc) .grp tbody,html:not(.vm-pc) .grp tr,html:not(.vm-pc) .grp td{display:block;width:auto}
+  html:not(.vm-pc) .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html:not(.vm-pc) .grp td{border:0;padding:2px 0}
+  html:not(.vm-pc) .grp td.nm{white-space:normal;font-size:14px}
+  html:not(.vm-pc) .grp td.ac{text-align:left;margin-top:4px}
+  html:not(.vm-pc) .grp td.ac a,html:not(.vm-pc) .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html:not(.vm-pc) ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html:not(.vm-pc) ul.cities .cn{min-width:0}
+  html:not(.vm-pc) ul.cities .cl{margin-left:auto}
+  html:not(.vm-pc) .wrap{padding:12px 12px 40px}
+
+}
+@media screen{
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html.vm-phone .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html.vm-phone .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.vm-phone .bar .n{margin-left:4px}
+  html.vm-phone .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html.vm-phone .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.vm-phone .chip{flex:0 0 auto}
+  html.vm-phone .leaflet-popup-content{width:min(74vw,250px)!important}
+  html.vm-phone .pop img{height:104px}
+  html.vm-phone .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html.vm-phone .grp table,html.vm-phone .grp tbody,html.vm-phone .grp tr,html.vm-phone .grp td{display:block;width:auto}
+  html.vm-phone .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html.vm-phone .grp td{border:0;padding:2px 0}
+  html.vm-phone .grp td.nm{white-space:normal;font-size:14px}
+  html.vm-phone .grp td.ac{text-align:left;margin-top:4px}
+  html.vm-phone .grp td.ac a,html.vm-phone .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html.vm-phone ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html.vm-phone ul.cities .cn{min-width:0}
+  html.vm-phone ul.cities .cl{margin-left:auto}
+  html.vm-phone .wrap{padding:12px 12px 40px}
+
+}
+</style>
+<body style="display:flex;flex-direction:column">
+<header class="bar">
+  <button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button>
+  <h1>別府 の食べ歩き地図<span class="n">46店</span></h1>
+  <nav>
+    <button id="b-map" class="on">地図</button>
+    <button id="b-list">一覧</button>
+  </nav>
+</header>
+<div class="snavm" role="dialog" aria-label="別府 の地図 メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">別府 の地図 メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この都市</div><a href="../japan/oita/beppu.html"><span class="sn-e">📄</span>別府のガイド記事</a><div class="sn-s">ほかの都市</div><a href="index.html"><span class="sn-e">📖</span>都市の一覧（119都市）</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<div class="chips" id="chips"></div>
+<p id="vleg" class="vleg"></p>
+<main>
+  <div id="map"></div>
+  <div id="list"></div>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COLOR={"麺類": "#2a78d6", "和食": "#eb6834", "洋食・アジア": "#1baf7a", "カフェ・酒場": "#4a3aa7"}, CAT={"麺類": ["麺類"], "郷土料理": ["和食"], "和食": ["和食"], "寿司・海鮮": ["和食"], "ご当地名物": ["和食"], "洋食・各国料理": ["洋食・アジア"], "アジア・エスニック": ["洋食・アジア"], "カフェ・パン・スイーツ": ["カフェ・酒場"], "居酒屋・焼肉": ["カフェ・酒場"], "ビール・バー": ["カフェ・酒場"], "屋台・食べ歩き": ["カフェ・酒場"], "市場・食材店": ["カフェ・酒場"]}, VENUE={"レストラン": "🍴", "カフェ": "☕", "バー・居酒屋・パブ": "🍺", "食材の店": "🥩", "ベーカリー・パティスリー": "🥐", "食べ歩き": "🍢"}, DATA=[{"i": 0, "n": "地獄蒸し工房 鉄輪", "c": ["和食"], "v": "レストラン", "lat": 33.315094, "lng": 131.476089, "d": "地獄蒸し玉手箱（2人前。魚介・肉・野菜・玉子を一つのざるに盛り合わせた看板セット）／地獄蒸したまご（温泉蒸気だけで蒸した玉子）／地獄蒸しエビ（3尾を殻ごと蒸す）", "a": "大分県別府市風呂本5組", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E7%8D%84%E8%92%B8%E3%81%97%E5%B7%A5%E6%88%BF%20%E9%89%84%E8%BC%AA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%A2%A8%E5%91%82%E6%9C%AC5%E7%B5%84", "u": "../japan/oita/beppu.html#c-beppu-jigoku-jigokumushi-koubou", "food": "../japan/oita/img/beppu/beppu-jigoku-jigokumushi-koubou.jpg", "ext": "../japan/oita/img/beppu/beppu-jigoku-jigokumushi-koubou_exterior.jpg"}, {"i": 1, "n": "岡本屋売店", "c": ["和食"], "v": "レストラン", "lat": 33.31805865613891, "lng": 131.45003647641704, "d": "元祖地獄蒸しプリン（温泉の蒸気で蒸し上げ、苦味の強いカラメルを合わせた硬めのプリン）／地獄蒸したまごサンド（温泉蒸気で蒸した玉子のサンドイッチ）／温玉うどん（香川から仕入れる生麺に温泉卵をのせる）", "a": "大分県別府市明礬3組", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B2%A1%E6%9C%AC%E5%B1%8B%E5%A3%B2%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%98%8E%E7%A4%AC3%E7%B5%84", "u": "../japan/oita/beppu.html#c-beppu-jigoku-okamotoya-baiten", "food": "../japan/oita/img/beppu/beppu-jigoku-okamotoya-baiten.jpg", "ext": ""}, {"i": 2, "n": "地熱観光ラボ 縁間", "c": ["和食"], "v": "レストラン", "lat": 33.31473455631233, "lng": 131.47474087576583, "d": "地獄えんま盛（魚介・肉・野菜を一度に蒸す看板の盛り合わせ）／海鮮蒸しピザ（生地ごと蒸し上げる店の考案メニュー）／地熱ぷりん（地獄釜で蒸した濃厚なプリン）", "a": "大分県別府市鉄輪風呂本228-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E7%86%B1%E8%A6%B3%E5%85%89%E3%83%A9%E3%83%9C%20%E7%B8%81%E9%96%93%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%89%84%E8%BC%AA%E9%A2%A8%E5%91%82%E6%9C%AC228-1", "u": "../japan/oita/beppu.html#c-beppu-jigoku-chinetsu-lab-enma", "food": "../japan/oita/img/beppu/beppu-jigoku-chinetsu-lab-enma.jpg", "ext": "../japan/oita/img/beppu/beppu-jigoku-chinetsu-lab-enma_exterior.jpg"}, {"i": 3, "n": "低温スチーム＆ドライ薬膳レストラン 蒸士茶楼", "c": ["和食"], "v": "レストラン", "lat": 33.31634197344296, "lng": 131.47409407568523, "d": "地獄蒸しの薬膳コース（40種類以上の食材を低温スチームで蒸す）／温泉蒸気100%のスープ（水を使わず蒸気を約5時間蒸留する）／温泉蒸気で作るドライフルーツ", "a": "大分県別府市鉄輪風呂本5組", "m": "https://www.google.com/maps/search/?api=1&query=%E4%BD%8E%E6%B8%A9%E3%82%B9%E3%83%81%E3%83%BC%E3%83%A0%EF%BC%86%E3%83%89%E3%83%A9%E3%82%A4%E8%96%AC%E8%86%B3%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E8%92%B8%E5%A3%AB%E8%8C%B6%E6%A5%BC%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%89%84%E8%BC%AA%E9%A2%A8%E5%91%82%E6%9C%AC5%E7%B5%84", "u": "../japan/oita/beppu.html#c-beppu-jigoku-mushicharou", "food": "../japan/oita/img/beppu/beppu-jigoku-mushicharou.jpg", "ext": "../japan/oita/img/beppu/beppu-jigoku-mushicharou_exterior.jpg"}, {"i": 4, "n": "源泉食堂 蒸汎景（ひょうたん温泉）", "c": ["和食"], "v": "レストラン", "lat": 33.314874056305996, "lng": 131.4765647751939, "d": "肉汁じゅわっと蒸しハンバーグ（地獄釜で蒸し上げるハンバーグ）／あっさりヘルシー塩豚せいろ（豚肉と野菜をせいろごと蒸す）／野菜たっぷり あつあつ団子汁（大分の郷土料理）", "a": "大分県別府市鉄輪東159-2", "m": "https://www.google.com/maps/search/?api=1&query=%E6%BA%90%E6%B3%89%E9%A3%9F%E5%A0%82%20%E8%92%B8%E6%B1%8E%E6%99%AF%EF%BC%88%E3%81%B2%E3%82%87%E3%81%86%E3%81%9F%E3%82%93%E6%B8%A9%E6%B3%89%EF%BC%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%89%84%E8%BC%AA%E6%9D%B1159-2", "u": "../japan/oita/beppu.html#c-beppu-jigoku-gensen-shokudo-mushibankei", "food": "../japan/oita/img/beppu/beppu-jigoku-gensen-shokudo-mushibankei.jpg", "ext": ""}, {"i": 5, "n": "森藩別邸 温泉茶屋（SARABiO温泉微生物研究所）", "c": ["和食"], "v": "カフェ", "lat": 33.3117119564678, "lng": 131.4545023764168, "d": "地獄蒸し満喫セット（赤鶏・サザエ・赤エビ・ホタテ・卵・野菜を一度に蒸す）／活貝セット（活サザエ2個＋ホタテ貝2個 2,500円）／手ぶらBBQ（食材・炭・片付け込みの屋外BBQ）", "a": "大分県別府市大字鶴見1356-6", "m": "https://www.google.com/maps/search/?api=1&query=%E6%A3%AE%E8%97%A9%E5%88%A5%E9%82%B8%20%E6%B8%A9%E6%B3%89%E8%8C%B6%E5%B1%8B%EF%BC%88SARABiO%E6%B8%A9%E6%B3%89%E5%BE%AE%E7%94%9F%E7%89%A9%E7%A0%94%E7%A9%B6%E6%89%80%EF%BC%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%A4%A7%E5%AD%97%E9%B6%B4%E8%A6%8B1356-6", "u": "../japan/oita/beppu.html#c-beppu-jigoku-morihan-bettei-onsenchaya", "food": "../japan/oita/img/beppu/beppu-jigoku-morihan-bettei-onsenchaya.jpg", "ext": "../japan/oita/img/beppu/beppu-jigoku-morihan-bettei-onsenchaya_exterior.jpg"}, {"i": 6, "n": "牛楽", "c": ["和食"], "v": "レストラン", "lat": 33.28957613770399, "lng": 131.49587796897066, "d": "おおいた豊後牛の手切り焼肉（ブロックから部位ごとに厚みを変えて切り出す）／和牛あぶり寿司 一貫 200円（税込）／石焼ピビンバ（石鍋のおこげごと食べる〆）", "a": "大分県別府市石垣西1-3-46", "m": "https://www.google.com/maps/search/?api=1&query=%E7%89%9B%E6%A5%BD%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E8%A5%BF1-3-46", "u": "../japan/oita/beppu.html#c-beppu-jigoku-gyuraku", "food": "../japan/oita/img/beppu/beppu-jigoku-gyuraku.jpg", "ext": ""}, {"i": 7, "n": "別府炭焼亭 ちはら", "c": ["和食"], "v": "レストラン", "lat": 33.27905275815954, "lng": 131.50289837641577, "d": "九州産黒毛和牛の炭火焼き（部位ごとに仕入れた黒毛和牛を個室の炭火で焼く）／手作りポン酢のしゃぶしゃぶ／冷麺（そば粉を使わないカツオベースの和風スープ）", "a": "大分県別府市北浜1丁目11-2 ビレッジいたや1階", "m": "https://www.google.com/maps/search/?api=1&query=%E5%88%A5%E5%BA%9C%E7%82%AD%E7%84%BC%E4%BA%AD%20%E3%81%A1%E3%81%AF%E3%82%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1%E4%B8%81%E7%9B%AE11-2%20%E3%83%93%E3%83%AC%E3%83%83%E3%82%B8%E3%81%84%E3%81%9F%E3%82%841%E9%9A%8E", "u": "../japan/oita/beppu.html#c-beppu-jigoku-sumiyakitei-chihara", "food": "../japan/oita/img/beppu/beppu-jigoku-sumiyakitei-chihara.jpg", "ext": ""}, {"i": 8, "n": "焼肉 元相 本店", "c": ["和食"], "v": "レストラン", "lat": 33.304168910593965, "lng": 131.49536372376124, "d": "おおいた和牛の焼肉（秘伝のタレで食べる創業時からの看板）／銀めし（注文後に炊く釜めし。韓国のり付き）／とり天チヂミ（大分名物のとり天をチヂミに仕立てた一品）", "a": "大分県別府市石垣東10-5-28", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20%E5%85%83%E7%9B%B8%20%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B110-5-28", "u": "../japan/oita/beppu.html#c-beppu-jigoku-yakiniku-gansou", "food": "../japan/oita/img/beppu/beppu-jigoku-yakiniku-gansou.jpg", "ext": "../japan/oita/img/beppu/beppu-jigoku-yakiniku-gansou_exterior.jpg"}, {"i": 9, "n": "中華料理レストラン 東洋軒", "c": ["和食"], "v": "レストラン", "lat": 33.29984452108921, "lng": 131.49717740184482, "d": "本家とり天（皮をはいだ国産鶏モモ肉をそぎ切りにし、卵と粉だけの衣で揚げる。専用のかぼす酢醤油を添える）／本家柚子とり天（柚子を加えた味付けの版）／デリバリー専用の「お届け東洋軒」", "a": "大分県別府市石垣東7丁目8番22号", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E6%96%99%E7%90%86%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E6%9D%B1%E6%B4%8B%E8%BB%92%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B17%E4%B8%81%E7%9B%AE8%E7%95%AA22%E5%8F%B7", "u": "../japan/oita/beppu.html#c-beppu-toriten-toyoken", "food": "../japan/oita/img/beppu/beppu-toriten-toyoken.jpg", "ext": "../japan/oita/img/beppu/beppu-toriten-toyoken_exterior.jpg"}, {"i": 10, "n": "グリルみつば", "c": ["和食"], "v": "レストラン", "lat": 33.27794545821692, "lng": 131.50141547641573, "d": "とり天（一羽丸ごとの若鶏を使い、ムネ・モモ・手羽など複数の部位が入る。自家製の甘口醤油ダレをかける）／ビーフカツ（赤身のフィレ肉を自家製生パン粉で揚げ、デミグラスソースで出す）／おおいた和牛のステーキ", "a": "大分県別府市北浜1丁目4-31", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%B0%E3%83%AA%E3%83%AB%E3%81%BF%E3%81%A4%E3%81%B0%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1%E4%B8%81%E7%9B%AE4-31", "u": "../japan/oita/beppu.html#c-beppu-toriten-grill-mitsuba", "food": "../japan/oita/img/beppu/beppu-toriten-grill-mitsuba.jpg", "ext": "../japan/oita/img/beppu/beppu-toriten-grill-mitsuba_exterior.jpg"}, {"i": 11, "n": "竹のレストラン ちくし", "c": ["和食"], "v": "レストラン", "lat": 33.298175500000006, "lng": 131.5028636, "d": "とり天（ムネ肉を二度揚げして衣はサクッと、身はしっとり。出汁の効いたポン酢を添える）／だんご汁（小麦粉の平打ち麺と根菜の味噌仕立て）／大分の郷土料理の定食", "a": "大分県別府市新港町6-46（別府交通センター内）", "m": "https://www.google.com/maps/search/?api=1&query=%E7%AB%B9%E3%81%AE%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E3%81%A1%E3%81%8F%E3%81%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%96%B0%E6%B8%AF%E7%94%BA6-46%EF%BC%88%E5%88%A5%E5%BA%9C%E4%BA%A4%E9%80%9A%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E5%86%85%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-toriten-chikushi", "food": "../japan/oita/img/beppu/beppu-toriten-chikushi.jpg", "ext": "../japan/oita/img/beppu/beppu-toriten-chikushi_exterior.jpg"}, {"i": 12, "n": "ヤキトリ バードスタイル", "c": ["和食"], "v": "レストラン", "lat": 33.30609570201202, "lng": 131.4826227619019, "d": "地鶏ももの備長炭焼き（備長炭で焼いた地鶏のもも。鉄板で供する）／地鶏の炭火あぶりたたき（表面だけ炙った地鶏の薄造り）／鶏パイタン鍋（じっくり炊き上げた鶏白湯のスープ。飲み放題付きコースに付く）", "a": "大分県別府市新別府3組", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A4%E3%82%AD%E3%83%88%E3%83%AA%20%E3%83%90%E3%83%BC%E3%83%89%E3%82%B9%E3%82%BF%E3%82%A4%E3%83%AB%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%96%B0%E5%88%A5%E5%BA%9C3%E7%B5%84", "u": "../japan/oita/beppu.html#c-beppu-toriten-bird-style", "food": "../japan/oita/img/beppu/beppu-toriten-bird-style.jpg", "ext": ""}, {"i": 13, "n": "居心地酒場じっちゃん 別府北浜店", "c": ["和食"], "v": "レストラン", "lat": 33.27684060821846, "lng": 131.5049246775793, "d": "大分名物 とり天（鶏の天ぷら。酢醤油やポン酢を添える）／地鶏のたたき（地鶏の表面だけ炙って薄造りにする）／大分名物 りゅうきゅう（魚の切り身を醤油だれとごまで和える郷土料理）", "a": "大分県別府市元町7-13 プラスビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E5%BF%83%E5%9C%B0%E9%85%92%E5%A0%B4%E3%81%98%E3%81%A3%E3%81%A1%E3%82%83%E3%82%93%20%E5%88%A5%E5%BA%9C%E5%8C%97%E6%B5%9C%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%85%83%E7%94%BA7-13%20%E3%83%97%E3%83%A9%E3%82%B9%E3%83%93%E3%83%AB1F", "u": "../japan/oita/beppu.html#c-beppu-toriten-jitchan", "food": "../japan/oita/img/beppu/beppu-toriten-jitchan.jpg", "ext": ""}, {"i": 14, "n": "扇羽屋本店", "c": ["和食"], "v": "食材の店", "lat": 33.27875830000001, "lng": 131.50392550000004, "d": "鶏の炭火焼き（炭火で炙った鶏。テイクアウト可）／扇羽屋風手羽中唐揚げ（甘辛醤油だれと塩の2種類から選ぶ）／鶏タタキ（表面だけ炙った鶏の刺身）", "a": "大分県別府市北浜1-3-28 扇羽屋ビル1F・3F", "m": "https://www.google.com/maps/search/?api=1&query=%E6%89%87%E7%BE%BD%E5%B1%8B%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-3-28%20%E6%89%87%E7%BE%BD%E5%B1%8B%E3%83%93%E3%83%AB1F%E3%83%BB3F", "u": "../japan/oita/beppu.html#c-beppu-toriten-ouhaya", "food": "../japan/oita/img/beppu/beppu-toriten-ouhaya.jpg", "ext": ""}, {"i": 15, "n": "鳥 なかお", "c": ["和食"], "v": "レストラン", "lat": 33.3069358, "lng": 131.4786002, "d": "豊のしゃも料理（大分県の高級ブランド鶏。引き締まった肉質と濃い旨味）／地獄焼き（専用の鉄鍋で焼く別府の新名物をうたう一品）／朝引きの鶏の串焼き（部位ごとに火入れを変える）", "a": "大分県別府市馬場4-4 コーポ宮島", "m": "https://www.google.com/maps/search/?api=1&query=%E9%B3%A5%20%E3%81%AA%E3%81%8B%E3%81%8A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%A6%AC%E5%A0%B44-4%20%E3%82%B3%E3%83%BC%E3%83%9D%E5%AE%AE%E5%B3%B6", "u": "../japan/oita/beppu.html#c-beppu-toriten-tori-nakao", "food": "../japan/oita/img/beppu/beppu-toriten-tori-nakao.jpg", "ext": ""}, {"i": 16, "n": "焼とり凡 母家", "c": ["和食"], "v": "レストラン", "lat": 33.27843627613142, "lng": 131.50293520661776, "d": "おまかせ串焼きセット（タレ焼き6本。店が部位を選ぶ）／やげん軟骨（鶏の胸の軟骨。264円）／お刺身三種盛り（焼き鳥の合間に挟む魚の一品）", "a": "大分県別府市北浜1-1-11", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E3%81%A8%E3%82%8A%E5%87%A1%20%E6%AF%8D%E5%AE%B6%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-1-11", "u": "../japan/oita/beppu.html#c-beppu-toriten-yakitori-bon", "food": "../japan/oita/img/beppu/beppu-toriten-yakitori-bon.jpg", "ext": ""}, {"i": 17, "n": "鳥喰（とりっく）", "c": ["和食"], "v": "食材の店", "lat": 33.27884001503536, "lng": 131.50385616171036, "d": "つくねセット（月見・明太チーズ・ラー油味など5種類から選ぶ。店の一番人気）／炭火で焼く焼き鳥／馬刺しユッケ（熊本直送の馬刺しを使う）", "a": "大分県別府市北浜1-11-20 トラヤビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%B3%A5%E5%96%B0%EF%BC%88%E3%81%A8%E3%82%8A%E3%81%A3%E3%81%8F%EF%BC%89%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-11-20%20%E3%83%88%E3%83%A9%E3%83%A4%E3%83%93%E3%83%AB2F", "u": "../japan/oita/beppu.html#c-beppu-toriten-torikku", "food": "../japan/oita/img/beppu/beppu-toriten-torikku.jpg", "ext": ""}, {"i": 18, "n": "海鮮　いづつ", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.27647167345902, "lng": 131.5022599756836, "d": "海鮮丼（大分県産の旬の魚介10種類ほどを酢飯の上に並べたもの）／海鮮丼定食（海鮮丼にお吸い物と小鉢2品が付く）／りゅうきゅうととり天の定食（刺身の醤油漬けと大分名物のとり天を1皿で）", "a": "大分県別府市楠町5-5", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%AE%AE%E3%80%80%E3%81%84%E3%81%A5%E3%81%A4%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%A5%A0%E7%94%BA5-5", "u": "../japan/oita/beppu.html#c-beppu-sakana-izutsu", "food": "../japan/oita/img/beppu/beppu-sakana-izutsu.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-izutsu_exterior.jpg"}, {"i": 19, "n": "丸栄鮮魚", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.27676773141434, "lng": 131.4991862738701, "d": "関アジ姿盛（関あじを1尾そのままの形に盛った刺身。2人前から）／海鮮丼（旬の刺身を酢飯に盛った丼）／浜焼き（帆立や魚のカマなどを焼いたもの）", "a": "大分県別府市中央町6-22 べっぷ駅市場", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E6%A0%84%E9%AE%AE%E9%AD%9A%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA6-22%20%E3%81%B9%E3%81%A3%E3%81%B7%E9%A7%85%E5%B8%82%E5%A0%B4", "u": "../japan/oita/beppu.html#c-beppu-sakana-maruei", "food": "../japan/oita/img/beppu/beppu-sakana-maruei.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-maruei_exterior.jpg"}, {"i": 20, "n": "寿司・割烹たつのや", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.27772545822827, "lng": 131.49818207641596, "d": "上寿司（8貫の握り）／大分満喫コース（関あじ・関さばなど大分県産の食材を使った会席のコース）／関あじ・関さばの造り（豊後水道の一本釣りの魚）", "a": "大分県別府市駅前町2-4", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AF%BF%E5%8F%B8%E3%83%BB%E5%89%B2%E7%83%B9%E3%81%9F%E3%81%A4%E3%81%AE%E3%82%84%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%A7%85%E5%89%8D%E7%94%BA2-4", "u": "../japan/oita/beppu.html#c-beppu-sakana-tatsunoya", "food": "../japan/oita/img/beppu/beppu-sakana-tatsunoya.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-tatsunoya_exterior.jpg"}, {"i": 21, "n": "いけす割烹平家", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.29321212965396, "lng": 131.4872098345482, "d": "関アジ御膳（関あじの活き造りを中心にした御膳）／海鮮重御膳（刺身を重箱に盛った御膳）／豊後ふぐコース（冬季限定のふぐのコース）", "a": "大分県別府市石垣東7-2-14", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%81%91%E3%81%99%E5%89%B2%E7%83%B9%E5%B9%B3%E5%AE%B6%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B17-2-14", "u": "../japan/oita/beppu.html#c-beppu-sakana-heike", "food": "../japan/oita/img/beppu/beppu-sakana-heike.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-heike_exterior.jpg"}, {"i": 22, "n": "産直酒場 炙りや 浜右衛門", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.27961569215523, "lng": 131.50337030384514, "d": "浜焼きセット（赤海老・牡蠣・ししゃも・ホタテを卓上で焼く）／刺身の舟盛り（その日の産地直送の魚を盛る。コースに付く）／かに盛り（蟹の盛り合わせ）", "a": "大分県別府市北浜2-7-31 モズヤビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%94%A3%E7%9B%B4%E9%85%92%E5%A0%B4%20%E7%82%99%E3%82%8A%E3%82%84%20%E6%B5%9C%E5%8F%B3%E8%A1%9B%E9%96%80%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C2-7-31%20%E3%83%A2%E3%82%BA%E3%83%A4%E3%83%93%E3%83%AB1F", "u": "../japan/oita/beppu.html#c-beppu-sakana-hamaemon", "food": "../japan/oita/img/beppu/beppu-sakana-hamaemon.jpg", "ext": ""}, {"i": 23, "n": "海鮮居酒屋 海山", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.2789756628645, "lng": 131.5033570912628, "d": "刺し盛り五種／三種（生簀から揚げた魚を含む刺身の盛り合わせ）／琉球（刺身を醤油だれに漬けた大分の漁師飯）／豊後牛あぶり醤油（豊後牛を炙って醤油味に仕上げた一品）", "a": "大分県別府市北浜1-4-15", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%AE%AE%E5%B1%85%E9%85%92%E5%B1%8B%20%E6%B5%B7%E5%B1%B1%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-4-15", "u": "../japan/oita/beppu.html#c-beppu-sakana-kaizan", "food": "../japan/oita/img/beppu/beppu-sakana-kaizan.jpg", "ext": ""}, {"i": 24, "n": "ろばた焼 まるとく", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.27842653573019, "lng": 131.5018275389026, "d": "関あじ（1人前の刺身。豊後水道の一本釣りの鯵）／炉端の浜焼き（ホタテ・干物・海老などをショーケースから選んで焼いてもらう）／とり天（大分名物の鶏の天ぷら）", "a": "大分県別府市北浜1-1-15 北浜プラザビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%8D%E3%81%B0%E3%81%9F%E7%84%BC%20%E3%81%BE%E3%82%8B%E3%81%A8%E3%81%8F%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-1-15%20%E5%8C%97%E6%B5%9C%E3%83%97%E3%83%A9%E3%82%B6%E3%83%93%E3%83%AB1F", "u": "../japan/oita/beppu.html#c-beppu-sakana-marutoku", "food": "../japan/oita/img/beppu/beppu-sakana-marutoku.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-marutoku_exterior.jpg"}, {"i": 25, "n": "寿司めいじん 別府鶴見店", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 33.31270155626003, "lng": 131.48140307206407, "d": "関ぶりトロ・かんぱちトロ（大分県産の魚の一貫。220円税込）／〆さば（150円税込）／本マグロ中トロ（390円税込）", "a": "大分県別府市大字鶴見砂原114-7", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AF%BF%E5%8F%B8%E3%82%81%E3%81%84%E3%81%98%E3%82%93%20%E5%88%A5%E5%BA%9C%E9%B6%B4%E8%A6%8B%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%A4%A7%E5%AD%97%E9%B6%B4%E8%A6%8B%E7%A0%82%E5%8E%9F114-7", "u": "../japan/oita/beppu.html#c-beppu-sakana-meijin", "food": "../japan/oita/img/beppu/beppu-sakana-meijin.jpg", "ext": ""}, {"i": 26, "n": "ろばた仁", "c": ["寿司・海鮮"], "v": "食材の店", "lat": 33.27932930814522, "lng": 131.5029452764159, "d": "刺身盛合せ（別府湾と豊後水道の魚の盛り合わせ。1,200円）／炉端の魚の炭火焼き（ケースから選んだ鮮魚をその場で焼く）／山香牛ロース炭火焼き（大分県杵築市山香の牛）", "a": "大分県別府市北浜1-15-7", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%8D%E3%81%B0%E3%81%9F%E4%BB%81%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1-15-7", "u": "../japan/oita/beppu.html#c-beppu-sakana-robatajin", "food": "../japan/oita/img/beppu/beppu-sakana-robatajin.jpg", "ext": "../japan/oita/img/beppu/beppu-sakana-robatajin_exterior.jpg"}, {"i": 27, "n": "手のべ冷麺専門店 六盛 松原本店", "c": ["麺類"], "v": "レストラン", "lat": 33.27242945850345, "lng": 131.50368677576424, "d": "冷麺（そば粉入りの自家製麺に国産牛と昆布の和風だし、自家製キャベツキムチと国産牛すね肉のチャーシュー）／温麺（同じ麺を温かいだしで供する一杯。ごま油が和の風味を引き立てる）／中華そば（焼きあご・羅臼昆布・煮干しの出汁に親鶏と鶏ガラを合わせた醤油味）", "a": "大分県別府市松原町7-17", "m": "https://www.google.com/maps/search/?api=1&query=%E6%89%8B%E3%81%AE%E3%81%B9%E5%86%B7%E9%BA%BA%E5%B0%82%E9%96%80%E5%BA%97%20%E5%85%AD%E7%9B%9B%20%E6%9D%BE%E5%8E%9F%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%9D%BE%E5%8E%9F%E7%94%BA7-17", "u": "../japan/oita/beppu.html#c-beppu-reimen-rokusei-matsubara", "food": "../japan/oita/img/beppu/beppu-reimen-rokusei-matsubara.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-rokusei-matsubara_exterior.jpg"}, {"i": 28, "n": "別府冷麺 一休の泪", "c": ["麺類"], "v": "食べ歩き", "lat": 33.305695173447205, "lng": 131.48811817568475, "d": "冷麺（牛骨と かつお・昆布の和風だしに自家製の多加水麺。かぼすの香りを添える）／鶏ねぎ温麺（鶏肉とごぼうを温かいだしで。もっちりした自家製麺）／七種の野菜冷麺（野菜を重ねた冷麺）", "a": "大分県別府市石垣西10丁目5-7 ウエスティンやまなみビル 1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%88%A5%E5%BA%9C%E5%86%B7%E9%BA%BA%20%E4%B8%80%E4%BC%91%E3%81%AE%E6%B3%AA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E8%A5%BF10%E4%B8%81%E7%9B%AE5-7%20%E3%82%A6%E3%82%A8%E3%82%B9%E3%83%86%E3%82%A3%E3%83%B3%E3%82%84%E3%81%BE%E3%81%AA%E3%81%BF%E3%83%93%E3%83%AB%201F", "u": "../japan/oita/beppu.html#c-beppu-reimen-ikkyunonamida", "food": "../japan/oita/img/beppu/beppu-reimen-ikkyunonamida.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-ikkyunonamida_exterior.jpg"}, {"i": 29, "n": "大陸ラーメン", "c": ["麺類"], "v": "レストラン", "lat": 33.27922007345786, "lng": 131.5020097756837, "d": "冷麺（そば粉入りの麺に牛肉チャーシュー、ゆで卵、キャベツキムチ、ねぎとごま）／ラーメン（店名どおりラーメンも供する。内容の詳細は一次資料になく未確認）", "a": "大分県別府市北浜1丁目10-21", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%99%B8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1%E4%B8%81%E7%9B%AE10-21", "u": "../japan/oita/beppu.html#c-beppu-reimen-tairiku", "food": "../japan/oita/img/beppu/beppu-reimen-tairiku.jpg", "ext": ""}, {"i": 30, "n": "別府冷麺一番", "c": ["麺類"], "v": "レストラン", "lat": 33.277214, "lng": 131.501465, "d": "別府冷麺（注文後に打つそば粉入りの丸麺、国産牛ベースにかつおを加えた和風だし、酸味のあるキャベツキムチ）／ラーメン（屋号を変える前からの品。内容の詳細は一次資料になく未確認）", "a": "大分県別府市中央町8-31", "m": "https://www.google.com/maps/search/?api=1&query=%E5%88%A5%E5%BA%9C%E5%86%B7%E9%BA%BA%E4%B8%80%E7%95%AA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E4%B8%AD%E5%A4%AE%E7%94%BA8-31", "u": "../japan/oita/beppu.html#c-beppu-reimen-ichiban", "food": "../japan/oita/img/beppu/beppu-reimen-ichiban.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-ichiban_exterior.jpg"}, {"i": 31, "n": "焼肉 春香苑", "c": ["麺類"], "v": "レストラン", "lat": 33.28472265786712, "lng": 131.47553707576466, "d": "冷麺（小麦粉とそば粉の手打ち自家製麺、昆布といりこの和風だし、豚肉チャーシューと辛さ控えめの自家製キムチ、果物を添える）／焼肉の食べ放題（90分。海鮮やホルモン、一品料理、ライス、スープも対象）／ビッグプレート（3〜4人前の盛り合わせ）", "a": "大分県別府市南立石一区4-1", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20%E6%98%A5%E9%A6%99%E8%8B%91%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8D%97%E7%AB%8B%E7%9F%B3%E4%B8%80%E5%8C%BA4-1", "u": "../japan/oita/beppu.html#c-beppu-reimen-shunkoen", "food": "../japan/oita/img/beppu/beppu-reimen-shunkoen.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-shunkoen_exterior.jpg"}, {"i": 32, "n": "豊後ラーメン 一刀竜", "c": ["麺類"], "v": "レストラン", "lat": 33.29267815745401, "lng": 131.4983494764163, "d": "こってり屋台風（昔ながらの屋台風の濃いめの豚骨）／まろやか白豚骨（呼び戻し熟成のスープをそのまま味わう王道）／赤豚骨（えび味噌をたっぷり溶いた一杯）", "a": "大分県別府市餅ヶ浜町1-15", "m": "https://www.google.com/maps/search/?api=1&query=%E8%B1%8A%E5%BE%8C%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E4%B8%80%E5%88%80%E7%AB%9C%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%A4%85%E3%83%B6%E6%B5%9C%E7%94%BA1-15", "u": "../japan/oita/beppu.html#c-beppu-reimen-ittoryu", "food": "../japan/oita/img/beppu/beppu-reimen-ittoryu.jpg", "ext": ""}, {"i": 33, "n": "九州豚骨醤油 鯉から竜 別府店", "c": ["麺類"], "v": "レストラン", "lat": 33.30561763018716, "lng": 131.4829801632583, "d": "特製豚骨醤油（濃厚豚骨に玖珠・麻生醤油を合わせたスープ、大判の海苔と厚いチャーシュー、ほうれん草）／特製豚骨醤油赤丸（辛味にんにくダレを加えた一杯）／無限ライス（おかわり自由のごはん。無料の辛子高菜と合わせる）", "a": "大分県別府市石垣東10丁目1-30", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B9%9D%E5%B7%9E%E8%B1%9A%E9%AA%A8%E9%86%A4%E6%B2%B9%20%E9%AF%89%E3%81%8B%E3%82%89%E7%AB%9C%20%E5%88%A5%E5%BA%9C%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B110%E4%B8%81%E7%9B%AE1-30", "u": "../japan/oita/beppu.html#c-beppu-reimen-koikararyu", "food": "../japan/oita/img/beppu/beppu-reimen-koikararyu.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-koikararyu_exterior.jpg"}, {"i": 34, "n": "うた乃総本店", "c": ["麺類"], "v": "レストラン", "lat": 33.304358356849946, "lng": 131.49679037576544, "d": "和風野菜ちゃんぽん（鉄板で炒めた野菜・肉・魚介と自家製麺に、かつお・鶏・豚・野菜のだしのスープをかける看板料理）／うす焼き（創業時からのお好み焼き）／一口餃子（つまみの定番）", "a": "大分県別府市石垣東10丁目1-41", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%81%9F%E4%B9%83%E7%B7%8F%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B110%E4%B8%81%E7%9B%AE1-41", "u": "../japan/oita/beppu.html#c-beppu-reimen-utano", "food": "../japan/oita/img/beppu/beppu-reimen-utano.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-utano_exterior.jpg"}, {"i": 35, "n": "ラーメンいっちゃん 琴別府店", "c": ["麺類"], "v": "レストラン", "lat": 33.33257465538757, "lng": 131.49140587576665, "d": "いっちゃんラーメン（豚骨スープに大きな焼豚とワンタン、焦がしにんにく油）／別府冷麺（夏季限定。そば粉入りの麺を冷たいスープで。大盛もある）／ちゃんこ鍋（要予約。元力士の店の名物）", "a": "大分県別府市亀川浜田町12-58", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%81%84%E3%81%A3%E3%81%A1%E3%82%83%E3%82%93%20%E7%90%B4%E5%88%A5%E5%BA%9C%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E4%BA%80%E5%B7%9D%E6%B5%9C%E7%94%B0%E7%94%BA12-58", "u": "../japan/oita/beppu.html#c-beppu-reimen-ichan-kotobeppu", "food": "../japan/oita/img/beppu/beppu-reimen-ichan-kotobeppu.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-ichan-kotobeppu_exterior.jpg"}, {"i": 36, "n": "冷麺・温麺専門店 胡月", "c": ["麺類"], "v": "レストラン", "lat": 33.302378973448576, "lng": 131.4967160756847, "d": "冷麺（そば粉入りの太麺・和風だしの澄んだスープ・キャベツのキムチと牛肉チャーシュー）／温麺（同じだしの温かい方）", "a": "大分県別府市石垣東8丁目1-26", "m": "https://www.google.com/maps/search/?api=1&query=%E5%86%B7%E9%BA%BA%E3%83%BB%E6%B8%A9%E9%BA%BA%E5%B0%82%E9%96%80%E5%BA%97%20%E8%83%A1%E6%9C%88%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E7%9F%B3%E5%9E%A3%E6%9D%B18%E4%B8%81%E7%9B%AE1-26", "u": "../japan/oita/beppu.html#c-beppu-reimen-kogetsu", "food": "../japan/oita/img/beppu/beppu-reimen-kogetsu.jpg", "ext": "../japan/oita/img/beppu/beppu-reimen-kogetsu_exterior.jpg"}, {"i": 37, "n": "喫茶アップル", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.3098753565639, "lng": 131.46180027584413, "d": "アップルパイ（自家製の林檎のパイ。ケーキセットで選べる4種の一つ）／ビーフシチューセット（サラダ・パンかライス・ドリンク付き）／自家製ピザ 8インチ（ドイツ版モッツァレラ「ステッペンチーズ」をたっぷり使う）", "a": "大分県別府市小倉6組（〒874-0842）", "m": "https://www.google.com/maps/search/?api=1&query=%E5%96%AB%E8%8C%B6%E3%82%A2%E3%83%83%E3%83%97%E3%83%AB%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%B0%8F%E5%80%896%E7%B5%84%EF%BC%88%E3%80%92874-0842%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-apple", "food": "../japan/oita/img/beppu/beppu-cafe-apple.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-apple_exterior.jpg"}, {"i": 38, "n": "YOUMECA 別府店", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.286118, "lng": 131.501129, "d": "Cモーニング「YOUMECA特製パンチェッタ」（ハーブ4種と塩で半日ほど漬け込んだ豚肉のグリル）／オムライス（自家製デミグラスソース。ケチャップに変更するとミニサラダが付く）／オリジナルブレンドのコーヒー（焙煎後10日以内の豆だけを使う）", "a": "大分県別府市富士見町6番30号（〒874-0921）", "m": "https://www.google.com/maps/search/?api=1&query=YOUMECA%20%E5%88%A5%E5%BA%9C%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%AF%8C%E5%A3%AB%E8%A6%8B%E7%94%BA6%E7%95%AA30%E5%8F%B7%EF%BC%88%E3%80%92874-0921%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-youmeca", "food": "../japan/oita/img/beppu/beppu-cafe-youmeca.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-youmeca_exterior.jpg"}, {"i": 39, "n": "cocolate（ココラート）別府本店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 33.28503778493584, "lng": 131.49687800451568, "d": "生クリーム食パン（生地に生クリームをたっぷり使い耳まで柔らかい。モーニングではトーストで出る）／サラダパンケーキ（おから入りのパンケーキに、カボスとショウガの手作りドレッシングのサラダを合わせる）／玄米アシタバドリア（きのことアーモンド入りの自家製アシタバソースとホワイトソース）", "a": "大分県別府市幸町2-18 弥田ビル1F（〒874-0907）", "m": "https://www.google.com/maps/search/?api=1&query=cocolate%EF%BC%88%E3%82%B3%E3%82%B3%E3%83%A9%E3%83%BC%E3%83%88%EF%BC%89%E5%88%A5%E5%BA%9C%E6%9C%AC%E5%BA%97%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%B9%B8%E7%94%BA2-18%20%E5%BC%A5%E7%94%B0%E3%83%93%E3%83%AB1F%EF%BC%88%E3%80%92874-0907%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-cocolate", "food": "../japan/oita/img/beppu/beppu-cafe-cocolate.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-cocolate_exterior.jpg"}, {"i": 40, "n": "ここちカフェ むすびの", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 33.317093756190026, "lng": 131.47573317576587, "d": "むすびのの朝ごはん（土〜火曜限定。ベーグルのオープンサンドやお粥など献立は日替わりで、手作りの蒸し豆腐とセルフのドリンクが付く）／ここち蒸しセット（鶏や紫芋、自家製豆腐などを低温スチームで蒸した一皿）／本日のケーキ2種盛り（手作りのケーキとコンポートから選ぶ）", "a": "大分県別府市鉄輪上1組（〒874-0046）", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%93%E3%81%93%E3%81%A1%E3%82%AB%E3%83%95%E3%82%A7%20%E3%82%80%E3%81%99%E3%81%B3%E3%81%AE%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%89%84%E8%BC%AA%E4%B8%8A1%E7%B5%84%EF%BC%88%E3%80%92874-0046%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-musubino", "food": "../japan/oita/img/beppu/beppu-cafe-musubino.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-musubino_exterior.jpg"}, {"i": 41, "n": "レストラン三ツ星", "c": ["洋食・各国料理", "カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.315667, "lng": 131.47557899999998, "d": "三ツ星オリジナルオムライス（国産牛フィレ入りのライスを包み、5日間煮込んだドミグラスソースをかける。夜は出さない）／フィレステーキランチ（鉄輪温泉の蒸し野菜を添える）／和牛のビーフシチュー", "a": "大分県別府市鉄輪みゆき坂1（〒874-0041）", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%E4%B8%89%E3%83%84%E6%98%9F%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E9%89%84%E8%BC%AA%E3%81%BF%E3%82%86%E3%81%8D%E5%9D%821%EF%BC%88%E3%80%92874-0041%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-mitsuboshi", "food": "../japan/oita/img/beppu/beppu-cafe-mitsuboshi.jpg", "ext": ""}, {"i": 42, "n": "別府甘味茶屋", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 33.3105906565259, "lng": 131.48401227641682, "d": "やせうま（特製の手延べだんごにきな粉をまぶした大分の素朴なおやつ）／茶屋パフェ（店の甘味を一つに盛り合わせる）／田舎ぜんざい（手作りのあんこに餅2個。箸休めにシソの実のしょうゆ漬けが付く）", "a": "大分県別府市実相寺町27番3号（〒874-0835）", "m": "https://www.google.com/maps/search/?api=1&query=%E5%88%A5%E5%BA%9C%E7%94%98%E5%91%B3%E8%8C%B6%E5%B1%8B%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%AE%9F%E7%9B%B8%E5%AF%BA%E7%94%BA27%E7%95%AA3%E5%8F%B7%EF%BC%88%E3%80%92874-0835%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-amamichaya", "food": "../japan/oita/img/beppu/beppu-cafe-amamichaya.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-amamichaya_exterior.jpg"}, {"i": 43, "n": "ディグコーヒー", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.31245302634276, "lng": 131.4984029452524, "d": "カプチーノ（深煎り豆を使い、ラテアートの絵柄をリクエストできる）／アップルパイ（大）（キャンディコーティングのパリッとした歯ごたえと、とろりとした中身）／月替わりのオリジナルガトー（毎月第2月曜に予約販売）", "a": "大分県別府市上人南2組", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%87%E3%82%A3%E3%82%B0%E3%82%B3%E3%83%BC%E3%83%92%E3%83%BC%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E4%B8%8A%E4%BA%BA%E5%8D%972%E7%B5%84", "u": "../japan/oita/beppu.html#c-beppu-cafe-dig-coffee", "food": "../japan/oita/img/beppu/beppu-cafe-dig-coffee.jpg", "ext": ""}, {"i": 44, "n": "冷乳果工房GENOVA", "c": ["カフェ・パン・スイーツ"], "v": "ベーカリー・パティスリー", "lat": 33.27912425815704, "lng": 131.50193637576456, "d": "ジャージー牛乳（素材をそのまま味わう定番）／高級宇治抹茶（抹茶をたっぷり使う）／和栗のモンブラン（季節の人気商品）", "a": "大分県別府市北浜1丁目10番5号（〒874-0920）", "m": "https://www.google.com/maps/search/?api=1&query=%E5%86%B7%E4%B9%B3%E6%9E%9C%E5%B7%A5%E6%88%BFGENOVA%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E5%8C%97%E6%B5%9C1%E4%B8%81%E7%9B%AE10%E7%95%AA5%E5%8F%B7%EF%BC%88%E3%80%92874-0920%EF%BC%89", "u": "../japan/oita/beppu.html#c-beppu-cafe-genova", "food": "../japan/oita/img/beppu/beppu-cafe-genova.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-genova_exterior.jpg"}, {"i": 45, "n": "カフェレストラン 萬來舎", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 33.31049619241566, "lng": 131.4885435680035, "d": "オムライス（ブランド卵「さくら卵」を使い、デミグラスとトマトの2種のソースから選ぶ）／パスタ（ベーコンとトマトのスパゲッティほか）／スノーアイス（マンゴー・ストロベリーの2種）", "a": "大分県別府市桜ヶ丘5-2", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%95%E3%82%A7%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E8%90%AC%E4%BE%86%E8%88%8E%20%E5%A4%A7%E5%88%86%E7%9C%8C%E5%88%A5%E5%BA%9C%E5%B8%82%E6%A1%9C%E3%83%B6%E4%B8%985-2", "u": "../japan/oita/beppu.html#c-beppu-cafe-banraisha", "food": "../japan/oita/img/beppu/beppu-cafe-banraisha.jpg", "ext": "../japan/oita/img/beppu/beppu-cafe-banraisha_exterior.jpg"}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- カテゴリの絞り込み（既定は全部オン） ---------------------------------
+   1店が複数カテゴリを持つ（例: ご当地名物かつビール・バー）。
+   **どちらのカテゴリで絞っても出る**ように、積ではなく和で判定する。 */
+const CATS=[];
+for(const k in CAT){ if(DATA.some(r=>r.c.includes(k))) CATS.push(k); }
+const on=new Set(CATS);
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(k=>{
+  const n=DATA.filter(r=>r.c.includes(k)).length;
+  return `<button class="chip" data-cat="${esc(k)}" aria-pressed="true" `+
+         `title="1回で切り替え / 2回続けて押すとこのカテゴリだけ">`+
+         `<span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>${esc(k)} <b>${n}</b></button>`;
+}).join('')+'<button class="chip" id="c-all" aria-pressed="true">すべて</button>';
+/* ---- 業態の凡例（ピンの絵文字。2026-09-26 ユーザー指示の6種・強い順） ---- */
+const vleg=document.getElementById('vleg');
+if(vleg) vleg.innerHTML=Object.keys(VENUE).map(v=>`<span>${VENUE[v]} ${esc(v)} <b>${DATA.filter(r=>r.v===v).length}</b></span>`).join('');
+
+/* ---- 地図 ---------------------------------------------------------------- */
+const pts=DATA.filter(r=>r.lat!=null);
+const map=L.map('map',{zoomControl:true}).setView([33.295697,131.490854],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const marks={};
+for(const r of pts){
+  const fam=CAT[r.c[0]]?CAT[r.c[0]][0]:'カフェ・酒場', gly=VENUE[r.v]||'🍴';
+  const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-14],
+    html:`<div class="pin" style="background:${COLOR[fam]}">${gly}</div>`});
+  let h=`<div class="pop"><h3>${esc(r.n)}</h3><p class="cat">${gly} ${esc(r.v||'')} ・ ${esc(r.c.join(' / '))}</p>`;
+  if(r.d) h+=`<p class="dish">${esc(r.d)}</p>`;
+  if(r.food||r.ext){
+    h+='<div class="imgs">';
+    if(r.food) h+=`<figure><img loading="lazy" src="${esc(r.food)}" alt="${esc(r.n)}の料理"><figcaption>料理</figcaption></figure>`;
+    if(r.ext) h+=`<figure><img loading="lazy" src="${esc(r.ext)}" alt="${esc(r.n)}の外観"><figcaption>外観</figcaption></figure>`;
+    h+='</div>';
+  }
+  h+=`<p class="links"><a href="${esc(r.u)}">記事で読む</a>`+
+     (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">Googleマップ</a>`:'')+'</p></div>';
+  const mk=L.marker([r.lat,r.lng],{icon:icon,title:r.n}).bindPopup(h);
+  marks[r.i]=mk;
+}
+if(pts.length) map.fitBounds(L.featureGroup(Object.values(marks)).getBounds().pad(0.05));
+
+/* ---- 一覧（カテゴリごと・目次つき・検索つき） ------------------------------- */
+const list=document.getElementById('list');
+list.innerHTML='<div class="lhead"><input id="q" type="search" placeholder="店名・一皿・住所で探す" '+
+  'autocomplete="off"><div class="toc" id="toc"></div></div><div id="grps"></div>';
+const q=document.getElementById('q'), toc=document.getElementById('toc'), grps=document.getElementById('grps');
+
+function shown(){
+  const t=q.value.trim().toLowerCase();
+  return DATA.filter(r=>{
+    if(!r.c.some(c=>on.has(c))) return false;
+    if(!t) return true;
+    return (r.n+' '+r.d+' '+r.a+' '+r.c.join(' ')).toLowerCase().includes(t);
+  });
+}
+function render(){
+  const rs=shown();
+  /* 複数カテゴリの店は**そのすべての見出しに出す**（利用者はどちらからも探すため） */
+  const parts=[], tocp=[];
+  for(const k of CATS){
+    if(!on.has(k)) continue;
+    const rows=rs.filter(r=>r.c.includes(k));
+    if(!rows.length) continue;
+    const id='g-'+CATS.indexOf(k);
+    tocp.push(`<a href="#${id}">${esc(k)} <b>${rows.length}</b></a>`);
+    parts.push(`<section class="grp"><h2 id="${id}"><span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>`+
+      `${esc(k)} <b>${rows.length}店</b></h2><table><tbody>`+
+      rows.map(r=>`<tr><td class="nm">${VENUE[r.v]||''} ${esc(r.n)}</td><td>${esc(r.d)}</td><td class="ac">`+
+        (r.lat!=null?`<button data-go="${r.i}">地図</button>`:'<span style="color:#9a9995;font-size:12px">座標なし</span>')+
+        `<a href="${esc(r.u)}">記事</a>`+
+        (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">MAP</a>`:'')+
+        `</td></tr>`).join('')+'</tbody></table></section>');
+  }
+  toc.innerHTML=tocp.join('');
+  grps.innerHTML=parts.length?parts.join(''):'<p class="empty">条件に合う店がありません。</p>';
+}
+
+/* ---- 表示の切り替えと配線 -------------------------------------------------- */
+const bMap=document.getElementById('b-map'), bList=document.getElementById('b-list');
+function view(v){
+  const m=v==='map';
+  document.getElementById('map').style.display=m?'block':'none';
+  list.style.display=m?'none':'block';
+  bMap.classList.toggle('on',m); bList.classList.toggle('on',!m);
+  if(m) map.invalidateSize();
+}
+bMap.onclick=()=>view('map'); bList.onclick=()=>view('list');
+
+function refresh(){
+  for(const r of pts){
+    const has=r.c.some(c=>on.has(c)), mk=marks[r.i];
+    if(has && !map.hasLayer(mk)) mk.addTo(map);
+    if(!has && map.hasLayer(mk)) map.removeLayer(mk);
+  }
+  render();
+}
+/* ---- 絞り込みチップの操作 --------------------------------------------------
+   1回＝そのカテゴリを足す/外す。**2回続けて押す＝そのカテゴリだけにする**
+   （ユーザー依頼 2026-09-20「地図ページのフィルタダブルタップでそれだけ選択
+   他選択解除できるようにしてくれ」）。すでにそれ1つだけなら、もう一度の
+   ダブルタップで全部に戻す（単独にした人が元へ戻る道を持てるように）。
+
+   **1回目の切り替えを打ち消してから単独にする**のが要点。打ち消さずに足し引きで
+   組み立てると、「1回目で消える → 2回目で自分だけ」の順になり、
+   **指の速さで結果が変わる**（押した順は同じなのに、間隔が空くと単に消える）。
+   `on.clear()` から組み直せば、2回目の時点の状態は間隔によらず1つに定まる。
+
+   `dblclick` を使わない理由: スマホの Safari は要素によって `dblclick` を出さず、
+   出しても `click` 2回の**後**に来るので、上の「打ち消し」が1手遅れる。
+   時刻の差（400ms）で自前に判定するほうが、PCでも端末でも同じ道を通る。 */
+let lastK=null, lastT=0, before=null;
+chips.onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.cat, t=Date.now();
+  const dbl=(k && k===lastK && t-lastT<400);
+  /* **2回で1組として数え直す**。`lastT=t` のままにすると3回目・4回目が前の組と鎖に
+     なり、同じ押し方でも間隔しだいで結果が変わる（実測＝3回目が「単独→全部戻す」を
+     引き継いで1種になった）。組が成立したら時計を捨てる。 */
+  lastK=k||null; lastT=dbl?0:t;
+  if(!dbl) before=new Set(on);   /* 組が始まる前の状態を控える（下で使う） */
+  if(dbl){
+    /* 「すでにこれ1つだけか」は、**組が始まる前**の状態で判定する。
+       いまの `on` は1回目のタップで既に動いており（単独状態なら空になっている）、
+       それを見ると「1つだけ」を取り逃す（実測＝戻す操作が効かなかった）。 */
+    const solo=(before.size===1 && before.has(k));
+    on.clear();
+    if(solo) CATS.forEach(c=>on.add(c)); else on.add(k);
+  }else if(b.id==='c-all'){
+    const all=on.size===CATS.length;
+    on.clear(); if(!all) CATS.forEach(c=>on.add(c));
+  }else{
+    on.has(k)?on.delete(k):on.add(k);
+  }
+  for(const el of chips.querySelectorAll('.chip[data-cat]'))
+    el.setAttribute('aria-pressed', on.has(el.dataset.cat)?'true':'false');
+  document.getElementById('c-all').setAttribute('aria-pressed', on.size?'true':'false');
+  refresh();
+};
+q.oninput=render;
+grps.onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  const mk=marks[b.dataset.go]; if(!mk) return;
+  view('map'); map.setView(mk.getLatLng(),17); mk.openPopup();
+};
+refresh(); view('map');
+
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+/* この都市を「直前に見た地図」として覚える（都市一覧の先頭ボタンがここへ戻る）。 */
+window.__snRemember('beppu', "別府");
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+
+</script>
