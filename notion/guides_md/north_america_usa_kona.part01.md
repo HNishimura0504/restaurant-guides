@@ -1,6 +1,6 @@
 USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 
-ハワイ島の西海岸、カイルア・コナは晴天率の高さと穏やかな海で知られる町。標高の高い斜面では100%コナ・コーヒーが実り、沖合ではマグロやカジキが揚がる。百年続く宿の食堂、タロ葉で蒸すラウラウ、海に張り出した席のポケと地ビールまで、「個人ブロガー3人以上がぜひ訪れたいと勧める」か「創業80年以上」の店だけを選んだ21軒。
+ハワイ島の西海岸、カイルア・コナは晴天率の高さと穏やかな海で知られる町。標高の高い斜面では100%コナ・コーヒーが実り、沖合ではマグロやカジキが揚がる。百年続く宿の食堂、タロ葉で蒸すラウラウ、海に張り出した席のポケと地ビールまで、「個人ブロガー3人以上がぜひ訪れたいと勧める」か「創業80年以上」の店だけを選んだ19軒。
 
 > 2026年12月調査 / 営業時間は変動あり・訪問前にマップで最終確認を
 
@@ -21,13 +21,13 @@ USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 
 @@IMG:north_america/usa/img/kona/_map.jpg@@
 
-@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21@@
+@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19@@
 
 **中心部拡大 カイルア桟橋・アリイ・ドライブ・パワイ・プレイス**
 
 @@IMG:north_america/usa/img/kona/_map2.jpg@@
 
-@@MAPTOC:3,4,5,6,7,8,10,12,13,17,19,20,21@@
+@@MAPTOC:3,4,5,6,7,8,10,12,13,17,18,19@@
 
 > ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors ／ この画像のピンはタップできません。各店の位置はカード内の「地図」リンク（Googleマップ）から開いてください。
 
@@ -287,24 +287,7 @@ USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=The%20Coffee%20Shack%2083-5799%20Mamalahoa%20Hwy%2C%20Captain%20Cook%2C%20HI%2096704)
 - **参照元**: [公式サイト（About）](https://www.coffeeshack.com/about) / [公式メニュー](https://www.coffeeshack.com/menus-1)
 
-### 15. Hula Daddy Kona Coffee（フラ・ダディ・コナ・コーヒー）
-
-@@IMG:north_america/usa/img/kona/hula-daddy.jpg@@
-
-`ブログ推薦` `隣接地域`
-
-ホルアロアの山腹に広がる家族経営のブティック農園。予約制の1時間のツアーでは、果樹園と焙煎室を巡りながら栽培・精製・焙煎の話を聞き、海を見下ろすテイスティングルームで自慢のコーヒーを飲み比べる。豆は農園と通信販売でしか買えないので、気に入った銘柄はここで持ち帰りたい。
-
-- **一皿**: コナ・スウィート＝浅めの焙煎で果実のような甘い香りを引き出した、この農園を代表する100%コナ・コーヒー
-- **営業時間**: 月〜金 9:30-14:30（ツアーは9:45〜12:30の各回・約60分）
-- **定休日**: 土・日・祝日
-- **住所**: 74-4944 Mamalahoa Hwy, Holualoa, HI 96725
-- **予約**: 要 — [公式サイト](https://huladaddy.com/pages/visitor-center-and-tasting-room) ／ [予約サイト](https://huladaddy.com/pages/book-a-tour)
-- **選定理由**: 少人数で畑と焙煎室を回り、作り手の話を聞きながら海の見えるテイスティングルームで飲み比べられる、コーヒー好きのための農園。ここでしか買えない豆を選ぶ時間も楽しい。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hula%20Daddy%20Kona%20Coffee%2074-4944%20Mamalahoa%20Hwy%2C%20Holualoa%2C%20HI%2096725)
-- **参照元**: [公式サイト（ビジターセンター）](https://huladaddy.com/pages/visitor-center-and-tasting-room)
-
-### 16. Kona Mountain Coffee（コナ・マウンテン・コーヒー）
+### 15. Kona Mountain Coffee（コナ・マウンテン・コーヒー）
 
 `ブログ推薦`
 
@@ -319,30 +302,9 @@ USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kona%20Mountain%20Coffee%2073-4038%20Hulikoa%20Dr%20Suite%205%2C%20Kailua-Kona%2C%20HI%2096740)
 - **参照元**: [公式サイト](https://www.konamountaincoffee.com/)
 
-## スイーツ・チョコレート
-
-### 17. Gecko Girlz Shave Ice & Ice Cream（ゲッコー・ガールズ）
-
-@@IMG:north_america/usa/img/kona/gecko-girlz.jpg@@
-
-@@IMG:north_america/usa/img/kona/gecko-girlz_exterior.jpg@@
-
-`ブログ推薦`
-
-アリイ通り沿いの広場にある、シェイブアイスとアイスクリームの店。きめ細かく削った氷に、純粋なサトウキビ糖と本物の果汁で作るリリコイ（パッションフルーツ）やライチ、マンゴーなどのシロップをかける。下にハウピア（ココナッツ）やウベのアイスを仕込むのが人気で、夜まで開いているので夕日のあとのデザートにもよい。
-
-- **一皿**: リリコイ・サワー＝甘酸っぱいパッションフルーツの果汁シロップをかけた、ふわふわのシェイブアイス
-- **営業時間**: 毎日 11:00-20:45
-- **定休日**: なし
-- **住所**: 75-5809 Ali'i Dr, Kailua-Kona, HI 96740
-- **予約**: 不要 — [公式サイト](https://geckogirlz.com/shave-ice-kailua-kona/)
-- **選定理由**: 雪のように細かい氷と果汁から作るシロップで、口どけのよいシェイブアイスが味わえる。ハウピアやウベのアイスを合わせればハワイらしさも満点で、海沿いの散歩の途中に気軽に立ち寄れる。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Gecko%20Girlz%20Shave%20Ice%20%26%20Ice%20Cream%2075-5809%20Ali%27i%20Dr%2C%20Kailua-Kona%2C%20HI%2096740)
-- **参照元**: [公式サイト（カイルア・コナ店）](https://geckogirlz.com/shave-ice-kailua-kona/) / [公式メニュー](https://geckogirlz.com/shave-ice/)
-
 ## 日本の味・世界の料理
 
-### 18. Teshima's Restaurant（テシマズ・レストラン）
+### 16. Teshima's Restaurant（テシマズ・レストラン）
 
 @@IMG:north_america/usa/img/kona/teshimas.jpg@@
 
@@ -363,7 +325,7 @@ USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 
 ## クラフトビール・海辺の酒場
 
-### 19. Kona Brewing Co. Kona Pub（コナ・ブリューイング）
+### 17. Kona Brewing Co. Kona Pub（コナ・ブリューイング）
 
 @@IMG:north_america/usa/img/kona/kona-brewing.jpg@@
 
@@ -379,3 +341,41 @@ USA / HAWAII・ハワイ島(カイルア・コナ) 🇺🇸
 - **選定理由**: コナの名を世界に広めた地ビールの本拠地。醸造所に併設のパブで、できたての限定ビールを飲み比べながら、カルアポークをのせた窯焼きピザを頬張れる、島のビール文化の原点のような店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kona%20Brewing%20Co.%20Kona%20Pub%2074-5612%20Pawai%20Pl%2C%20Kailua-Kona%2C%20HI%2096740)
 - **参照元**: [公式サイト](https://konabrewinghawaii.com/) / [公式メニュー（Kona Pub）](https://konabrewinghawaii.com/assets/resources/locations/menus/Kona-Pub/Kona-Menu-072626.pdf)
+
+### 18. Ola Brew（オラ・ブリュー）
+
+@@IMG:north_america/usa/img/kona/ola-brew.jpg@@
+
+`ブログ推薦`
+
+2017年にカイルア・コナで醸造を始めた地元のブルワリー。醸造タンクを見渡せるタップルームで、IPAやヘーフェヴァイツェンなどのビールに加え、パイナップルやドラゴンフルーツ、レモネードを使ったハードサイダーや果実のセルツァーまで、島の作物を生かした酒が並ぶ。4種を選べる飲み比べが定番で、薄焼きのピザやサラダ、つまみの揚げ物など軽い料理と合わせられる。
+
+- **一皿**: サイダーの飲み比べ＝コナ・ゴールド・パイナップルなど島の果実を使ったハードサイダーを4種選べるフライト
+- **営業時間**: 月〜木 11:00-21:00／金・土 11:00-22:00／日 11:00-20:00
+- **定休日**: なし
+- **住所**: 74-5598 Luhia St, Kailua-Kona, HI 96740
+- **予約**: 不要 — [公式サイト](https://www.olabrewco.com/tap-room)
+- **選定理由**: 島の農産物を使うビールやハードサイダーが揃う、醸造所に隣接したタップルーム。パイナップルやドラゴンフルーツの果実味あふれるサイダーを飲み比べ、焼き立ての薄焼きピザと合わせられる。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ola%20Brew%2074-5598%20Luhia%20St%2C%20Kailua-Kona%2C%20HI%2096740)
+- **参照元**: [公式サイト（タップルーム）](https://www.olabrewco.com/tap-room)
+
+### 19. Huggo's On The Rocks（ハゴズ・オン・ザ・ロックス）
+
+@@IMG:north_america/usa/img/kona/huggos-on-the-rocks.jpg@@
+
+`ブログ推薦`
+
+1969年創業のハゴズの隣に1998年に開いた、カイルア湾に面したオープンエアのバー。客席の床は砂で、パラソルの下で足を砂に埋めながら波音を聞ける。マイタイなどのトロピカルカクテルと地ビールに、カルアポークのナチョスやフィッシュタコスを合わせるのが定番。午後3〜5時はハッピーアワー、夕方5時からは島のミュージシャンの生演奏があり、夕日の時間はとくににぎわう。
+
+- **一皿**: マイタイ＝ラムにパイナップルなどを合わせ、蘭の花を添えたトロピカルカクテル
+- **営業時間**: 毎日 昼食・夕食（ハッピーアワー15:00-17:00、生演奏17:00から）。開店・閉店の時刻は店に確認
+- **定休日**: なし
+- **住所**: 75-5824 Kahakai Rd, Kailua-Kona, HI 96740
+- **予約**: 可 — [公式サイト](https://huggosontherocks.com/)
+- **選定理由**: カイルア湾に面した砂の床のビーチバー。足元を砂に埋めてマイタイを片手に夕日を待ち、夜は島のミュージシャンの生演奏を聴ける、コナらしい夕暮れを過ごせる店。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Huggo%27s%20On%20The%20Rocks%2075-5824%20Kahakai%20Rd%2C%20Kailua-Kona%2C%20HI%2096740)
+- **参照元**: [公式サイト](https://huggosontherocks.com/)
+
+---
+
+> 本ガイドは個人利用目的で作成。掲載情報は2026年12月時点の調査に基づく。写真出典: 各店の公式サイト・地域メディア（各カードの「写真:」に個別の出典）
