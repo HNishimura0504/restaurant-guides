@@ -1,6 +1,44 @@
+### 21. Bouillon Batignolles（ブイヨン・バティニョール）
+
+@@IMG:europe/luxembourg/img/luxembourg/bouillon-batignolles.jpg@@
+
+`口コミ突出`
+
+パリ発祥の大衆食堂「ブイヨン」のルクセンブルク第一号店。1900年代に生まれたブラッスリーの原型らしく、丁寧に作った素朴な料理を手頃な価格で出す。ホレリッヒの複合空間Le CÔME à la MAISONの隣に構え、昼夜とも気軽に使える。
+
+- **一皿**: Œuf mayonnaise & plats de bouillon（卵マヨなど大衆ブイヨンの定番）
+- **営業時間**: 11:45〜14:00／18:45〜21:30
+- **定休日**: 無休
+- **住所**: 1, Rue Nicolas van Werveke, L-2725 Luxembourg
+- **予約**: 可
+- **選定理由**: Visit Luxembourg公式がパリのブイヨン第一号店として開業を紹介し、2026年9月時点の営業時間を掲載している。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Bouillon%20Batignolles%201%2C%20Rue%20Nicolas%20van%20Werveke%2C%20L-2725%20Luxembourg)
+- **参照元**: [公式サイト](https://bouillon-batignolles.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/bouillon-batignolles-luxembourg)
+
+### 22. Le Café de Paris（ル・カフェ・ド・パリ）
+
+@@IMG:europe/luxembourg/img/luxembourg/le-cafe-de-paris.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/le-cafe-de-paris_exterior.jpg@@
+
+`地元密着`
+
+プラス・ダルムに面した親しみやすいフレンチ・ビストロ。季節の食材を軸にしたカルトで、タパスをつまみながら良質なワインとテロワールの名物を楽しめる。天気の良い日はテラス席も。中心部で肩肘張らずに使える一軒。
+
+- **一皿**: Tapas & spécialités du terroir（タパスとテロワールの名物皿）
+- **営業時間**: 10:00〜22:00
+- **定休日**: 無休
+- **住所**: 18, Place d'Armes, L-1136 Luxembourg
+- **予約**: 可
+- **選定理由**: Visit Luxembourg公式が季節料理のフレンチ・ビストロとして紹介し、2026年9月時点の通し営業時間を掲載している。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Le%20Caf%C3%A9%20de%20Paris%2018%2C%20Place%20d%27Armes%2C%20L-1136%20Luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.hotel-leplacedarmes.com) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/le-cafe-de-paris)
+
 ### 23. Public House（パブリック・ハウス）
 
 @@IMG:europe/luxembourg/img/luxembourg/public-house.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/public-house_exterior.jpg@@
 
 `ブログ推薦` `地元密着`
 
@@ -13,13 +51,15 @@
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が地元食材と自然派ワインの家庭的ビストロとして紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Public%20House%207%2C%20Boulevard%20Franklin%20D.%20Roosevelt%2C%20L-2450%20Luxembourg)
-- **参照元**: [公式サイト](https://www.publichouse.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/public-house)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.publichouse.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/public-house)
 
 ## 世界の料理
 
 ### 24. Piri Piri（ピリピリ）
 
 @@IMG:europe/luxembourg/img/luxembourg/piri-piri.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/piri-piri_exterior.jpg@@
 
 `口コミ突出`
 
@@ -32,7 +72,7 @@
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が「ルクセンブルクを代表するポルトガル料理店」と紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Piri%20Piri%2033%2C%20Avenue%20J.%20F.%20Kennedy%2C%20L-1855%20Luxembourg)
-- **参照元**: [公式サイト](https://www.piripiri.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/piri-piri)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.piripiri.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/piri-piri)
 
 ### 25. Ristorante Roma（リストランテ・ローマ）
 
@@ -106,6 +146,8 @@
 
 @@IMG:europe/luxembourg/img/luxembourg/el-barrio.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/el-barrio_exterior.jpg@@
+
 `口コミ突出`
 
 キルヒベルクにあるスペインのタパスバー。著名デザイナーLázaro Rosa-Violánが手がけた華やかで都会的な内装が印象的で、本格タパスと充実のワインを活気ある雰囲気で楽しめる。会話とワインが自然に流れる、賑やかな夜向けの一軒。
@@ -117,7 +159,7 @@
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式がRosa-Violánの内装とタパス・ワインを紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=El%20Barrio%202%2C%20Rue%20Erasme%2C%20L-1468%20Luxembourg)
-- **参照元**: [公式サイト](https://www.elbarrio.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/el-barrio)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.elbarrio.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/el-barrio)
 
 ### 30. Batucada（バトゥカダ）
 
@@ -157,6 +199,8 @@
 
 @@IMG:europe/luxembourg/img/luxembourg/vida.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/vida_exterior.jpg@@
+
 `口コミ突出`
 
 キルヒベルクの寿司レストラン。Travellers' Choiceを受賞し、寿司好きの間で国内屈指と評される。本マグロやラベルルージュのサーモンなど厳選素材で握る手仕事の寿司が売りで、弁当箱から創作コンビ、平日ランチまで幅広い。
@@ -168,11 +212,13 @@
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式がTravellers' Choice受賞と本マグロの寿司を紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Vida%2035%2C%20Avenue%20J.%20F.%20Kennedy%2C%20L-1855%20Luxembourg)
-- **参照元**: [公式サイト](https://www.vida.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/vida)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.vida.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/vida)
 
 ### 33. Podenco Bodega（ポデンコ・ボデガ）
 
 @@IMG:europe/luxembourg/img/luxembourg/podenco-bodega.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/podenco-bodega_exterior.jpg@@
 
 `隣接市` `口コミ突出`
 
@@ -185,13 +231,15 @@
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式が近郊ベルトランジュのスペイン料理店として紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Podenco%20Bodega%201%2C%20Rue%20de%20l%27Industrie%2C%20L-8069%20Bertrange)
-- **参照元**: [公式サイト](https://www.podenco.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/podenco-bodega)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.podenco.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/podenco-bodega)
 
 ## カフェ・パン・菓子
 
 ### 35. Chocolate House（チョコレート・ハウス）
 
 @@IMG:europe/luxembourg/img/luxembourg/chocolate-house.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/chocolate-house_exterior.jpg@@
 
 `口コミ突出`
 
@@ -204,11 +252,13 @@
 - **予約**: 不可
 - **選定理由**: Visit Luxembourg公式が大公宮殿前の立地と名物Hotchocspoonを紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Chocolate%20House%2020%2C%20Rue%20du%20March%C3%A9-aux-Herbes%2C%20L-1728%20Luxembourg)
-- **参照元**: [公式サイト](http://www.chocolate-house-bonn.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/chocolate-house)
+- **参照元**: 外観写真: 個人ブログ Beer and Croissants / 写真: Visit Luxembourg の店舗ページ / 参照元: [公式サイト](http://www.chocolate-house-bonn.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/chocolate-house)
 
 ### 36. Oberweis（オーベルヴァイス）
 
 @@IMG:europe/luxembourg/img/luxembourg/oberweis.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/oberweis_exterior.jpg@@
 
 `老舗・歴史` `口コミ突出`
 
@@ -221,11 +271,13 @@
 - **予約**: 不可
 - **選定理由**: Visit Luxembourg公式が宮廷御用達の老舗パティスリーとして紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Oberweis%2016%2C%20Grand-Rue%2C%20L-1661%20Luxembourg)
-- **参照元**: [公式サイト](http://www.oberweis.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/patisserie-traiteur-oberweis-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.oberweis.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/patisserie-traiteur-oberweis-luxembourg)
 
 ### 37. Kaempff-Kohler（ケンプフ・コーラー）
 
 @@IMG:europe/luxembourg/img/luxembourg/kaempff-kohler.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/kaempff-kohler_exterior.jpg@@
 
 `老舗・歴史`
 
@@ -238,7 +290,7 @@
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式が1922年創業・宮廷御用達として紹介し、KACHEN誌なども初代考案のRieslingパテで知られる名店と伝える。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kaempff-Kohler%2018%2C%20Place%20Guillaume%20II%2C%20L-1648%20Luxembourg)
-- **参照元**: [公式サイト](http://www.kaempff-kohler.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/kaempff-kohler-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.kaempff-kohler.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/kaempff-kohler-luxembourg)
 
 ### 38. Namur（ナミュール）
 
@@ -297,6 +349,8 @@
 
 @@IMG:europe/luxembourg/img/luxembourg/dipso.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/dipso_exterior.jpg@@
+
 `口コミ突出` `地元密着`
 
 旧市街の17世紀建築に入るワインバー。TanjaとMarioがルクセンブルクのワインやクレマンを軸に、世界のワインをグラス・ボトルで幅広く揃える。シェアするプランシェットやサラード、タルト・フランベも充実。毎週金曜の遅くまでのパーティも名物。
@@ -308,11 +362,13 @@
 - **予約**: 可
 - **選定理由**: 公式サイトがルクセンブルクのワイン・泡専門と現行イベントを掲げ、Gault&Millauもワインバーとして掲載する定番店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Dipso%20-%20The%20Wine%20Republic%204%2C%20Rue%20de%20la%20Loge%2C%20L-2240%20Luxembourg)
-- **参照元**: [公式サイト](https://www.winebar.lu/) / [Gault&Millau](https://www.gaultmillau.lu/en/bars/dipso-luxemburg)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.winebar.lu/) / [Gault&Millau](https://www.gaultmillau.lu/en/bars/dipso-luxemburg)
 
 ### 42. Vinoteca Wine Bar & Shop（ヴィノテカ）
 
 @@IMG:europe/luxembourg/img/luxembourg/vinoteca.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/vinoteca_exterior.jpg@@
 
 `ブログ推薦`
 
@@ -325,11 +381,13 @@
 - **予約**: 要確認
 - **選定理由**: Gastronomie.luがソムリエRodolphe Chevalierのワインバーとして現行営業と時間を掲載、公式ショップサイトも稼働している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Vinoteca%20Wine%20Bar%20%26%20Shop%206%2C%20Rue%20Wiltheim%2C%20L-2733%20Luxembourg)
-- **参照元**: [公式サイト](https://www.vinoteca.lu/) / [Gastronomie.lu](https://www.gastronomie.lu/vinoteca-luxembourg)
+- **参照元**: 外観写真: gastronomie.lu / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.vinoteca.lu/) / [Gastronomie.lu](https://www.gastronomie.lu/vinoteca-luxembourg)
 
 ### 43. Big Beer Company（ビッグ・ビア・カンパニー）
 
 @@IMG:europe/luxembourg/img/luxembourg/big-beer-company.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/big-beer-company_exterior.jpg@@
 
 `口コミ突出` `地元密着`
 
@@ -342,7 +400,7 @@
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が「国内唯一のマイクロブルワリー」と紹介し、公式サイト(2026年の写真あり)とともに現行営業を確認できる。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Big%20Beer%20Company%2012%2C%20Rives%20de%20Clausen%2C%20L-2165%20Luxembourg)
-- **参照元**: [公式サイト](https://www.bigbeercompany.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/big-beer-company)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.bigbeercompany.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/big-beer-company)
 
 ### 44. Scott's Pub（スコッツ・パブ）
 
