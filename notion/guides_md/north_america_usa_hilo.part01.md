@@ -1,17 +1,16 @@
-USA / HAWAII・ハワイ島ヒロ 🇺🇸
+USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 
-ハワイ島東岸のヒロは、日系をはじめとする移民が砂糖きび農園時代に築いた食文化が今も息づく街。ロコモコ発祥を名乗る店やオカズヤ、サイミンに、ハマクア海岸やプナ地区の農産物、地元漁港のポケが重なる。年間を通じて雨が多い風土は緑とコーヒー、カカオを育て、湿った空気の下で温かい汁物や甘い氷菓が恋しくなる。二〇一八年の噴火や物価高で閉じた店も少なくないが、ダウンタウンには一軒ずつ歩いて回れる名店が今も残る。
+ハワイ島の東海岸、ヒロは雨と緑に恵まれた島の行政の中心で、日系移民が築いた古い商店街がいまも残る町。復員兵が開いたロコモコの食堂、百年を越える魚市場のポケ、苺を包んだ餅菓子、池の上の席で食べるステーキまで、「Googleマップの口コミ件数が地域の上位5%」「個人ブロガー3人以上がぜひ訪れたいと勧める」「創業80年以上」のどれかを満たす店だけを選んだ17軒。
 
-> 2026年9月調査 / 営業時間は変動あり・訪問前にマップで最終確認を
+> 2026年12月調査 / 営業時間は変動あり・訪問前にマップで最終確認を
 
 **タグの意味**
 
-- `ブログ推薦` — 在住者・個人ブログやローカルメディアで名店として言及
-- `口コミ突出` — 同カテゴリで口コミ・行列・百名店選出が突出
-- `老舗・歴史` — 地元に根ざした歴史ある店
-- `地元密着` — 観光客より地元客に愛される店
-- `隣接市` — 市外(隣接市)の店 — 本文に市名を明記
-- `子連れ歓迎` — ハイチェア・ベビーカー可などが出典に明記された店
+- `口コミ件数上位` — Googleマップの口コミ件数が、この地域の飲食店の上位5%に入る店
+- `ブログ推薦` — 3人以上の個人ブロガーが「この地域に来たらぜひ訪れたい」と勧める店
+- `老舗・歴史` — 創業80年以上の店
+- `発祥の店` — 地域の名物料理を生んだ店
+- `隣接地域` — 中心部の外（近隣の町）の店 — 住所欄に町名
 
 > 📷 各店の写真は上が**料理**、下が**店構え**の実写です（Google の店舗写真 ©各投稿者/Google ／ 一部は Google Street View ©Google）。店構えが確認できなかった店は料理の1枚だけです。
 
@@ -19,415 +18,312 @@ USA / HAWAII・ハワイ島ヒロ 🇺🇸
 
 ## 🗾 店舗マップ
 
-**🗺️ 店舗マップ — 全域マップ**
+**全域マップ**
 
-@@IMG:north_america/usa/img/hilo/_map.png@@
+@@IMG:north_america/usa/img/hilo/_map.jpg@@
 
-@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45@@
+@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17@@
 
-**🗺️ 店舗マップ — 中心部拡大**
+**旧市街拡大 ケアヴェ通り・カメハメハ通り・マモ通り**
 
-@@IMG:north_america/usa/img/hilo/_map2.png@@
+@@IMG:north_america/usa/img/hilo/_map2.jpg@@
 
-@@MAPTOC:1,2,3,4,5,6,7,8,9,11,12,13,14,15,17,18,20,21,22,23,24,25,26,27,28,29,30,31,33,34,36,37,41,42,43@@
+@@MAPTOC:3,11,12,13,14,16,17@@
 
-> Map © OpenStreetMap contributors／ピンの番号は下の一覧と同じ ／ この画像のピンはタップできません。各店の位置はカード内の「地図」リンク（Googleマップ）から開いてください。
+> ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors ／ この画像のピンはタップできません。各店の位置はカード内の「地図」リンク（Googleマップ）から開いてください。
 
 ---
 
-## ローカル・プレートランチ
+## ローカル料理・プレートランチ
 
 ### 1. Cafe 100（カフェ・ハンドレッド）
 
 @@IMG:north_america/usa/img/hilo/cafe-100.jpg@@
 
-`老舗・歴史` `地元密着` `子連れ歓迎`
+@@IMG:north_america/usa/img/hilo/cafe-100_exterior.jpg@@
 
-一九四六年創業。第一〇〇歩兵大隊に従軍した宮城リチャードが部隊名を店名にした家族経営のドライブインで、ロコモコを三十種類以上に仕立てて出す。注文は窓口で受け、屋根付きの屋外席で食べるのがヒロの流儀。三世代で通う客も多い。
+`口コミ件数上位` `ブログ推薦` `老舗・歴史`
 
-- **一皿**: ロコモコ（ご飯にハンバーグと目玉焼きを載せ、グレイビーをかけた一皿）
-- **営業時間**: 月〜木 7:00〜14:00、日 10:00〜15:00（変動あり）
-- **定休日**: 要確認
-- **住所**: 969 Kīlauea Ave, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 公式サイトが現行のロコモコ一覧を掲げ、さらにハワイ・ニュース・ナウが二〇二六年四月七日に創業家を訪ねた記事を出しており、営業継続と歴史の裏付けの双方が取れたため。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cafe%20100%20969%20K%C4%ABlauea%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://cafe100.com/) / [Hawaii News Now（2026年4月7日）](https://www.hawaiinewsnow.com/2026/04/07/stories-hawaii-origins-hilos-popular-cafe-100/)
+第100歩兵大隊から復員したリチャード・ミヤシロが1946年に開き、所属部隊にちなんで名付けた家族経営の店。開店3か月後と1960年の二度の津波で店を失いながら建て直し、いまは孫娘が受け継ぐ。看板は白飯にハンバーグと目玉焼きを載せてグレイビーをかけるロコモコで、具を替えた品が数十種並ぶ。創業者のレシピのビーフシチューも名物。窓口で注文し、持ち帰るか屋外の席で食べる。
 
-### 2. Hawaiian Style Cafe（ハワイアン・スタイル・カフェ）
+- **一皿**: ロコモコ＝白飯の上にハンバーグと目玉焼きを載せ、グレイビーソースをかけたハワイの丼。スパムや魚に替えた品も選べる
+- **営業時間**: 月〜金 11:00〜18:00／日 10:00〜15:00（公式サイトの表記。Googleマップは月〜木 7:00〜14:00・金土休みと表示しており食い違うため、来店前に確認を）
+- **定休日**: 土曜
+- **住所**: 969 Kilauea Ave, Hilo, HI 96720
+- **予約**: 不可 — [公式サイト](https://www.cafe100.com/about)
+- **選定理由**: 第100歩兵大隊の復員兵が1946年に開いた店で、二度の津波を越えて家族が受け継いできた。ロコモコを数十種に仕立てて広めたヒロの味を、窓口で買って屋外の席で気軽に味わえる。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cafe%20100%20969%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト（店の歴史）](https://www.cafe100.com/about) / [National Geographic（ロコモコの歴史）](https://www.nationalgeographic.com/culture/article/loco-moco-hawaii-food-history)
 
-@@IMG:north_america/usa/img/hilo/hawaiian-style-cafe.jpg@@
-
-`口コミ突出` `地元密着` `子連れ歓迎`
-
-ワイアケア地区マノノ通りの大箱食堂。フライパンほどもあるパンケーキ、カルーアポーク、ポケ丼を朝から出し、夜はプレフのラムリブや鉄板ステーキも並ぶ。量の多さは島でも指折りで、地元客と旅行者が入り混じって一日中賑わう。
-
-- **一皿**: ティタ・モク・ロコモコ（大盛りご飯にハンバーグと卵を重ねた特大ロコモコ）
-- **営業時間**: 日 7:00〜14:00、月 8:00〜14:00、火〜木 8:00〜14:00・17:00〜20:30、金土 7:00〜14:00・17:00〜21:00
-- **定休日**: 無休（要確認）
-- **住所**: 681 Manono St #101, Hilo, HI 96720
-- **予約**: 要確認
-- **選定理由**: 公式サイトが二〇二五年三月付で更新された画像と現行の営業時間を掲げ、加えてトースト社の公式注文ページが現在も稼働しているため営業を確認できた。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hawaiian%20Style%20Cafe%20681%20Manono%20St%20%23101%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://hawaiianstylecafehilo.com/) / [公式オンライン注文（Toast）](https://www.toasttab.com/local/order/hawaiianstylecafe/r-bd1ce1e3-eabc-4671-8250-934f574ad8ca)
-
-### 3. Ken's House of Pancakes（ケンズ・ハウス・オブ・パンケーキ）
+### 2. Ken's House of Pancakes（ケンズ・ハウス・オブ・パンケークス）
 
 @@IMG:north_america/usa/img/hilo/kens-house-of-pancakes.jpg@@
 
-`老舗・歴史` `口コミ突出` `子連れ歓迎`
+@@IMG:north_america/usa/img/hilo/kens-house-of-pancakes_exterior.jpg@@
 
-空港へ向かう交差点に立つネオン看板が目印の大衆食堂。一九七一年開業で、マカダミアナッツのパンケーキからサイミン、ロコモコ、カルーアポークまで島の定番をひと通り揃える。夜遅くまで開く数少ない店として重宝されている。
+`口コミ件数上位` `ブログ推薦`
 
-- **一皿**: マカダミアナッツ・パンケーキ（島産ナッツとココナッツシロップを添えた朝食の定番）
-- **営業時間**: 毎日 6:00〜21:00（要確認）
+1971年にケン・プルーイットとボニー・トゥイッチェルが開いたダイナーで、1990年からはチン家が営む。朝食メニューは終日注文でき、大判3枚重ねのパンケーキ、卵3個のオムレツ、エッグベネディクトが並ぶ。昼と夜の料理もそろい、大食いには特大の「スモウ」サイズのサイミン（ハワイの汁麺）やロコモコがある。
+
+- **一皿**: バターミルク・パンケーキ＝大判3枚重ねのパンケーキ。ココナッツ、マカダミアナッツ、バナナ入りも選べる
+- **営業時間**: 毎日 6:00〜21:00
 - **定休日**: 無休
 - **住所**: 1730 Kamehameha Ave, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 公式サイトが現行の営業時間とメニューを掲示し、公式フェイスブックの投稿も途切れていないため、老舗ながら今も動いている店として採った。
+- **予約**: 不要 — [公式サイト](https://www.kenshouseofpancakes.com/)
+- **選定理由**: 朝6時から夜9時まで、時間を問わず朝食メニューを頼めるのが強みだ。オレンジ色のボックス席が並ぶ昔ながらのダイナーで、パンケーキからオムレツ、ハンバーガー、ミルクシェイクまで、家族それぞれが好きなものを選べる。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ken%27s%20House%20of%20Pancakes%201730%20Kamehameha%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.kenshouseofpancakes.com/) / [公式Facebook](https://www.facebook.com/kenshouseofpancakeshilo/)
+- **参照元**: [公式サイト](https://www.kenshouseofpancakes.com/) / [公式サイト（History）](https://www.kenshouseofpancakes.com/index.php/history) / [公式サイト（Menu）](https://www.kenshouseofpancakes.com/index.php/menu) / [公式サイト（Contact Us）](https://www.kenshouseofpancakes.com/index.php/contact-us)
 
-### 4. Kuhio Grille（クヒオ・グリル）
+### 3. Pineapples Island Fresh Cuisine（パイナップルズ・アイランド・フレッシュ・キュイジーヌ）
 
-@@IMG:north_america/usa/img/hilo/kuhio-grille.jpg@@
+@@IMG:north_america/usa/img/hilo/pineapples-island-fresh-cuisine.jpg@@
 
-`地元密着` `老舗・歴史` `子連れ歓迎`
+@@IMG:north_america/usa/img/hilo/pineapples-island-fresh-cuisine_exterior.jpg@@
 
-ワイピオ渓谷でタロを育ててきた荒木家が一九九五年に始めた店。祖母スエノの製法をそのまま受け継ぎ、店の厨房で一ポンドのラウラウを包んで何時間も蒸し上げる。二〇二〇年に移転し、ラナイ席からマウナケアとヒロ湾を望む。
+`口コミ件数上位`
 
-- **一皿**: 一ポンド・ラウラウ（タロの葉で豚肉を包み長時間蒸したハワイの伝統料理）
-- **営業時間**: 要確認
-- **定休日**: 要確認
-- **住所**: 80 Pauahi St, Hilo, HI 96720
-- **予約**: 要確認
-- **選定理由**: 公式サイトに二〇二六年七月付のメニュー画像一式が掲載され、直近の料理写真も更新されているため、現在も営業していると確認できた。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kuhio%20Grille%2080%20Pauahi%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.kuhiogrille.com/)
+ヒロのダウンタウンにあるオープンエアのレストラン。地元の漁師が一本釣りで揚げる魚を毎日仕入れ、グリル・パン粉焼き・ビール衣揚げから調理法を選べる。ハワイ料理、バーガー、ステーキ、パスタもあり、ヴィーガンやグルテンに配慮した皿も用意する。毎晩ライブ演奏が入り、地ビールやカクテルと楽しめる。
 
-### 5. Suisan Fish Market（スイサン・フィッシュマーケット）
-
-@@IMG:north_america/usa/img/hilo/suisan-fish-market.jpg@@
-
-`老舗・歴史` `地元密着` `口コミ突出`
-
-日系移民が一九〇七年に興した水産会社の直売所で、ワイロア川の河口に建つ。朝に揚がったアヒを二十種近い味付けのポケにして量り売りし、二品選びのポケボウルが昼の定番。行列は長くても回転が速く、待ち時間は短い。
-
-- **一皿**: ポケボウル（ご飯の上に醤油やリムなどで和えたアヒの刺身を載せた丼）
-- **営業時間**: 月火木金土 9:00〜15:00
-- **定休日**: 水曜・日曜
-- **住所**: 93 Lihiwai St, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 親会社スイサンの公式サイトが魚市場の現行ポケ一覧と営業案内を出し、公式インスタグラムも更新が続いていることを確認したうえで選んだ。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Suisan%20Fish%20Market%2093%20Lihiwai%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト（Suisan Fish Market）](https://www.suisan.com/our-services/fish-market-fish/) / [公式Instagram](https://www.instagram.com/suisanfish/)
-
-### 6. Poke Market（ポケ・マーケット）
-
-@@IMG:north_america/usa/img/hilo/poke-market.jpg@@
-
-`口コミ突出` `地元密着`
-
-ダウンタウンのワイアヌエヌエ通りに面した、受け渡し窓口だけの小さな店。日替わりで並ぶポケは醤油、スパイシーマヨ、リムなど数種で、昼前に売り切れる日もある。買ったらそのままベイフロントの芝生へ持って出るのがよい。
-
-- **一皿**: ポケボウル（当日仕入れのアヒを数種の味で和え、白飯に載せた丼）
-- **営業時間**: 月〜土 10:00〜15:00
-- **定休日**: 日曜
-- **住所**: 41 Waiānuenue Ave, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 公式インスタグラムと公式フェイスブックが現在も稼働しており、ビッグアイランド・ナウの紹介記事もある。ただし更新頻度は高くなく、訪問前の確認を勧めたい。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Poke%20Market%2041%20Wai%C4%81nuenue%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式Instagram](https://www.instagram.com/poke.market/) / [公式Facebook](https://www.facebook.com/PokeMarkethi/) / [Big Island Now](https://bigislandnow.com/2019/08/28/the-poke-market-tiny-but-terrific/)
-
-### 7. Puka Puka Kitchen（プカプカ・キッチン）
-
-@@IMG:north_america/usa/img/hilo/puka-puka-kitchen.jpg@@
-
-`口コミ突出` `地元密着` `ブログ推薦`
-
-ベイフロントの歴史的建築に入る、客席十数席だけの店。看板はアヒ丼とチキンカツで、地中海風のケバブ皿も出す。在住者のブログがヒロで外せない昼として繰り返し挙げており、昼どきには歩道まで列が伸びることも珍しくない。
-
-- **一皿**: アヒ丼（生のアヒを醤油だれで和え、白飯に敷き詰めた丼）
-- **営業時間**: 月〜土 9:30〜14:30、火〜金は 17:00〜20:00 も営業
-- **定休日**: 日曜
-- **住所**: 270 Kamehameha Ave, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 店の公式注文サイトが現行のメニューと価格を掲げており、在住者ブログのヒロ飲食店案内でも現役の名店として紹介されていたため選んだ。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Puka%20Puka%20Kitchen%20270%20Kamehameha%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト・注文ページ](https://pukapukakitchenhi.com/) / [Love Big Island（在住者ブログ）](https://www.lovebigisland.com/hilo/restaurants-and-cafes/)
-
-### 8. Pineapples Island Fresh Cuisine（パイナップルズ・アイランド・フレッシュ・キュイジーヌ）
-
-@@IMG:north_america/usa/img/hilo/pineapples-hilo.jpg@@
-
-`口コミ突出` `地元密着` `子連れ歓迎`
-
-ヒロ・ファーマーズマーケットのすぐ近く、壁のない開放的な造りで通りに面して建つ。島で揚がった魚、カルーアポーク、トロピカルなカクテルが並び、木曜から日曜は生演奏が入る。オーウェンズ姉妹による家族経営の店である。
-
-- **一皿**: フレッシュ・フィッシュ（当日入荷の島魚を焼き、島産の素材でソースを合わせた一皿）
+- **一皿**: ココナッツクラステッド・フレッシュキャッチ＝その日の魚にココナッツとパン粉の衣をつけて焼き、グリルしたパイナップルと照り焼きグレーズ、ガーリックのブールブランソースを合わせた一皿
 - **営業時間**: 火〜日 11:00〜21:00
 - **定休日**: 月曜
 - **住所**: 332 Keawe St, Hilo, HI 96720
-- **予約**: 可
-- **選定理由**: 公式サイトが現行の営業案内を出し、公式フェイスブックも更新中で、二〇二六年時点でも営業していることが確かめられたため採用した。
+- **予約**: 推奨 — [公式サイト](https://www.pineappleshilo.net/)
+- **選定理由**: 風が抜ける席で、その日に揚がった魚を好みの調理法で食べられる。パイナップルを器にしたカクテルやふりかけをまぶした海老フライなど、島らしい遊び心のある品が多く、夜は生演奏が食事に加わる。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Pineapples%20Island%20Fresh%20Cuisine%20332%20Keawe%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.pineappleshilo.net/) / [公式Facebook](https://www.facebook.com/p/Pineapples-Island-Fresh-Cuisine-100033575596230/)
+- **参照元**: [公式サイト](https://www.pineappleshilo.net/) / [公式サイト（MENU）](https://www.pineappleshilo.net/menu)
 
-### 9. Bull Shed Hilo（ブル・シェッド・ヒロ）
+### 4. Hawaiian Style Cafe Hilo（ハワイアン・スタイル・カフェ・ヒロ）
 
-@@IMG:north_america/usa/img/hilo/bull-shed-hilo.jpg@@
+@@IMG:north_america/usa/img/hilo/hawaiian-style-cafe-hilo.jpg@@
 
-`口コミ突出` `地元密着`
+@@IMG:north_america/usa/img/hilo/hawaiian-style-cafe-hilo_exterior.jpg@@
 
-カウアイ島で五十年以上続くステーキハウスが初めて島外に構えた店で、バニヤンドライブのヒロ・ハワイアン・ホテル内にある。二〇二六年七月二十九日開業。名物のプライムリブに、ハワイ島の食材を使う新作の皿が加わった。
+`口コミ件数上位` `ブログ推薦`
 
-- **一皿**: プライムリブ（低温でじっくり焼いた厚切りの牛リブロースをオージュで供する）
-- **営業時間**: 要確認（夕食 17:00〜21:00 が中心）
-- **定休日**: 要確認
-- **住所**: 71 Banyan Dr, Hilo, HI 96720
-- **予約**: 可
-- **選定理由**: ビッグアイランド・ナウとカウアイ・ナウが二〇二六年七月末の開業を報じ、ホテル公式サイトの飲食案内にも掲載されていることを確認したため。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Bull%20Shed%20Hilo%2071%20Banyan%20Dr%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Big Island Now（2026年7月31日）](https://bigislandnow.com/2026/07/31/longtime-kaua%CA%BBi-favorite-restaurant-bull-shed-expands-to-big-island/) / [Kauai Now（2026年7月30日）](https://kauainownews.com/2026/07/30/iconic-kaua%CA%BBi-steakhouse-bull-shed-expands-to-hawai%CA%BBi-island/) / [Hilo Hawaiian Hotel 公式](http://www.hilohawaiian.com/dine/)
+カムエラ（ワイメア）の本店に続く2号店で、屋内に約90席を備える食堂。皿を覆うほど大きなパンケーキと、山盛りのロコモコ（ご飯にハンバーグと卵をのせグレービーをかけた料理）が柱だ。自家製の豚ほぐし肉を焼いたカルアハッシュ、サイミン（汁麺）、ポケ丼もあり、火〜土は夜も営業し、昼の人気料理と夜だけの特別料理を出す。
 
-### 10. Kaleo's Bar & Grill（カレオズ・バー＆グリル）
+- **一皿**: ダ・ティタ・モック＝フライドライスにチキンカツ、ハンバーグ、スパム、卵2個をのせ、ブラウングレービーをかけたロコモコ
+- **営業時間**: 月 8:00〜13:30／火〜木 8:00〜13:30・17:00〜20:00／金〜土 7:00〜13:30・17:00〜20:30／日 7:00〜13:30
+- **定休日**: 無休
+- **住所**: 681 Manono St #101, Hilo, HI 96720
+- **予約**: 不要 — [公式サイト](https://hawaiianstylecafehilo.com/)
+- **選定理由**: 「ハワイアン・スタイル」の名のとおり、誰も空腹で帰さない盛りが身上だ。ココナッツクリームをかけたハウピア・パンケーキは1枚が皿いっぱいの大きさで、数人で分けて食べる楽しさがある。屋根付きの外席もある。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hawaiian%20Style%20Cafe%20Hilo%20681%20Manono%20St%20%23101%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト](https://hawaiianstylecafehilo.com/) / [公式サイト（Contact）](https://hawaiianstylecafehilo.com/contact/) / [公式サイト（Breakfast & Lunch Menu）](https://hawaiianstylecafehilo.com/breakfast-lunch-menu/) / [Big Island Now（2012年12月17日）](https://bigislandnow.com/2012/12/17/hawaiian-style-cafe-opens-its-doors-quietly/) / [Hawaii Tribune-Herald ローカル案内（2026年8月23日）](https://local.hawaiitribune-herald.com/business/best-hawaiian-food-best-breakfast-hawaiian-style-cafe) / [AFAR](https://www.afar.com/places/hawaiian-style-cafe-hilo)
 
-@@IMG:north_america/usa/img/hilo/kaleos-bar-grill.jpg@@
+### 5. Hilo Burger Joint（ヒロ・バーガー・ジョイント）
 
-`隣接市` `口コミ突出` `地元密着`
+@@IMG:north_america/usa/img/hilo/hilo-burger-joint.jpg@@
 
-ヒロから南へ車で約四十分、二〇一八年の溶岩流に呑まれかけた町パホアの目抜き通りに立つ。ココナッツ衣の魚、カルビステーキ、島の果物を使うカクテルが看板で、ホノルル誌にハワイ島最良の店として挙げられたこともある。
+`口コミ件数上位`
 
-- **一皿**: ココナッツ・クラステッド・フィッシュ（ココナッツ衣で揚げた島魚にトロピカルソース）
-- **営業時間**: 木〜日 16:00〜20:00
-- **定休日**: 月〜水
-- **住所**: 15-2969 Pahoa Village Rd, Pāhoa, HI 96778
-- **予約**: 要確認
-- **選定理由**: 公式サイトが現行の営業日と持ち帰り案内を掲げ、ウーバーイーツの現行ページにもメニューが載っているため、営業していると確認できた。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kaleo%27s%20Bar%20%26%20Grill%2015-2969%20Pahoa%20Village%20Rd%2C%20P%C4%81hoa%2C%20HI%2096778)
-- **参照元**: [公式サイト](https://www.kaleoshawaii.com/contact) / [Uber Eats（現行メニュー）](https://www.ubereats.com/store/kaleos-bar-&-grill/TSeTqem8RqGSjx4zji1VAQ)
+アイリッシュパブ「ニコルズ・パブリック・ハウス」を、店主ロンダ・ニコルズがバーガーの店へ作り替えた。ハワイ島クラナ・フーズの牧草牛パティを使い、キムチをのせたものやカレーグレービーがけなど30種を超えるバーガーが並ぶ。手切りのフライドポテトと生ビールを合わせ、パブの雰囲気を残す店内でライブ演奏も楽しめる。
 
-## 日本・アジア系
+- **一皿**: ザ・ファッティ＝6オンスのパティ2枚にベーコン、チーズ2種、炒めたマッシュルームと玉ねぎを重ね、ブラウングレービーをかけたバーガー
+- **営業時間**: 月〜土 11:00〜22:00／日 10:00〜22:00
+- **定休日**: 無休
+- **住所**: 776 Kilauea Ave, Hilo, HI 96720
+- **予約**: 推奨 — [公式サイト](https://hiloburgerjoint.com/) ／ [予約サイト](https://hiloburgerjoint.com/reservations)
+- **選定理由**: 島で育った牧草牛を、地元らしい具と組み合わせて食べられる。目玉焼きとグレービーをのせたロコモコ風、スイサン魚市場の鮮魚を使うフィッシュバーガー、自家製のヴィーガンパティもあり、肉を食べない連れがいても選べる。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hilo%20Burger%20Joint%20776%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト](https://hiloburgerjoint.com/) / [公式サイト（About）](https://hiloburgerjoint.com/about) / [公式サイト（Food Menu）](https://hiloburgerjoint.com/food-menu) / [公式サイト（Events）](https://hiloburgerjoint.com/events)
 
-### 11. Nori's Saimin & Snacks（ノリズ・サイミン＆スナックス）
+### 6. Ponds Hilo（ポンズ・ヒロ）
 
-@@IMG:north_america/usa/img/hilo/noris-saimin.jpg@@
+`口コミ件数上位`
 
-`老舗・歴史` `地元密着` `ブログ推薦`
+澄んだ池の上に建ち、店名もその立地に由来する水辺のレストラン。地元の人が泳ぎに来るアイス・ポンドを見渡しながら食事ができる。味付けして直火で焼くステーキが看板で、リブアイ、プライムリブ、トップサーロインのほか、ホタテやサーモンもそろう。夜は地元ミュージシャンの生演奏が入る日が多い。
 
-路地の奥にある一九八〇年代から続くサイミン店。細い卵麺の「ヒロ・スタイル・ラーメン」のほか、サイミン麺、そば、うどんから選べる。ワンタン入りや鉄板の豆腐ステーキ、ハンバーガーステーキも揃い、深夜まで開いていた頃を知る常連が多い。
+- **一皿**: 直火焼きのステーキ（リブアイ、プライムリブ、トップサーロイン）＝味付けした牛肉を直火で焼き上げる店の看板料理
+- **営業時間**: 月 11:00〜21:00／木〜日 11:00〜21:00
+- **定休日**: 火曜・水曜
+- **住所**: 135 Kalanianaole St, Hilo, HI 96720
+- **予約**: 推奨
+- **選定理由**: 池の上にせり出した建物で、水面と緑を眺めながら昼も夜も食事ができる。直火焼きのステーキを軸に魚介や前菜まで幅があり、南国の風が通る席で生演奏を聴きながらゆっくり過ごせる。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ponds%20Hilo%20135%20Kalanianaole%20St%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [Gayot（レストラン評）](https://www.gayot.com/restaurants/ponds-hilo-hilo-hi-96720_16hi160403.html) / [Big Island Guide](https://bigislandguide.com/ponds-hilo) / [Hawaii Tribune-Herald（2013-04-02）](https://www.hawaiitribune-herald.com/2013/04/02/features/dining-in-hilo/) / [Hawaii Tribune-Herald（2020-05-31）](https://www.hawaiitribune-herald.com/2020/05/31/hawaii-news/hilo-restaurants-prep-to-reopen-dine-in-services-but-with-fewer-customers/) / [Hawaii Tribune-Herald（2022-10-02）](https://www.hawaiitribune-herald.com/2022/10/02/hawaii-news/end-of-kalanianaole-ave-road-work-in-sight/)
 
-- **一皿**: ワンタン・サイミン（澄んだ出汁にヒロ式の細い卵麺とワンタンを入れた一杯）
-- **営業時間**: 金〜日 11:00〜18:00（変動あり）
-- **定休日**: 月〜水（要確認）
-- **住所**: 688 Kinoole St #124, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: ラーメン専門サイトや在住者の記録で現役として扱われ、口コミ集計も二〇二六年六月時点で営業中と記載。ただし営業日が縮んでいるため訪問前の確認を勧める。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Nori%27s%20Saimin%20%26%20Snacks%20688%20Kinoole%20St%20%23124%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Ramen Adventures](https://ramenadventures.com/listing/noris-saimin-and-snacks-in-hilo-hawaii-usa/) / [配達サイト（現行メニュー）](https://www.expresswaiters-onlineorders.com/r/223/restaurants/delivery/Japanese/Noris-Saimin-and-Snacks-Hilo)
+### 7. Kuhio Grille（クヒオ・グリル）
 
-### 12. Miyo's Restaurant（ミヨズ・レストラン）
+@@IMG:north_america/usa/img/hilo/kuhio-grille.jpg@@
 
-@@IMG:north_america/usa/img/hilo/miyos.jpg@@
+`口コミ件数上位`
 
-`老舗・歴史` `地元密着`
+ワイピオ渓谷でタロイモを育ててきたアラキ家の食堂。祖母のレシピで、豚肉などをタロの葉で包んで蒸したラウラウを1ポンド（約450g）の大きさに仕立て、店の厨房で一つずつ包んで蒸す。ラナイ（テラス）席からはマウナケアとヒロ湾岸を望める。朝・昼・夜を通して開いており、自家製デザートもそろう。
 
-ヒロで一九八七年から続く日本料理店。創業者ミヨの献立をそのまま受け継ぎ、天ぷら、煮魚、味噌汁の定食を昼夜に出す。夜は併設の居酒屋バーが開き、十五種類の生ビールと小皿料理で、日系移民の食文化が今の形で残っている。
+- **一皿**: カナック・アタック＝1ポンドのラウラウに、カルアピッグ（蒸し焼きの豚）、ロミサーモン（塩鮭とトマトの和え物）、玉ねぎの漬物、ポイ（タロイモのペースト）、ご飯を盛り合わせた一皿
+- **営業時間**: 月 9:00〜19:30／水〜金 9:00〜19:30／土〜日 8:00〜19:30
+- **定休日**: 火曜
+- **住所**: 80 Pauahi St, Hilo, HI 96720
+- **予約**: 不要 — [公式サイト](https://www.kuhiogrille.com/)
+- **選定理由**: 自分の家の畑のタロの葉から始まったラウラウを、祖母の作り方のまま厨房で包んで蒸している。作りたてのチャーハンにハンバーグと卵をのせ自家製グレービーをかけるフライドライス・ロコも、この店が考えた一皿だ。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kuhio%20Grille%2080%20Pauahi%20St%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト](https://www.kuhiogrille.com/) / [公式サイト（営業時間）](https://www.kuhiogrille.com/hours-and-directions/) / [Hawaii Tribune-Herald（2020年の移転記事）](https://www.hawaiitribune-herald.com/2020/06/25/hawaii-news/kuhio-grille-liko-lehua-relocating/) / [Honolulu Star-Advertiser（2020年）](https://www.staradvertiser.com/2020/06/28/dining-out/kuhio-grille-2/) / [Honolulu Magazine（カイムキ店の記事）](https://www.honolulumagazine.com/kuhio-grilles-1-pound-lau-lau-is-now-in-kaimuki/)
 
-- **一皿**: てんぷら定食（海老と野菜の天ぷらに味噌汁と小鉢を添えた定食）
-- **営業時間**: 月〜土 11:00〜14:00・17:00〜20:30
-- **定休日**: 日曜
-- **住所**: 564 Hinano St, Hilo, HI 96720
-- **予約**: 可 — [予約サイト](https://www.opentable.com/r/miyos-restaurant-and-izakaya-bar-hilo)
-- **選定理由**: オープンテーブルの予約ページと公式注文サイトがいずれも現行で稼働しており、二〇二六年時点の営業が確認できたため採用した。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Miyo%27s%20Restaurant%20564%20Hinano%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [OpenTable 予約ページ](https://www.opentable.com/r/miyos-restaurant-and-izakaya-bar-hilo) / [公式注文サイト（NetWaiter）](https://miyos4.netwaiter.com/)
+## 海の幸・ポケ
 
-### 13. Restaurant Miwa（レストラン・ミワ）
+### 8. Suisan Fish Market（スイサン・フィッシュマーケット）
 
-@@IMG:north_america/usa/img/hilo/restaurant-miwa.jpg@@
+@@IMG:north_america/usa/img/hilo/suisan-fish-market.jpg@@
 
-`地元密着` `ブログ推薦`
+`口コミ件数上位` `ブログ推薦` `老舗・歴史`
 
-ワイアケア・センターの二階にある和食店で、寿司カウンターと座敷を備える。地元で揚がったアヒやマグロを握りや刺身で出し、鍋物や定食も揃う。観光地から少し外れた場所にあり、家族連れや職場の集まりで使う地元客が中心。
+日系移民の漁師と行商人が1907年に興した水産組合に始まる会社の魚市場。1946年と1960年の津波で市場を失うたびに河口で建て直してきた。店頭にはその日のアヒを中心にマヒマヒやオノ、季節には多くの近海魚が並び、醤油やキムチなど味付けの違うポケを量り売りする。ポケ丼にしてもらい、隣のリリウオカラニ公園やヒロ湾を眺めながら食べるのが定番の楽しみ方。
 
-- **一皿**: ローカル・アヒの握り（ヒロ港に揚がったキハダマグロを使う寿司）
-- **営業時間**: 火・水 11:00〜14:00・17:00〜21:00（曜日により変動）
-- **定休日**: 月曜（要確認）
-- **住所**: 1261 Kilauea Ave #230, Hilo, HI 96720
-- **予約**: 要確認
-- **選定理由**: 口コミ集計サイトが二〇二六年八月更新で営業中と記載し、写真の投稿も続いている。ただし公式サイトがなく営業時間の確度は低いため要確認とした。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Restaurant%20Miwa%201261%20Kilauea%20Ave%20%23230%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Yelp（2026年8月更新）](https://www.yelp.com/biz/restaurant-miwa-hilo)
+- **一皿**: アヒ・ポケ＝生のマグロの角切りを醤油・海藻・ネギなどで和えたハワイの料理。ご飯に載せたポケ丼でも買える
+- **営業時間**: 月〜火 9:00〜15:00／木〜土 9:00〜15:00
+- **定休日**: 水曜・日曜
+- **住所**: 93 Lihiwai St, Hilo, HI 96720
+- **予約**: 不要
+- **選定理由**: 日系移民の漁師たちが1907年に始めた水産会社の魚市場で、二度の津波を越えて河口に建ち続ける。揚がったばかりのアヒを好みの味付けのポケにしてもらい、湾を望む公園で食べるのがヒロらしい昼。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Suisan%20Fish%20Market%2093%20Lihiwai%20St%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [Suisan 社（魚市場の営業時間）](https://www.suisan.com/our-services/fish-market/) / [Suisan 社（沿革）](https://www.suisan.com/history-of-suisan-co-ltd/)
 
-### 14. Hilo Lunch Shop（ヒロ・ランチショップ）
+### 9. The Seaside Restaurant & Aqua Farm（シーサイド・レストラン＆アクアファーム）
 
-@@IMG:north_america/usa/img/hilo/hilo-lunch-shop.jpg@@
+@@IMG:north_america/usa/img/hilo/seaside-restaurant-aqua-farm.jpg@@
 
-`老舗・歴史` `地元密着`
+@@IMG:north_america/usa/img/hilo/seaside-restaurant-aqua-farm_exterior.jpg@@
 
-日系移民が持ち込んだ惣菜屋オカズヤの典型で、ガラスケースに並ぶ煮物、天ぷら、コロッケ、musubi を一品ずつ選んで弁当に組み立てる。早朝六時半に開き、昼過ぎには主な惣菜が売り切れる。ハワイ・ヘラルドも取り上げた老舗。
+`老舗・歴史`
 
-- **一皿**: 組み合わせ弁当（惣菜を一品ずつ選んで詰めてもらう、オカズヤ式の弁当）
-- **営業時間**: 火〜土 6:30〜13:00
-- **定休日**: 日曜・月曜
-- **住所**: 421 Kalanikoa St, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 日系紙ハワイ・ヘラルドとビッグアイランド・ナウが名店として取り上げ、口コミ集計も二〇二六年九月更新で営業中と記載していたため選んだ。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hilo%20Lunch%20Shop%20421%20Kalanikoa%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [The Hawaii Herald](https://www.hawaii-herald.com/2014/10/06/hilo-lunch-shop-is-comfort-food-central/) / [Big Island Now](http://bigislandnow.com/2014/09/02/bento-battle-hilo-lunch-shop-vs-kawamoto-store/)
+ロコワカと呼ばれる30エーカーの汽水の養魚池のほとりに建つ、ナカガワ家3代の魚料理の店。池を見渡す食堂で、池で育てたボラをティの葉で包み、岩塩とレモンと玉ねぎだけで蒸す昔からの一皿や、アホレホレ（この池で育つ地元の魚）の揚げ物を出してきた。3代目が加えたパシフィックリム料理も並ぶ。
 
-### 15. Kawamoto Store（カワモト・ストア）
+- **一皿**: ボラのティリーフ蒸し＝養魚池のボラをティの葉で包み、岩塩・レモン・玉ねぎだけで蒸したもの。前身のシーサイド・クラブの頃からの作り方で、事前に電話で頼む
+- **営業時間**: 水〜日 16:00〜20:00
+- **定休日**: 月曜・火曜
+- **住所**: 1790 Kalanianaole Ave, Hilo, HI 96720
+- **予約**: 推奨
+- **選定理由**: 1915年に開いた会員制のシーサイド・クラブを、料理人だったナカガワ・セイイチが1926年に引き継いで誰でも入れる店にした。1946年の津波で建物を失っても池のほとりに建て直し、当時のボラと鶏の料理を今も作っている。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=The%20Seaside%20Restaurant%20%26%20Aqua%20Farm%201790%20Kalanianaole%20Ave%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [Honolulu Magazine（ハワイの老舗特集）](https://www.honolulumagazine.com/hawaiis-oldest-restaurants-are-still-ono-after-all-these-years/) / [Hawaii Tribune-Herald（2017年）](https://www.hawaiitribune-herald.com/2017/05/24/hawaii-news/jcah-honors-dodo-mortuary-seaside-restaurant/) / [Big Island Now（2015年）](https://bigislandnow.com/2015/09/24/the-seaside-restaurant-aqua-farm-fresh-fish-and-more/) / [Apple マップ](https://maps.apple.com/place?place-id=I7C4BC30982A6659A)
+
+## 日本の味・島の食材の料理
+
+### 10. Kawamoto Store（カワモト・ストア）
 
 @@IMG:north_america/usa/img/hilo/kawamoto-store.jpg@@
 
-`老舗・歴史` `地元密着`
+@@IMG:north_america/usa/img/hilo/kawamoto-store_exterior.jpg@@
 
-キラウエア通りの家族経営オカズヤで、朝六時から正午までの営業。いなり寿司、にぎり、天ぷら、炊き合わせを一品ずつ量り売りし、手作りのパイも並ぶ。ヒロ・ランチショップと並び、日系の惣菜文化を今に伝える二大店とされる。
+`ブログ推薦`
 
-- **一皿**: ミックス弁当（いなり、天ぷら、煮物などを詰め合わせたオカズヤ弁当）
+1947年に八百屋として開き、農園で働く人へ弁当を売ったことから惣菜の店になったオカズヤ。昔ながらの木のショーケースに、海老天、のり巻き、いなり寿司、のりチキン、魚のカツが並び、好きな品を指して箱に詰めてもらう。朝6時に開き、人気の品は昼前に売り切れる。持ち帰り専門で、ヒロ湾のほとりで広げる朝ご飯や昼の弁当にちょうどよい。
+
+- **一皿**: 海老天（えび天＝開いた海老にたっぷり衣をつけて揚げた、この店いちばんの人気品）
 - **営業時間**: 火〜土 6:00〜12:00
-- **定休日**: 日曜・月曜
+- **定休日**: 月曜・日曜
 - **住所**: 784 Kilauea Ave, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 公式サイトが現行のメニューと営業時間を掲げて稼働しており、口コミ集計も二〇二六年九月更新で営業中としていたため現役と判断した。
+- **予約**: 不要 — [公式サイト](https://www.kawamotostore.com/)
+- **選定理由**: 戦後まもなく八百屋の弁当から始まり、二代目の家族が木のケースごと受け継いだヒロのオカズヤ。海老天やのり巻きを一品ずつ選んで箱に詰める楽しさと、朝早くに並んで手に入れる弁当に、日系移民の町の朝の暮らしがそのまま残っている。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kawamoto%20Store%20784%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.kawamotostore.com/) / [公式メニューページ](https://www.kawamotostore.com/menu)
+- **参照元**: [公式サイト](https://www.kawamotostore.com/) / [HAWAIʻI Magazine（店の歴史）](https://www.hawaiimagazine.com/this-mom-and-pop-shop-is-known-for-building-better-bentos/)
 
-### 16. Kum Yo's Okazuya（カムヨズ・オカズヤ）
-
-@@IMG:north_america/usa/img/hilo/kum-yos-okazuya.jpg@@
-
-`地元密着`
-
-ヒロ大学に近いカウィリ通りの小さな惣菜店。オカズヤの形を取りながら、キムチ、チャプチェ、カルビなど韓国の総菜を中心に並べ、弁当に詰めて売る。平日の朝八時から昼一時までという短い営業で、近隣の職場の昼食を支えている。
-
-- **一皿**: 韓国風ミックス弁当（カルビやチャプチェなどを白飯に添えた弁当）
-- **営業時間**: 月〜金 8:00〜13:00
-- **定休日**: 土曜・日曜
-- **住所**: 399 E Kawili St, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 公式の注文サイトが現行のメニューを掲げ、口コミ集計も二〇二六年九月更新で営業中と記載していたため、現役の店として採用した。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kum%20Yo%27s%20Okazuya%20399%20E%20Kawili%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式注文サイト（NetWaiter）](https://kumyosokazuya.netwaiter.com/) / [Yelp（2026年9月更新）](https://www.yelp.com/biz/kum-yos-okazuya-hilo)
-
-### 17. Naung Mai Thai Kitchen（ナウンマイ・タイキッチン）
-
-@@IMG:north_america/usa/img/hilo/naung-mai-thai.jpg@@
-
-`地元密着` `ブログ推薦`
-
-キラウエア通りの入口にある十数席のタイ料理店。パパイヤサラダやグリーンカレーに、プナ地区で採れた野菜やハーブを使う。辛さを細かく指定でき、地元客が昼夜を問わず立ち寄る。ダウンタウン散策の途中に寄りやすい立地。
-
-- **一皿**: グリーンカレー（ココナッツミルクと青唐辛子で煮込むタイのカレー）
-- **営業時間**: 月火木〜日 11:00〜20:00
-- **定休日**: 水曜
-- **住所**: 86 Kilauea Ave, Hilo, HI 96720
-- **予約**: 要確認
-- **選定理由**: ビッグアイランド・ガイドが現行の店として紹介し、口コミ集計も二〇二六年六月更新で営業中と記載していたため、現役と判断して採用した。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Naung%20Mai%20Thai%20Kitchen%2086%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Big Island Guide](https://bigislandguide.com/naung-mai-thai-kitchen) / [Yelp（2026年6月更新）](https://www.yelp.com/biz/naung-mai-thai-kitchen-hilo)
-
-### 18. New Chiang Mai Thai Cuisine（ニュー・チェンマイ・タイ・キュイジーヌ）
-
-@@IMG:north_america/usa/img/hilo/new-chiang-mai.jpg@@
-
-`地元密着` `口コミ突出`
-
-ダウンタウンのカラカウア通りで二〇〇七年から続くタイ料理店。パッタイやソムタムのほか、季節の島野菜を使う日替わりも出す。店内は落ち着いた設えで、夜は酒の品書きも厚く、地元客と旅行者が半々で席を埋めている。
-
-- **一皿**: パッタイ（タマリンドの甘酸っぱいたれで炒めたタイの米麺）
-- **営業時間**: 月〜木 11:00〜20:30、金土 11:00〜21:00、日 16:30〜21:00
-- **定休日**: 無休（要確認）
-- **住所**: 110 Kalakaua St, Hilo, HI 96720
-- **予約**: 可
-- **選定理由**: 公式サイトに二〇二六年二月十一日付の飲料メニュー画像が掲載されており、直近まで更新が続いていることから営業を確認できたため。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=New%20Chiang%20Mai%20Thai%20Cuisine%20110%20Kalakaua%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.ncmhilo.com/) / [公式メニュー紹介](https://www.ncmhilo.com/about)
-
-### 19. Hilo Rice Noodle Soup（ヒロ・ライス・ヌードル・スープ）
-
-@@IMG:north_america/usa/img/hilo/hilo-rice-noodle-soup.jpg@@
-
-`地元密着` `ブログ推薦`
-
-キノオレ通り沿いの目立たない一角にあるベトナム・中華の店。牛骨を長時間煮出したフォーが看板で、揚げ春巻きや海鮮炒飯も人気。観光案内にはあまり載らないが、雨の多いヒロで温かい汁物を求める地元客がよく通っている。
-
-- **一皿**: フォー（牛骨スープに平たい米麺と薄切り肉を合わせたベトナムの麺）
-- **営業時間**: 月〜金 10:00〜20:30、土 10:00〜14:00
-- **定休日**: 日曜
-- **住所**: 1990 Kinoole St, Hilo, HI 96720
-- **予約**: 不可
-- **選定理由**: 配達サイトに現行メニューが掲載され、口コミ集計も二〇二六年八月更新で営業中と記載。公式サイトがないため営業時間は変動しうる点に注意。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hilo%20Rice%20Noodle%20Soup%201990%20Kinoole%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Postmates（現行メニュー）](https://postmates.com/store/hilo-rice-noodle-soup/TELT5Ti2T26hqKXVpibHPA) / [Yelp（2026年8月更新）](https://www.yelp.com/biz/hilo-rice-noodle-soup-restaurant-hilo)
-
-## ファーム・トゥ・テーブル
-
-### 20. Moon and Turtle（ムーン・アンド・タートル）
+### 11. Moon and Turtle（ムーン・アンド・タートル）
 
 @@IMG:north_america/usa/img/hilo/moon-and-turtle.jpg@@
 
-`口コミ突出` `地元密着` `ブログ推薦`
+`ブログ推薦`
 
-ダウンタウンの角にある席数の少ない店。ロイ・ヤマグチのもとで修業したマーク・ポマスキが、島の牧場・農家・漁師から届く食材でその日の献立を組む。魚介が中心で、黒板の内容は毎日変わる。人気が高く予約が要る。
+ダウンタウンの角にある席数の少ない店。ヒロ出身の料理人マーク・ポマスキが2013年に妻ソニらと開き、島の漁師や農家から届く魚と野菜でその日の献立を組む。キアヴェの薪で燻した醤油をかける刺身や、ハマクア産きのこのリゾットが定番で、皿は取り分けて楽しむ形。ソニが作るカクテルも人気で、週末は1週間前の予約がすすめられる。
 
-- **一皿**: 本日の魚介（ヒロ港に揚がった魚を仕立てる、日替わりの一皿）
-- **営業時間**: 火〜土 17:30〜21:00（変動あり）
-- **定休日**: 日曜・月曜
+- **一皿**: スモーキー・サシミ（地元のマグロなどの刺身に、キアヴェの薪で燻した醤油と唐辛子水、オリーブ油をかけた一皿）
+- **営業時間**: 火〜土 17:30〜21:00
+- **定休日**: 月曜・日曜
 - **住所**: 51 Kalakaua St, Hilo, HI 96720
-- **予約**: 要確認
-- **選定理由**: 口コミ集計サイトが二〇二六年九月更新で営業中とし、写真投稿も八百件超と多い。公式サイトが常時稼働ではないため予約は電話での確認を勧める。
+- **予約**: 推奨
+- **選定理由**: 島の漁港に揚がった魚を、燻した醤油や唐辛子水で驚くほど奥行きのある味に仕立てる。献立は入荷しだいで毎日変わり、小さな店内で料理人と言葉を交わしながら皿を分け合う、ヒロの夜いちばんの楽しみになる店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Moon%20and%20Turtle%2051%20Kalakaua%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Yelp（2026年9月更新）](https://www.yelp.com/biz/moon-and-turtle-hilo-2) / [公式Facebook](https://www.facebook.com/moonandturtle/)
+- **参照元**: [Facebook（店の発信）](https://www.facebook.com/moonandturtle) / [Honolulu Magazine](https://www.honolulumagazine.com/?p=283411) / [The Adventurist Magazine](https://www.theadventuristmagazine.com/city-guides/the-west/hawaii/moon-and-turtle-restaurant-hilo-big-island) / [Hawaii Island MidWeek](https://www.hawaiiislandmidweek.com/moon-turtle/)
 
-### 21. Hilo Bay Cafe（ヒロ・ベイ・カフェ）
+### 12. The Booch Bar（ザ・ブーチ・バー）
+
+@@IMG:north_america/usa/img/hilo/the-booch-bar.jpg@@
+
+@@IMG:north_america/usa/img/hilo/the-booch-bar_exterior.jpg@@
+
+`ブログ推薦`
+
+キアヴェ通りの古いパシフィック・ビル1階にあるカフェ。ケラ・コスグレイヴとブレンダン・ロバーツが2013年にコンブチャ（発酵茶）の小さなバーから始め、旧コンシャス・カルチャー・カフェを経て今の店名になった。10種類以上の自家製コンブチャを樽から注ぎ、菜食中心の朝食やタコスを出す。奥のレインボー・ルームでは夕方から生演奏もある。
+
+- **一皿**: ケラズ・プラッター（キムチ・スクランブルエッグ・カシューのクリームチーズ・アボカドを野菜の上に盛った朝食の皿）
+- **営業時間**: 月〜土 8:00〜21:00／日 8:00〜20:00
+- **定休日**: 無休
+- **住所**: 110 Keawe St, Hilo, HI 96720
+- **予約**: 不要
+- **選定理由**: 樽から注ぐ10種類以上の自家製コンブチャと、キムチやカシューのクリームを合わせた菜食の朝食が、ヒロらしい土の香りのする朝をつくる。気さくな店員と素朴な空気に包まれ、旅の朝ごはんにも昼の一休みにも寄りたくなる店。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=The%20Booch%20Bar%20110%20Keawe%20St%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [店のサイト（応答なし）](https://theboochbarhilo.com/) / [Big Island Now（2026年4月）](https://bigislandnow.com/?p=430274) / [Big Island Now（2014年8月）](https://bigislandnow.com/?p=109576)
+
+### 13. Cafe Pesto Hilo Bay（カフェ・ペスト・ヒロ・ベイ）
+
+@@IMG:north_america/usa/img/hilo/cafe-pesto-hilo-bay.jpg@@
+
+@@IMG:north_america/usa/img/hilo/cafe-pesto-hilo-bay_exterior.jpg@@
+
+`口コミ件数上位`
+
+ヒロ湾前の旧S.ハタ・ビルディング（1912年築）に入るレストラン。オヒアの薪で焼く窯焼きピザが名物で、カルアポーク（蒸し焼きにした豚肉）と焼きパイナップルをのせたルアウなど島の食材を使う。高い天井とオープンキッチンの店内で、ハマクア産マッシュルームや地魚の料理、サフランリゾットも選べる。
+
+- **一皿**: ルアウ・ピザ（Luau）＝じっくり火を通したカルアポーク、焼きパイナップル、スモークモッツァレラ、玉ねぎをマリナーラソースにのせた、薪窯焼きの1人用ピザ
+- **営業時間**: 毎日 11:00〜20:30
+- **定休日**: 無休
+- **住所**: 308 Kamehameha Ave #101, Hilo, HI 96720
+- **予約**: 可 — [公式サイト](https://www.cafepesto.com/) ／ [予約サイト](https://www.yelp.com/rez/cafe-pesto-hilo-bay-hilo-3)
+- **選定理由**: 地震や津波を越えて残った20世紀初頭の建物で、薪窯で焼くピザと、島の農家・牧場・漁師の食材を使った料理を味わえる。昼から夜まで通しで開いており、ダウンタウン散策の合間に寄りやすい。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cafe%20Pesto%20Hilo%20Bay%20308%20Kamehameha%20Ave%20%23101%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト（トップ）](https://www.cafepesto.com/) / [公式サイト（About us）](https://www.cafepesto.com/about-us) / [公式サイト（Menu）](https://www.cafepesto.com/menu) / [公式サイト（Contact）](https://www.cafepesto.com/contact)
+
+### 14. Jackie Rey's Ohana Grill Hilo（ジャッキー・レイズ・オハナ・グリル・ヒロ）
+
+@@IMG:north_america/usa/img/hilo/jackie-reys-ohana-grill-hilo.jpg@@
+
+`口コミ件数上位`
+
+1907年築の歴史的建物カイコドー・ビルディングに入るグリル。かつての銀行の金庫と、150年前の英国製バーカウンターが店内に残る。水揚げされたばかりの地魚、ステーキ、バーガー、パスタが並び、アヒポケタワー（生のマグロとアボカドを重ねた一皿）や、モチコ（もち米粉）をまとわせた本日の魚が主菜になる。
+
+- **一皿**: アヒポケタワー（Ahi Poke Tower）＝生のマグロ、アボカド、トマト、パパイヤを重ね、揚げたワンタンの細切りを添えた一皿
+- **営業時間**: 月 11:30〜20:30／火 15:00〜20:30／水〜金 11:30〜20:30／土〜日 15:00〜20:30
+- **定休日**: 無休
+- **住所**: 64 Keawe St, Hilo, HI 96720
+- **予約**: 可 — [公式サイト](https://www.jackiereyshilo.com/) ／ [予約サイト](https://resy.com/cities/hlo/jackie-reys-ohana-grill-hilo)
+- **選定理由**: 銀行だった頃の金庫と重厚なバーが残る空間で、冷凍せずに店で切り身にする地魚と、上質なステーキを楽しめる。火曜のロブスターテイル、木曜のイタリアン3品コースなど曜日替わりの特別料理があり、15〜17時はハッピーアワーの小皿も頼める。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Jackie%20Rey%27s%20Ohana%20Grill%20Hilo%2064%20Keawe%20St%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [公式サイト（トップ）](https://www.jackiereyshilo.com/) / [公式サイト（Our Story）](https://www.jackiereyshilo.com/our-story) / [公式サイト（Dinner Menu）](https://www.jackiereyshilo.com/dinner-menu) / [公式サイト（Lunch Menu）](https://www.jackiereyshilo.com/lunch-menu) / [公式サイト（Happy Hour）](https://www.jackiereyshilo.com/happy-hour-menu)
+
+### 15. Hilo Bay Cafe（ヒロ・ベイ・カフェ）
 
 @@IMG:north_america/usa/img/hilo/hilo-bay-cafe.jpg@@
 
-`口コミ突出` `地元密着`
+`口コミ件数上位`
 
-ワイアケアのリヒワイ通り、湾に面して建つ現代アメリカ料理の店。島の農家と契約し、季節の野菜や地元の魚を使う。昼はサンドやサラダ、夜はコース仕立ての皿とカクテルが並び、水辺の眺めとともにゆっくり食べられる。
+ヒロ湾の岸に建ち、屋根付きのラナイ（テラス席）から海とマウナケア、ヒロの旧市街を見渡せる。地元の新鮮な食材を軸にした現代的な料理の店で、巻き寿司や刺身のちらし丼から、ハマクア産マッシュルームのポットパイ、牛ショートリブの煮込み、ホタテのリゾットまで幅が広い。昼と夜の二部制である。
 
-- **一皿**: キャッチ・オブ・ザ・デイ（島近海の魚を季節の付け合わせで仕立てる一皿）
+- **一皿**: ハマクア・マッシュルーム・ポットパイ＝イエローカレー風味の野菜の具をパイ生地で覆って焼いた一皿。サラダが付き、鶏肉を足せる
 - **営業時間**: 火〜土 11:00〜14:30・17:00〜20:30
-- **定休日**: 日曜・月曜
+- **定休日**: 月曜・日曜
 - **住所**: 123 Lihiwai St, Hilo, HI 96720
-- **予約**: 可 — [予約サイト](https://www.opentable.com/r/hilo-bay-cafe)
-- **選定理由**: 公式サイトが二〇二五年十二月更新の表示を持ち、現行の営業時間と予約・持ち帰りの案内を掲げているため、営業を確認できた。
+- **予約**: 推奨 — [公式サイト](https://hilobaycafe.com/) ／ [予約サイト](https://tables.toasttab.com/restaurants/8de1cae8-cb6a-4e4e-bce8-0e618eef0d79/findTime)
+- **選定理由**: リリウオカラニ庭園とココナッツ・アイランドの隣にあり、散策と食事を組み合わせやすい。湾を望む席で、島の生産者の食材を使った寿司と洋食を同じ卓で頼める。気取らない雰囲気で、持ち帰りにも対応する。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hilo%20Bay%20Cafe%20123%20Lihiwai%20St%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://hilobaycafe.com/) / [OpenTable 予約ページ](https://www.opentable.com/r/hilo-bay-cafe)
+- **参照元**: [公式サイト（トップ）](https://hilobaycafe.com/) / [公式サイト（About）](https://hilobaycafe.com/about/) / [公式サイト（Contact Us）](https://hilobaycafe.com/contact/) / [公式サイト（Menus）](https://hilobaycafe.com/menus/) / [公式ディナーメニュー（PDF）](https://hilobaycafe.com/wp-content/uploads/2026/11/dinner-merged-1.pdf)
 
-### 22. Ponds Hilo（ポンズ・ヒロ）
+## スイーツ・かき氷
 
-@@IMG:north_america/usa/img/hilo/ponds-hilo.jpg@@
+### 16. Two Ladies Kitchen（トゥー・レディース・キッチン）
 
-`地元密着` `子連れ歓迎`
+@@IMG:north_america/usa/img/hilo/two-ladies-kitchen.jpg@@
 
-ワイアケア池のほとりに建つ歴史的建物のレストラン。島の農産物と地元の魚を使い、ハワイ料理からアメリカ料理まで幅広く出す。水辺の眺めと生演奏が名物で、席数が多く家族連れにも向く。雨のヒロでも落ち着いて過ごせる。
+`ブログ推薦`
 
-- **一皿**: フレッシュ・カツ（島の魚や豚を衣揚げにして供する、地元向けの一皿）
-- **営業時間**: 月・木〜日 11:00〜21:00
-- **定休日**: 火曜・水曜
-- **住所**: 135 Kalanianaole Ave, Hilo, HI 96720
-- **予約**: 可
-- **選定理由**: 公式フェイスブックが更新を続け、口コミ集計も二〇二六年四月更新で営業中と記載していたため、現役の店として採用した。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ponds%20Hilo%20135%20Kalanianaole%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式Facebook](https://www.facebook.com/pondshilohawaii/) / [Yelp（2026年4月更新）](https://www.yelp.com/biz/ponds-hilo-hilo)
+キラウエア通りの小さな店先に、毎日店で手づくりする餅と饅頭が二十種類以上並ぶ。一九九六年に日系の女性たちが始め、いまは長年働いてきた職人二人が受け継いでいる。看板は丸ごとの苺を粒あんと餅で包んだ苺大福で、売り切れやすいので前日までに電話で予約しておくと確実。生の果物入りは日持ちしないので、買ったらその日のうちに食べたい。
 
-### 23. Cafe Pesto Hilo Bay（カフェ・ペスト・ヒロベイ）
-
-@@IMG:north_america/usa/img/hilo/cafe-pesto.jpg@@
-
-`口コミ突出` `地元密着` `子連れ歓迎`
-
-ベイフロントの歴史的建築に入る店。島で採れた野菜やハーブ、地元の魚を石窯ピザやパスタ、リゾットに仕立てる。ハワイ産の素材を早くから取り入れた草分けで、旅行者にも地元客にも長く支持される。窓からヒロ湾を望む。
-
-- **一皿**: 石窯ピザ（島の野菜やハワイ産チーズを載せ、薪の窯で焼くピザ）
-- **営業時間**: 毎日 11:00〜20:30
-- **定休日**: 無休（要確認）
-- **住所**: 308 Kamehameha Ave #101, Hilo, HI 96720
-- **予約**: 可
-- **選定理由**: 公式サイトが二〇二五年更新の表示を持ち、トースト社の公式注文ページも現行で稼働しているため営業を確認できた。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cafe%20Pesto%20Hilo%20Bay%20308%20Kamehameha%20Ave%20%23101%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [公式サイト](https://www.cafepesto.com/hilo-bay) / [公式オンライン注文（Toast）](https://order.toasttab.com/online/cafe-pesto-hilo-bay-308-kamehameha-ave)
+- **一皿**: ストロベリー餅＝大粒の生の苺を手でつぶした粒あんで包み、薄く柔らかな餅でくるんだ苺大福
+- **営業時間**: 火〜土 10:00〜16:00
+- **定休日**: 月曜・日曜
+- **住所**: 274 Kilauea Ave, Hilo, HI 96720
+- **予約**: 推奨
+- **選定理由**: 毎朝つく柔らかな餅が身上の、ヒロを代表する餅菓子の小店。丸ごとの苺を粒あんと薄い餅で包んだ苺大福は、果汁があふれる作りたてをその日のうちに味わう一品で、島の果物やブラウニー入りの変わり餅を詰め合わせて選ぶ楽しみもある。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Two%20Ladies%20Kitchen%20274%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
+- **参照元**: [Hawaii Magazine（2024）](https://www.hawaiimagazine.com/you-cant-miss-this-popular-mochi-shop-in-hilo/) / [Hawaii News Now（2025）](https://www.hawaiinewsnow.com/2025/04/21/heart-this-hilo-mochi-shop-passion-tradition-hold-true/)
