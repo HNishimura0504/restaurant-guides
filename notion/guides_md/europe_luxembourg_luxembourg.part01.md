@@ -41,6 +41,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/um-dierfgen.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/um-dierfgen_exterior.jpg@@
+
 `老舗・歴史` `地元密着`
 
 コート・デシュにある50年続く郷土料理店。Kniddelen（団子）やWäinzoossis（ワイン腸詰）、Judd mat Gaardebounenまで首都で最も幅広くルクセンブルク料理を出す一軒で、木を多用した温かな二階建ての店内で地元客に長く愛される。
@@ -52,11 +54,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が「50年間客を魅了する郷土料理店」と紹介し、KACHEN誌も首都の郷土料理筆頭に挙げる定番店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Um%20Dierfgen%204-6%2C%20C%C3%B4te%20d%27Eich%2C%20L-1450%20Luxembourg)
-- **参照元**: [公式サイト](http://www.umdierfgen.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-um-dierfgen-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: Visit Luxembourg の店舗ページ（外観） / 参照元: [公式サイト](http://www.umdierfgen.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-um-dierfgen-luxembourg)
 
 ### 2. Mousel's Cantine（ムーゼルス・カンティーン）
 
 @@IMG:europe/luxembourg/img/luxembourg/mousels-cantine.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/mousels-cantine_exterior.jpg@@
 
 `老舗・歴史` `地元密着`
 
@@ -69,11 +73,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: 公式サイトが1825年創業を掲げ、KACHEN誌も「Judd mat GaardebounenやBouneschluppを出す一世紀超の名店」と評価する。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Mousel%27s%20Cantine%2046%2C%20Mont%C3%A9e%20de%20Clausen%2C%20L-1343%20Luxembourg)
-- **参照元**: [公式サイト](https://www.mouselscantine.lu/) / [KACHEN(郷土料理ガイド)](http://kachen.lu/en/luxembourgish-cuisine/)
+- **参照元**: 外観写真: Wikimedia Commons / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.mouselscantine.lu/) / [KACHEN(郷土料理ガイド)](http://kachen.lu/en/luxembourgish-cuisine/)
 
 ### 3. Restaurant Sieweburen（ズィーヴェビューレン）
 
 @@IMG:europe/luxembourg/img/luxembourg/sieweburen.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/sieweburen_exterior.jpg@@
 
 `地元密着` `子連れ歓迎`
 
@@ -86,7 +92,7 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: 公式サイト(著作権表記2026年)とVisit Luxembourg公式がともに現行営業を確認、郷土料理と大テラス・遊具を明記する。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Restaurant%20Sieweburen%2036%2C%20Rue%20des%20Septfontaines%2C%20L-2534%20Luxembourg)
-- **参照元**: [公式サイト](http://www.sieweburen.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-sieweburen-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.sieweburen.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-sieweburen-luxembourg)
 
 ### 4. De Feierwon（デ・ファイエルヴォン）
 
@@ -109,6 +115,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/bouneweger-stuff.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/bouneweger-stuff_exterior.jpg@@
+
 `地元密着` `子連れ歓迎`
 
 下町ボヌヴォワに根づくカフェ兼バー兼食堂。シェフのMichael Prosperi率いる厨房が地元食材で日替わりの自家製料理を朝から晩まで出し、週末ブランチと日当たりの良いテラスが人気。犬連れ・子連れも歓迎の陽気な地元の居場所。
@@ -120,7 +128,7 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 要確認
 - **選定理由**: 公式サイトが週末ブランチと地元食材の自家製料理、人気テラスを掲げて現行営業を示し、ボヌヴォワの日常に溶け込む地元の居場所と自認している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Bouneweger%20Stuff%201%2C%20Rue%20du%20Cimeti%C3%A8re%2C%20L-1338%20Luxembourg)
-- **参照元**: [公式サイト](https://www.bounewegerstuff.lu/)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.bounewegerstuff.lu/)
 
 ### 6. Hollerecher Stuff（ホレレッシャー・シュトゥフ）
 
@@ -162,6 +170,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/mosconi.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/mosconi_exterior.jpg@@
+
 `口コミ突出` `老舗・歴史`
 
 旧市街グルントのアルゼット川沿いに佇むミシュラン1つ星イタリアン。シェフIlario Mosconiが故郷イタリアの伝統を繊細な現代性で磨き上げ、妻Simonettaが優雅にもてなす。落ち着いた上質な空間で味わう記念日向けの一軒。
@@ -173,7 +183,7 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: ミシュランガイド2026がルクセンブルク市内の1つ星に掲載し、公式サイトも星付きイタリアンとして2026年9月時点の営業時間とともに現行営業を示している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Mosconi%2013%2C%20Rue%20M%C3%BCnster%2C%20L-2160%20Luxembourg)
-- **参照元**: [公式サイト](https://www.mosconi.lu/) / [ミシュランガイド2026](https://guide.michelin.com/us/en/luxembourg/luxembourg/restaurant/mosconi)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.mosconi.lu/) / [ミシュランガイド2026](https://guide.michelin.com/us/en/luxembourg/luxembourg/restaurant/mosconi)
 
 ### 9. Ryôdô（リョウドウ）
 
@@ -196,6 +206,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/lavilla-camille-julien.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/lavilla-camille-julien_exterior.jpg@@
+
 `口コミ突出`
 
 プルフェルミュールのヴィラを舞台にしたミシュラン1つ星。ロブション、ロワゾー、デュカスらの元で研鑽したシェフJulien Lucasが、ルクセンブルクのテロワールをフランス料理の技で昇華させる。2020年開業の記念日向けガストロノミー。
@@ -207,11 +219,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: ミシュランガイド2026が市内の1つ星に掲載し、公式サイトも火曜から土曜営業のガストロノミーとして予約導線とともに現行情報を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=La%20Villa%20de%20Camille%20et%20Julien%205%2C%20Rue%20de%20Pulvermuhl%2C%20L-2090%20Luxembourg)
-- **参照元**: [公式サイト](https://www.lavilla.lu/en/) / [ミシュランガイド2026](https://guide.michelin.com/us/en/luxembourg/luxembourg/restaurant/la-villa-de-camille-et-julien)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.lavilla.lu/en/) / [ミシュランガイド2026](https://guide.michelin.com/us/en/luxembourg/luxembourg/restaurant/la-villa-de-camille-et-julien)
 
 ### 11. Le Lys（ル・リス）
 
 @@IMG:europe/luxembourg/img/luxembourg/le-lys.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/le-lys_exterior.jpg@@
 
 `口コミ突出`
 
@@ -224,7 +238,7 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: ミシュランガイド2026が新規1つ星として掲載、Visit Luxembourg公式も「近年星を得た新しい美食の住所」と紹介する。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Le%20Lys%201%2C%20Avenue%20Marie-Th%C3%A9r%C3%A8se%2C%20L-2132%20Luxembourg)
-- **参照元**: [公式サイト(Villa Pétrusse)](https://www.villapetrusse.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-le-lys)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト(Villa Pétrusse)](https://www.villapetrusse.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-le-lys)
 
 ### 12. Grünewald Chef's Table（グリューネヴァルト・シェフズ・テーブル）
 
@@ -264,6 +278,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/le-sud.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/le-sud_exterior.jpg@@
+
 `口コミ突出`
 
 クラウゼンのアルゼット川畔、旧ムーゼル醸造所を活かした5層の建物に入る美食店。500年の醸造の歴史を宿す絶景の立地で、フランスとルクセンブルクを融合した料理を出す。最上階のルーフトップバーからは旧市街を一望できる。
@@ -275,11 +291,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: 公式サイト(2026年表記)がクラウゼンの美食店として現行営業を示し、Visit Luxembourg公式にも掲載される定番の眺望レストラン。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Le%20Sud%208%2C%20Rives%20de%20Clausen%2C%20L-2165%20Luxembourg)
-- **参照元**: [公式サイト](https://www.le-sud.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-le-sud-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.le-sud.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-le-sud-luxembourg)
 
 ### 34. Les Jardins d'Anaïs（レ・ジャルダン・ダナイス）
 
 @@IMG:europe/luxembourg/img/luxembourg/les-jardins-danais.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/les-jardins-danais_exterior.jpg@@
 
 `地元密着`
 
@@ -292,7 +310,7 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が地元生産者と組む季節のガストロノミーとして紹介し、公式サイトも予約導線とともに現行営業を示す。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Les%20Jardins%20d%27Ana%C3%AFs%202%2C%20Place%20Ste.%20Cun%C3%A9gonde%2C%20L-1367%20Luxembourg)
-- **参照元**: [公式サイト](http://www.jardinsdanais.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-les-jardins-d-anais)
+- **参照元**: 外観写真: Wikimedia Commons / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.jardinsdanais.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-les-jardins-d-anais)
 
 ## ブラッスリー・ビストロ
 
@@ -317,6 +335,8 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 
 @@IMG:europe/luxembourg/img/luxembourg/le-grand-cafe.jpg@@
 
+@@IMG:europe/luxembourg/img/luxembourg/le-grand-cafe_exterior.jpg@@
+
 `口コミ突出`
 
 プラス・ダルムの中心にある肉料理のブラッスリー。オーガニック炭を使う独自の焼き技で肉を主役にし、カルパッチョやサラダ、バーガー、魚介や焼き魚も揃う。ソムリエ厳選のワインとともに終日通し営業で楽しめる賑わいの店。
@@ -328,11 +348,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式が炭火焼きの肉ブラッスリーとして紹介し、2026年9月時点の通し営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Le%20Grand%20Caf%C3%A9%20by%20Red%20Beef%2011%2C%20Place%20d%27Armes%2C%20L-1136%20Luxembourg)
-- **参照元**: [公式サイト](http://www.grandcafe-redbeef.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/le-grand-cafe)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.grandcafe-redbeef.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/le-grand-cafe)
 
 ### 17. Brasserie Mansfeld（ブラッスリー・マンスフェルド）
 
 @@IMG:europe/luxembourg/img/luxembourg/brasserie-mansfeld.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/brasserie-mansfeld_exterior.jpg@@
 
 `ブログ推薦` `地元密着`
 
@@ -345,11 +367,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 要確認
 - **選定理由**: Visit Luxembourg公式がシェフMathieu Morvanの経歴とともに現行営業を紹介、KACHEN誌もクラウゼンの川辺テラスの名店として挙げる。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Brasserie%20Mansfeld%203%2C%20Rue%20de%20la%20Tour%20Jacob%2C%20L-1831%20Luxembourg)
-- **参照元**: [公式サイト](https://www.brasserie-mansfeld.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/brasserie-mansfeld)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.brasserie-mansfeld.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/brasserie-mansfeld)
 
 ### 18. Restaurant-Rôtisserie Plëss（プレス）
 
 @@IMG:europe/luxembourg/img/luxembourg/pless.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/pless_exterior.jpg@@
 
 `口コミ突出`
 
@@ -362,11 +386,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式が中央に厨房を据えたロティスリーとして紹介し、2026年9月時点の通し営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Restaurant-R%C3%B4tisserie%20Pl%C3%ABss%2018%2C%20Place%20d%27Armes%2C%20L-1136%20Luxembourg)
-- **参照元**: [公式サイト](http://www.hotel-leplacedarmes.com) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-pless-luxembourg)
+- **参照元**: 外観写真: Visit Luxembourg / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://www.hotel-leplacedarmes.com) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-pless-luxembourg)
 
 ### 19. Um Plateau（ウム・プラトー）
 
 @@IMG:europe/luxembourg/img/luxembourg/um-plateau.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/um-plateau_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -379,11 +405,13 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: Gault&Millauが鮪のタタキを称賛しKACHEN誌も世界を巡る料理と評価、Visit Luxembourg公式も現行営業を掲載する人気店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Um%20Plateau%206%2C%20Plateau%20Altm%C3%BCnster%2C%20L-1123%20Luxembourg)
-- **参照元**: [公式サイト](http://umplateau.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-um-plateau)
+- **参照元**: 外観写真: Paperjam / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](http://umplateau.lu/) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-um-plateau)
 
 ### 20. SixSeven（シックスセブン）
 
 @@IMG:europe/luxembourg/img/luxembourg/sixseven.jpg@@
+
+@@IMG:europe/luxembourg/img/luxembourg/sixseven_exterior.jpg@@
 
 `口コミ突出`
 
@@ -396,38 +424,4 @@ EUROPE / LUXEMBOURG・ルクセンブルク市 🇱🇺
 - **予約**: 可
 - **選定理由**: Visit Luxembourg公式がラファイエット屋上のルーフトップ店として紹介し、2026年9月時点の営業時間を掲載している。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=SixSeven%20Boulevard%20Royal%20/%20Grand-Rue%2C%20L-1660%20Luxembourg)
-- **参照元**: [公式サイト](https://www.restaurantsixseven.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-sixseven)
-
-### 21. Bouillon Batignolles（ブイヨン・バティニョール）
-
-@@IMG:europe/luxembourg/img/luxembourg/bouillon-batignolles.jpg@@
-
-`口コミ突出`
-
-パリ発祥の大衆食堂「ブイヨン」のルクセンブルク第一号店。1900年代に生まれたブラッスリーの原型らしく、丁寧に作った素朴な料理を手頃な価格で出す。ホレリッヒの複合空間Le CÔME à la MAISONの隣に構え、昼夜とも気軽に使える。
-
-- **一皿**: Œuf mayonnaise & plats de bouillon（卵マヨなど大衆ブイヨンの定番）
-- **営業時間**: 11:45〜14:00／18:45〜21:30
-- **定休日**: 無休
-- **住所**: 1, Rue Nicolas van Werveke, L-2725 Luxembourg
-- **予約**: 可
-- **選定理由**: Visit Luxembourg公式がパリのブイヨン第一号店として開業を紹介し、2026年9月時点の営業時間を掲載している。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Bouillon%20Batignolles%201%2C%20Rue%20Nicolas%20van%20Werveke%2C%20L-2725%20Luxembourg)
-- **参照元**: [公式サイト](https://bouillon-batignolles.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/bouillon-batignolles-luxembourg)
-
-### 22. Le Café de Paris（ル・カフェ・ド・パリ）
-
-@@IMG:europe/luxembourg/img/luxembourg/le-cafe-de-paris.jpg@@
-
-`地元密着`
-
-プラス・ダルムに面した親しみやすいフレンチ・ビストロ。季節の食材を軸にしたカルトで、タパスをつまみながら良質なワインとテロワールの名物を楽しめる。天気の良い日はテラス席も。中心部で肩肘張らずに使える一軒。
-
-- **一皿**: Tapas & spécialités du terroir（タパスとテロワールの名物皿）
-- **営業時間**: 10:00〜22:00
-- **定休日**: 無休
-- **住所**: 18, Place d'Armes, L-1136 Luxembourg
-- **予約**: 可
-- **選定理由**: Visit Luxembourg公式が季節料理のフレンチ・ビストロとして紹介し、2026年9月時点の通し営業時間を掲載している。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Le%20Caf%C3%A9%20de%20Paris%2018%2C%20Place%20d%27Armes%2C%20L-1136%20Luxembourg)
-- **参照元**: [公式サイト](http://www.hotel-leplacedarmes.com) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/le-cafe-de-paris)
+- **参照元**: 外観写真: 公式サイト / 写真: 公式サイト・掲載記事 / 参照元: [公式サイト](https://www.restaurantsixseven.lu) / [Visit Luxembourg](https://www.visitluxembourg.com/gastronomy/restaurant-brasserie-sixseven)
