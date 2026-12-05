@@ -1,6 +1,6 @@
 USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 
-ハワイ島の東海岸、ヒロは雨と緑に恵まれた島の行政の中心で、日系移民が築いた古い商店街がいまも残る町。復員兵が開いたロコモコの食堂、百年を越える魚市場のポケ、苺を包んだ餅菓子、池の上の席で食べるステーキまで、「Googleマップの口コミ件数が地域の上位5%」「個人ブロガー3人以上がぜひ訪れたいと勧める」「創業80年以上」のどれかを満たす店だけを選んだ17軒。
+ハワイ島の東海岸、ヒロは雨と緑に恵まれた島の行政の中心で、日系移民が築いた古い商店街がいまも残る町。復員兵が開いたロコモコの食堂、百年を越える魚市場のポケ、苺を包んだ餅菓子、池の上の席で食べるステーキ、工場の売店で買うクッキーやタロチップスまで、「Googleマップの口コミ件数が地域の上位5%」「個人ブロガー3人以上がぜひ訪れたいと勧める」「創業80年以上」のどれかを満たす店だけを選んだ21軒。
 
 > 2026年12月調査 / 営業時間は変動あり・訪問前にマップで最終確認を
 
@@ -22,13 +22,19 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 
 @@IMG:north_america/usa/img/hilo/_map.jpg@@
 
-@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17@@
+@@MAPTOC:1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21@@
 
-**旧市街拡大 ケアヴェ通り・カメハメハ通り・マモ通り**
+**ヒロ市街 旧市街・キラウエア通り・バニヤン・ドライブ・ケアウカハ**
 
 @@IMG:north_america/usa/img/hilo/_map2.jpg@@
 
-@@MAPTOC:3,11,12,13,14,16,17@@
+@@MAPTOC:1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,20@@
+
+**旧市街拡大 ケアヴェ通り・カメハメハ通り・マモ通り**
+
+@@IMG:north_america/usa/img/hilo/_map3.jpg@@
+
+@@MAPTOC:3,12,13,14,15,17,18@@
 
 > ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors ／ この画像のピンはタップできません。各店の位置はカード内の「地図」リンク（Googleマップ）から開いてください。
 
@@ -161,9 +167,28 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kuhio%20Grille%2080%20Pauahi%20St%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [公式サイト](https://www.kuhiogrille.com/) / [公式サイト（営業時間）](https://www.kuhiogrille.com/hours-and-directions/) / [Hawaii Tribune-Herald（2020年の移転記事）](https://www.hawaiitribune-herald.com/2020/06/25/hawaii-news/kuhio-grille-liko-lehua-relocating/) / [Honolulu Star-Advertiser（2020年）](https://www.staradvertiser.com/2020/06/28/dining-out/kuhio-grille-2/) / [Honolulu Magazine（カイムキ店の記事）](https://www.honolulumagazine.com/kuhio-grilles-1-pound-lau-lau-is-now-in-kaimuki/)
 
+### 8. Hirano Store（ヒラノ・ストア）
+
+@@IMG:north_america/usa/img/hilo/hirano-store.jpg@@
+
+@@IMG:north_america/usa/img/hilo/hirano-store_exterior.jpg@@
+
+`老舗・歴史` `隣接地域`
+
+1918年に静岡出身のヒラノ夫妻が開いた雑貨店で、店の調理場で朝食やサンドイッチ、プレートランチ（ご飯におかずを盛り合わせた定食）を出す。名物は一から仕込むチリ（ひき肉の辛い煮込み）。牛ひき肉にポルトガルソーセージ、ベーコン、ハラペーニョを合わせ、オリーブの酸味を効かせてご飯と食べる。
+
+- **一皿**: チリ＝牛ひき肉、ポルトガルソーセージ、ベーコン、ハラペーニョを煮込み、オリーブを加えたこの店だけの味。ご飯にかけて食べる
+- **営業時間**: 月〜金 6:00〜18:00／土〜日 7:00〜18:00
+- **定休日**: 無休
+- **住所**: 18-2455 Volcano Rd, Mountain View, HI 96771
+- **予約**: 不要
+- **選定理由**: マウンテンビューと火山の間でただ一軒の雑貨店で、火山へ向かう途中の腹ごしらえにちょうどよい。缶詰のチリに手を加え続けて生まれた一杯は、オリーブの酸味がほかにない後味を残す。店先のテーブルには近所の人が集まる。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hirano%20Store%2018-2455%20Volcano%20Rd%2C%20Mountain%20View%2C%20HI%2096771)
+- **参照元**: [Hawaii Tribune-Herald（2018-02-16）](https://www.hawaiitribune-herald.com/2018/02/16/hawaii-news/hirano-store-celebrates-a-century-of-goods-community-and-flying-chili-bowls/) / [Honolulu Magazine（2022-11-30 再掲）](https://www.honolulumagazine.com/?p=422559) / [Ke Ola Magazine（2012年9–10月号）](https://keolamagazine.com/hawaii-island/h2012-5/glenwoods-hirano-store/)
+
 ## 海の幸・ポケ
 
-### 8. Suisan Fish Market（スイサン・フィッシュマーケット）
+### 9. Suisan Fish Market（スイサン・フィッシュマーケット）
 
 @@IMG:north_america/usa/img/hilo/suisan-fish-market.jpg@@
 
@@ -180,7 +205,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Suisan%20Fish%20Market%2093%20Lihiwai%20St%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [Suisan 社（魚市場の営業時間）](https://www.suisan.com/our-services/fish-market/) / [Suisan 社（沿革）](https://www.suisan.com/history-of-suisan-co-ltd/)
 
-### 9. The Seaside Restaurant & Aqua Farm（シーサイド・レストラン＆アクアファーム）
+### 10. The Seaside Restaurant & Aqua Farm（シーサイド・レストラン＆アクアファーム）
 
 @@IMG:north_america/usa/img/hilo/seaside-restaurant-aqua-farm.jpg@@
 
@@ -201,7 +226,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 
 ## 日本の味・島の食材の料理
 
-### 10. Kawamoto Store（カワモト・ストア）
+### 11. Kawamoto Store（カワモト・ストア）
 
 @@IMG:north_america/usa/img/hilo/kawamoto-store.jpg@@
 
@@ -220,7 +245,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kawamoto%20Store%20784%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [公式サイト](https://www.kawamotostore.com/) / [HAWAIʻI Magazine（店の歴史）](https://www.hawaiimagazine.com/this-mom-and-pop-shop-is-known-for-building-better-bentos/)
 
-### 11. Moon and Turtle（ムーン・アンド・タートル）
+### 12. Moon and Turtle（ムーン・アンド・タートル）
 
 @@IMG:north_america/usa/img/hilo/moon-and-turtle.jpg@@
 
@@ -237,7 +262,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Moon%20and%20Turtle%2051%20Kalakaua%20St%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [Facebook（店の発信）](https://www.facebook.com/moonandturtle) / [Honolulu Magazine](https://www.honolulumagazine.com/?p=283411) / [The Adventurist Magazine](https://www.theadventuristmagazine.com/city-guides/the-west/hawaii/moon-and-turtle-restaurant-hilo-big-island) / [Hawaii Island MidWeek](https://www.hawaiiislandmidweek.com/moon-turtle/)
 
-### 12. The Booch Bar（ザ・ブーチ・バー）
+### 13. The Booch Bar（ザ・ブーチ・バー）
 
 @@IMG:north_america/usa/img/hilo/the-booch-bar.jpg@@
 
@@ -256,7 +281,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=The%20Booch%20Bar%20110%20Keawe%20St%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [店のサイト（応答なし）](https://theboochbarhilo.com/) / [Big Island Now（2026年4月）](https://bigislandnow.com/?p=430274) / [Big Island Now（2014年8月）](https://bigislandnow.com/?p=109576)
 
-### 13. Cafe Pesto Hilo Bay（カフェ・ペスト・ヒロ・ベイ）
+### 14. Cafe Pesto Hilo Bay（カフェ・ペスト・ヒロ・ベイ）
 
 @@IMG:north_america/usa/img/hilo/cafe-pesto-hilo-bay.jpg@@
 
@@ -275,7 +300,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cafe%20Pesto%20Hilo%20Bay%20308%20Kamehameha%20Ave%20%23101%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [公式サイト（トップ）](https://www.cafepesto.com/) / [公式サイト（About us）](https://www.cafepesto.com/about-us) / [公式サイト（Menu）](https://www.cafepesto.com/menu) / [公式サイト（Contact）](https://www.cafepesto.com/contact)
 
-### 14. Jackie Rey's Ohana Grill Hilo（ジャッキー・レイズ・オハナ・グリル・ヒロ）
+### 15. Jackie Rey's Ohana Grill Hilo（ジャッキー・レイズ・オハナ・グリル・ヒロ）
 
 @@IMG:north_america/usa/img/hilo/jackie-reys-ohana-grill-hilo.jpg@@
 
@@ -292,7 +317,7 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Jackie%20Rey%27s%20Ohana%20Grill%20Hilo%2064%20Keawe%20St%2C%20Hilo%2C%20HI%2096720)
 - **参照元**: [公式サイト（トップ）](https://www.jackiereyshilo.com/) / [公式サイト（Our Story）](https://www.jackiereyshilo.com/our-story) / [公式サイト（Dinner Menu）](https://www.jackiereyshilo.com/dinner-menu) / [公式サイト（Lunch Menu）](https://www.jackiereyshilo.com/lunch-menu) / [公式サイト（Happy Hour）](https://www.jackiereyshilo.com/happy-hour-menu)
 
-### 15. Hilo Bay Cafe（ヒロ・ベイ・カフェ）
+### 16. Hilo Bay Cafe（ヒロ・ベイ・カフェ）
 
 @@IMG:north_america/usa/img/hilo/hilo-bay-cafe.jpg@@
 
@@ -310,20 +335,3 @@ USA / HAWAII・ハワイ島(ヒロ) 🇺🇸
 - **参照元**: [公式サイト（トップ）](https://hilobaycafe.com/) / [公式サイト（About）](https://hilobaycafe.com/about/) / [公式サイト（Contact Us）](https://hilobaycafe.com/contact/) / [公式サイト（Menus）](https://hilobaycafe.com/menus/) / [公式ディナーメニュー（PDF）](https://hilobaycafe.com/wp-content/uploads/2026/11/dinner-merged-1.pdf)
 
 ## スイーツ・かき氷
-
-### 16. Two Ladies Kitchen（トゥー・レディース・キッチン）
-
-@@IMG:north_america/usa/img/hilo/two-ladies-kitchen.jpg@@
-
-`ブログ推薦`
-
-キラウエア通りの小さな店先に、毎日店で手づくりする餅と饅頭が二十種類以上並ぶ。一九九六年に日系の女性たちが始め、いまは長年働いてきた職人二人が受け継いでいる。看板は丸ごとの苺を粒あんと餅で包んだ苺大福で、売り切れやすいので前日までに電話で予約しておくと確実。生の果物入りは日持ちしないので、買ったらその日のうちに食べたい。
-
-- **一皿**: ストロベリー餅＝大粒の生の苺を手でつぶした粒あんで包み、薄く柔らかな餅でくるんだ苺大福
-- **営業時間**: 火〜土 10:00〜16:00
-- **定休日**: 月曜・日曜
-- **住所**: 274 Kilauea Ave, Hilo, HI 96720
-- **予約**: 推奨
-- **選定理由**: 毎朝つく柔らかな餅が身上の、ヒロを代表する餅菓子の小店。丸ごとの苺を粒あんと薄い餅で包んだ苺大福は、果汁があふれる作りたてをその日のうちに味わう一品で、島の果物やブラウニー入りの変わり餅を詰め合わせて選ぶ楽しみもある。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Two%20Ladies%20Kitchen%20274%20Kilauea%20Ave%2C%20Hilo%2C%20HI%2096720)
-- **参照元**: [Hawaii Magazine（2024）](https://www.hawaiimagazine.com/you-cant-miss-this-popular-mochi-shop-in-hilo/) / [Hawaii News Now（2025）](https://www.hawaiinewsnow.com/2025/04/21/heart-this-hilo-mochi-shop-passion-tradition-hold-true/)
