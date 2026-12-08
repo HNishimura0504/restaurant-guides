@@ -118,8 +118,10 @@
 | 熊本県 | 八代市 | 45 | [japan/kumamoto/](japan/kumamoto/) |
 | 大分県 | 大分市 | 50 | [japan/oita/](japan/oita/) |
 | 大分県 | 別府市 | 46 | [japan/oita/](japan/oita/) |
+| 宮崎県 | 宮崎市 | 51 | [japan/miyazaki/](japan/miyazaki/) |
+| 宮崎県 | 都城市 | 44 | [japan/miyazaki/](japan/miyazaki/) |
 
-小計 90冊 / 5004店
+小計 92冊 / 5099店
 
 ## 欧州
 
