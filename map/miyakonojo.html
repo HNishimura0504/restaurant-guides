@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>都城 の食べ歩き地図</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { color-scheme: light; --ink:#16150f; --ink2:#52514e; --line:#dcdbd4; --bg:#fcfcfb; --acc:#8a2b16; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--acc)}
+  .bar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .bar h1{font-size:15px;margin:0;font-weight:600}
+  .bar .n{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+  .bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff}
+  /* `touch-action:manipulation` ＝ **ダブルタップでページが拡大するのを止める**。
+     付けないと、2回目のタップがブラウザの拡大に食われて絞り込みが働かない端末がある。 */
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation}
+  .chip[aria-pressed="false"]{opacity:.35}
+  .chip b{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sw{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  .vleg{margin:0;padding:5px 12px;font-size:12px;color:#52514e;display:flex;flex-wrap:wrap;gap:3px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .vleg b{font-weight:600;margin-left:2px}
+  #map,#list{position:absolute;inset:0}
+  #list{overflow:auto;display:none;background:var(--bg)}
+  .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+       box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35);font-size:14px}
+  .leaflet-popup-content{margin:10px 12px;width:250px!important}
+  .pop h3{margin:0 0 2px;font-size:15px}
+  .pop .cat{font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .pop .dish{margin:0 0 8px}
+  .pop figure{margin:0}
+  .pop .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .pop img{width:100%;height:132px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+  .pop figcaption{font-size:11px;color:var(--ink2);margin-top:2px}
+  .pop .links{margin:0}
+  .pop .links a{margin-right:10px;font-size:12px}
+  .lhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:2}
+  .lhead input{font:inherit;width:100%;max-width:420px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px}
+  .toc a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+  .toc a:hover{text-decoration:underline}
+  .toc b{font-weight:400;color:#8b8a85;font-variant-numeric:tabular-nums}
+  .grp{padding:0 12px}
+  .grp h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line);
+          display:flex;align-items:center;gap:6px;scroll-margin-top:64px}
+  .grp h2 b{font-weight:400;color:var(--ink2);font-size:12px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  td.nm{font-weight:600;white-space:nowrap}
+  td.ac{white-space:nowrap;text-align:right}
+  td.ac a,td.ac button{font-size:12px;margin-left:8px}
+  .empty{padding:24px 12px;color:var(--ink2)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+  .wrap h2{font-size:15px;margin:26px 0 2px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:56px}
+  .wrap h3{font-size:13px;color:var(--ink2);margin:14px 0 2px;font-weight:600}
+  .lead{color:var(--ink2);margin:6px 0 0}
+  .foot{color:var(--ink2);font-size:12px;margin-top:32px}
+  ul.cities{list-style:none;margin:2px 0 0;padding:0}
+  ul.cities li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.cities .cn{font-weight:600;min-width:9em}
+  ul.cities .cc{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;min-width:5em}
+  ul.cities .cl{margin-left:auto;white-space:nowrap;font-size:12px}
+  ul.cities .cl a{margin-left:10px}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+  .bar{align-items:center}
+@media screen and (max-width:640px){
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html:not(.vm-pc) .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html:not(.vm-pc) .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.vm-pc) .bar .n{margin-left:4px}
+  html:not(.vm-pc) .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html:not(.vm-pc) .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not(.vm-pc) .chip{flex:0 0 auto}
+  html:not(.vm-pc) .leaflet-popup-content{width:min(74vw,250px)!important}
+  html:not(.vm-pc) .pop img{height:104px}
+  html:not(.vm-pc) .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html:not(.vm-pc) .grp table,html:not(.vm-pc) .grp tbody,html:not(.vm-pc) .grp tr,html:not(.vm-pc) .grp td{display:block;width:auto}
+  html:not(.vm-pc) .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html:not(.vm-pc) .grp td{border:0;padding:2px 0}
+  html:not(.vm-pc) .grp td.nm{white-space:normal;font-size:14px}
+  html:not(.vm-pc) .grp td.ac{text-align:left;margin-top:4px}
+  html:not(.vm-pc) .grp td.ac a,html:not(.vm-pc) .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html:not(.vm-pc) ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html:not(.vm-pc) ul.cities .cn{min-width:0}
+  html:not(.vm-pc) ul.cities .cl{margin-left:auto}
+  html:not(.vm-pc) .wrap{padding:12px 12px 40px}
+
+}
+@media screen{
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html.vm-phone .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html.vm-phone .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.vm-phone .bar .n{margin-left:4px}
+  html.vm-phone .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html.vm-phone .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.vm-phone .chip{flex:0 0 auto}
+  html.vm-phone .leaflet-popup-content{width:min(74vw,250px)!important}
+  html.vm-phone .pop img{height:104px}
+  html.vm-phone .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html.vm-phone .grp table,html.vm-phone .grp tbody,html.vm-phone .grp tr,html.vm-phone .grp td{display:block;width:auto}
+  html.vm-phone .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html.vm-phone .grp td{border:0;padding:2px 0}
+  html.vm-phone .grp td.nm{white-space:normal;font-size:14px}
+  html.vm-phone .grp td.ac{text-align:left;margin-top:4px}
+  html.vm-phone .grp td.ac a,html.vm-phone .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html.vm-phone ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html.vm-phone ul.cities .cn{min-width:0}
+  html.vm-phone ul.cities .cl{margin-left:auto}
+  html.vm-phone .wrap{padding:12px 12px 40px}
+
+}
+</style>
+<body style="display:flex;flex-direction:column">
+<header class="bar">
+  <button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button>
+  <h1>都城 の食べ歩き地図<span class="n">44店</span></h1>
+  <nav>
+    <button id="b-map" class="on">地図</button>
+    <button id="b-list">一覧</button>
+  </nav>
+</header>
+<div class="snavm" role="dialog" aria-label="都城 の地図 メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">都城 の地図 メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この都市</div><a href="../japan/miyazaki/miyakonojo.html"><span class="sn-e">📄</span>都城のガイド記事</a><div class="sn-s">ほかの都市</div><a href="index.html"><span class="sn-e">📖</span>都市の一覧（121都市）</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<div class="chips" id="chips"></div>
+<p id="vleg" class="vleg"></p>
+<main>
+  <div id="map"></div>
+  <div id="list"></div>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COLOR={"麺類": "#2a78d6", "和食": "#eb6834", "洋食・アジア": "#1baf7a", "カフェ・酒場": "#4a3aa7"}, CAT={"麺類": ["麺類"], "郷土料理": ["和食"], "和食": ["和食"], "寿司・海鮮": ["和食"], "ご当地名物": ["和食"], "洋食・各国料理": ["洋食・アジア"], "アジア・エスニック": ["洋食・アジア"], "カフェ・パン・スイーツ": ["カフェ・酒場"], "居酒屋・焼肉": ["カフェ・酒場"], "ビール・バー": ["カフェ・酒場"], "屋台・食べ歩き": ["カフェ・酒場"], "市場・食材店": ["カフェ・酒場"]}, VENUE={"レストラン": "🍴", "カフェ": "☕", "バー・居酒屋・パブ": "🍺", "食材の店": "🥩", "ベーカリー・パティスリー": "🥐", "食べ歩き": "🍢"}, DATA=[{"i": 0, "n": "焼肉みひろ 牟田町店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.727407, "lng": 131.062027, "d": "Cセット（サーロイン・上カルビ・上ロース・ホルモン・レバー・焼野菜・キムチ・ご飯・ワカメスープ・バニラアイスの2人前セット）、厳選・希少部位ステーキ（その日の希少部位を厚切りで焼く）、至極の炙り和牛ユッケ（和牛を炙って卵黄と合わせる）", "a": "宮崎県都城市牟田町18-3", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%81%BF%E3%81%B2%E3%82%8D%20%E7%89%9F%E7%94%B0%E7%94%BA%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA18-3", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-mihiro-mutamachi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-mihiro-mutamachi.jpg", "ext": ""}, {"i": 1, "n": "焼肉 福寿園", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.758192, "lng": 131.085999, "d": "国産黒毛和牛極上ロース（霜降りのロースを一人前で）、福寿園ホルモン盛り（本日の厳選ホルモン3種盛り）、大皿盛り（牛ロース・中落ちカルビ・豚バラ・ホルモン・鶏もも・焼き野菜の4〜5名向け）", "a": "宮崎県都城市都北町5819-3", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20%E7%A6%8F%E5%AF%BF%E5%9C%92%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5819-3", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-fukujuen", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-fukujuen.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-fukujuen_exterior.jpg"}, {"i": 2, "n": "囲炉裏焼肉 牛華 都城店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.725718, "lng": 131.035767, "d": "極上ネギ包みタン（極上タンに特製ネギ塩を包んで炭火で焼く）、黒シャリの炙り牛トロ握り3貫（牛トロを炙り、黒い酢飯で握る）、特選和牛ハラミ（横隔膜の厚切り）", "a": "宮崎県都城市久保原町9-3-17", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9B%B2%E7%82%89%E8%A3%8F%E7%84%BC%E8%82%89%20%E7%89%9B%E8%8F%AF%20%E9%83%BD%E5%9F%8E%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B9%85%E4%BF%9D%E5%8E%9F%E7%94%BA9-3-17", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-gyuka", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-gyuka.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-gyuka_exterior.jpg"}, {"i": 3, "n": "焼肉RAI", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.718199, "lng": 131.051086, "d": "宮崎黒毛和牛スペシャル食べ放題（シャトーブリアンを含む部位を時間制で）、宮崎黒毛和牛シャトーブリアンセット（ヒレの中心部を焼肉で）、宮崎黒毛和牛カルビセット（定番のカルビをご飯・スープと）", "a": "宮崎県都城市都島町3594-2", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89RAI%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%B3%B6%E7%94%BA3594-2", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-rai", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-rai.jpg", "ext": ""}, {"i": 4, "n": "盆地のキッチン グランマ", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.768847, "lng": 131.095169, "d": "都城焼肉三昧舟盛り御膳（都城のご当地グルメ。牛・豚・鶏を舟盛りにして卓で焼く）、宮崎ブランドポーク とんかつ御膳（都城産豚ロースをソースと塩で）、宮崎牛ローストビーフ丼（宮崎牛のローストビーフを丼に）", "a": "宮崎県都城市都北町5225-1", "m": "https://www.google.com/maps/search/?api=1&query=%E7%9B%86%E5%9C%B0%E3%81%AE%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%20%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%9E%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5225-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-granma", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-granma.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-granma_exterior.jpg"}, {"i": 5, "n": "鉄板焼 都雅", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.725403, "lng": 131.064514, "d": "宮崎牛ロースステーキコース（前菜3種・サラダ・宮崎牛ロース100g・焼き野菜5種・ご飯・味噌汁・デザート・珈琲）、宮崎牛鉄板コース（ロースステーキに海老か貝柱か本日の魚料理を1つ選ぶ）、ブランド牛食べ比べコース（宮崎牛ロース70gと鹿児島黒牛70g）", "a": "宮崎県都城市中町17街区2号", "m": "https://www.google.com/maps/search/?api=1&query=%E9%89%84%E6%9D%BF%E7%84%BC%20%E9%83%BD%E9%9B%85%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA17%E8%A1%97%E5%8C%BA2%E5%8F%B7", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-miyakomiyabi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-miyakomiyabi.jpg", "ext": ""}, {"i": 6, "n": "高千穂牧場 まきばのレストラン", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.844073, "lng": 130.874881, "d": "黒毛和牛セット（宮崎産の黒毛和牛を焼肉で。ご飯・スープ付き）、ジンギスカン鍋セット（九州では珍しいドーム型の鉄板で焼く羊肉。2名から）、観音池ポーク（都城のブランド豚を焼肉で）", "a": "宮崎県都城市吉之元町5265番地103（高千穂牧場内）", "m": "https://www.google.com/maps/search/?api=1&query=%E9%AB%98%E5%8D%83%E7%A9%82%E7%89%A7%E5%A0%B4%20%E3%81%BE%E3%81%8D%E3%81%B0%E3%81%AE%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E4%B9%8B%E5%85%83%E7%94%BA5265%E7%95%AA%E5%9C%B0103%EF%BC%88%E9%AB%98%E5%8D%83%E7%A9%82%E7%89%A7%E5%A0%B4%E5%86%85%EF%BC%89", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-takachiho-bokujo", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-takachiho-bokujo.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-takachiho-bokujo_exterior.jpg"}, {"i": 7, "n": "ハンバーグステーキ＆焼肉 DiSH", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.729109, "lng": 131.125092, "d": "宮崎牛100％ミディアムハンバーグ（毎日朝挽きの宮崎牛を150gで）、厳選国産牛シンシンステーキセット（赤身のシンシンを150gまたは200gで）、宮崎牛の大トロ炙りにぎり（宮崎牛の霜降りを炙って握る1貫）", "a": "宮崎県北諸県郡三股町五本松12-11", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%8F%E3%83%B3%E3%83%90%E3%83%BC%E3%82%B0%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%EF%BC%86%E7%84%BC%E8%82%89%20DiSH%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%8C%97%E8%AB%B8%E7%9C%8C%E9%83%A1%E4%B8%89%E8%82%A1%E7%94%BA%E4%BA%94%E6%9C%AC%E6%9D%BE12-11", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-dish-mimata", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-dish-mimata.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-dish-mimata_exterior.jpg"}, {"i": 8, "n": "炭火焼 牛心 細野店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.989587, "lng": 130.970911, "d": "シャトーブリアン1人前（ヒレの中心部。精肉店ゆえの価格）、ネギ塩上タン ミルフィーユ（上タンを重ねてネギ塩で）、極盛（2～3人前の希少部位中心の大皿）", "a": "宮崎県小林市細野1339", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%20%E7%89%9B%E5%BF%83%20%E7%B4%B0%E9%87%8E%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%B0%8F%E6%9E%97%E5%B8%82%E7%B4%B0%E9%87%8E1339", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-niku-gyushin-hosono", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-niku-gyushin-hosono.jpg", "ext": ""}, {"i": 9, "n": "都城 たしろ屋", "c": ["和食"], "v": "レストラン", "lat": 31.725149, "lng": 131.064926, "d": "朝挽き鶏さしみ（その日の朝に処理した鶏のむね・ももを刺身で）／赤鶏の炭火焼（秘伝のタレに漬けた赤鶏を各卓の七輪で焼く）／若鶏のチキン南蛮（揚げた鶏に甘酢とタルタル）", "a": "宮崎県都城市中町16-22 マルヨコブリッジビル 2F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%20%E3%81%9F%E3%81%97%E3%82%8D%E5%B1%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA16-22%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E3%83%93%E3%83%AB%202F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-tashiroya", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-tashiroya.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-tashiroya_exterior.jpg"}, {"i": 10, "n": "とり乃屋", "c": ["和食"], "v": "食材の店", "lat": 31.726042, "lng": 131.060883, "d": "もも塩焼き（鶏ももを炭火で焼いた看板料理。鉄皿で提供）／もも味噌焼き（同じもも肉を味噌だれで）／ももタタキ（表面だけ炙ったもも肉）", "a": "宮崎県都城市牟田町6-7-1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E4%B9%83%E5%B1%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA6-7-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-torinoya", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-torinoya.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-torinoya_exterior.jpg"}, {"i": 11, "n": "地頭鶏 げん", "c": ["和食"], "v": "レストラン", "lat": 31.735167, "lng": 131.073685, "d": "ももの塩焼き（地頭鶏のもも肉の炭火塩焼き）／たたき2色盛り（むねともものたたきを盛り合わせ）／地鶏専門店の鶏づくし鍋（2人前より・前日までに要予約）", "a": "宮崎県都城市栄町19-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E9%A0%AD%E9%B6%8F%20%E3%81%92%E3%82%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA19-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-jitokko-gen", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-jitokko-gen.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-jitokko-gen_exterior.jpg"}, {"i": 12, "n": "地鶏居酒屋 神楽", "c": ["和食"], "v": "バー・居酒屋・パブ", "lat": 31.726166, "lng": 131.060928, "d": "みやざき地頭鶏炭火焼（県の銘柄鶏を炭火で焼いたもの。一人前）／地頭鶏さしみ盛（地頭鶏の刺身の盛り合わせ。一人前）／チキン南蛮", "a": "宮崎県都城市牟田町6-6 コーポリブ1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E9%B6%8F%E5%B1%85%E9%85%92%E5%B1%8B%20%E7%A5%9E%E6%A5%BD%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA6-6%20%E3%82%B3%E3%83%BC%E3%83%9D%E3%83%AA%E3%83%961F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-kagura", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-kagura.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-kagura_exterior.jpg"}, {"i": 13, "n": "あぶり七輪 しせん", "c": ["和食"], "v": "レストラン", "lat": 31.735317, "lng": 131.074829, "d": "朝どれ宮崎地鶏の鳥刺し2点盛り（むね刺しとたたきの2種）／宮崎地鶏一本焼き（地鶏を豪快に焼いて食べやすく切り分けたもの。一人前）／宮崎赤鶏もも【秘伝たれ】（たれに漬けた赤鶏のももを七輪で）", "a": "宮崎県都城市栄町7-11 宝ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%82%E3%81%B6%E3%82%8A%E4%B8%83%E8%BC%AA%20%E3%81%97%E3%81%9B%E3%82%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA7-11%20%E5%AE%9D%E3%83%93%E3%83%AB1F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-shisen", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-shisen.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-shisen_exterior.jpg"}, {"i": 14, "n": "備長炭炭火やきとり恵屋 都北店", "c": ["和食"], "v": "レストラン", "lat": 31.761967, "lng": 131.089874, "d": "名物恵屋手羽唐揚げ（手羽先の唐揚げ。1本・5本・20本から選べて持ち帰りも可）／やきとり（備長炭で焼く1本110円の定番串）／炭火もも焼き（宮崎の郷土料理の鶏もも炭火焼）", "a": "宮崎県都城市都北町5713番地", "m": "https://www.google.com/maps/search/?api=1&query=%E5%82%99%E9%95%B7%E7%82%AD%E7%82%AD%E7%81%AB%E3%82%84%E3%81%8D%E3%81%A8%E3%82%8A%E6%81%B5%E5%B1%8B%20%E9%83%BD%E5%8C%97%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5713%E7%95%AA%E5%9C%B0", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-megumiya-tohoku", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-megumiya-tohoku.jpg", "ext": ""}, {"i": 15, "n": "とり善", "c": ["和食"], "v": "食べ歩き", "lat": 31.726343, "lng": 131.061462, "d": "厳選 赤鶏たたき（宮崎赤鶏のたたき）／こだわりのとり善からあげ 白（しお）（塩味の唐揚げ。味を選べる）／自慢の手作りチキン南蛮", "a": "宮崎県都城市牟田町10-16", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E5%96%84%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA10-16", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-torizen", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-torizen.jpg", "ext": ""}, {"i": 16, "n": "都城焼き鳥「我が家」", "c": ["和食"], "v": "食材の店", "lat": 31.725878, "lng": 131.061539, "d": "10本おまかせ（キャベツ付）（その日のおすすめを10本。キャベツが付く）／コラーゲンたっぷり皿なんこつ（軟骨を皿で出す一品）／オリジナルささみ串4本セット（わさびマヨ・しそ巻き・照り焼きマヨなどから4本）", "a": "宮崎県都城市牟田町7-5 13ビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%E7%84%BC%E3%81%8D%E9%B3%A5%E3%80%8C%E6%88%91%E3%81%8C%E5%AE%B6%E3%80%8D%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA7-5%2013%E3%83%93%E3%83%AB1F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-wagaya", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-wagaya.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-wagaya_exterior.jpg"}, {"i": 17, "n": "焼鳥とおばんざい 花かるた", "c": ["和食"], "v": "レストラン", "lat": 31.736624, "lng": 131.073868, "d": "宮崎赤鶏もも炭火焼（宮崎赤鶏のもも肉を炭火で）／【直送】霧島鶏せせり炭火焼（首まわりの肉の炭火焼）／宮崎チキン南蛮", "a": "宮崎県都城市栄町4434-2", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E9%B3%A5%E3%81%A8%E3%81%8A%E3%81%B0%E3%82%93%E3%81%96%E3%81%84%20%E8%8A%B1%E3%81%8B%E3%82%8B%E3%81%9F%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA4434-2", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-tori-hanakaruta", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-hanakaruta.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-tori-hanakaruta_exterior.jpg"}, {"i": 18, "n": "ろばた焼　明石", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.735914, "lng": 131.073318, "d": "がね（さつまいも・ニラ・人参を合わせて揚げる都城の郷土料理のかき揚げ）／宮崎地頭鶏の炭火焼（朝どれの県産地頭鶏を炭火で焼いたもの）／本日の刺身（都城・日南の市場から仕入れた日替わりの盛り合わせ）", "a": "宮崎県都城市栄町22-2", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%8D%E3%81%B0%E3%81%9F%E7%84%BC%E3%80%80%E6%98%8E%E7%9F%B3%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA22-2", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-akashi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-akashi.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-akashi_exterior.jpg"}, {"i": 19, "n": "酒場劇場 五右衛門", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.73484, "lng": 131.074753, "d": "宮崎赤鶏のたたき（朝引きの赤鶏をさっと炙ったもの）／備長炭の串焼き（手打ちで刺して焼く。三冠王はねぎま・もも・はつの盛り合わせ）／鉄板宮崎餃子（鉄板で供する餃子）", "a": "宮崎県都城市栄町17-1", "m": "https://www.google.com/maps/search/?api=1&query=%E9%85%92%E5%A0%B4%E5%8A%87%E5%A0%B4%20%E4%BA%94%E5%8F%B3%E8%A1%9B%E9%96%80%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA17-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-goemon", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-goemon.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-goemon_exterior.jpg"}, {"i": 20, "n": "創作料理 魚や", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.728739, "lng": 131.092194, "d": "本日のお刺身盛り合わせ（朝どれの魚で、種類は日替わり）／旬の魚あら炊き（野菜をたっぷり合わせて炊いたあら炊き）／魚や生春巻（ベトナムソースを添えた一品）", "a": "宮崎県都城市広原町9-11", "m": "https://www.google.com/maps/search/?api=1&query=%E5%89%B5%E4%BD%9C%E6%96%99%E7%90%86%20%E9%AD%9A%E3%82%84%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA9-11", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-sakanaya", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-sakanaya.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-sakanaya_exterior.jpg"}, {"i": 21, "n": "食楽", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.735203, "lng": 131.075516, "d": "鶏刺し5種盛り（もも・むね・ささみ・砂ずり・レバーの5部位）／炙り馬刺し（馬肉の表面を炙った一品）／赤鶏の炭火焼き（宮崎の郷土料理。ハーフもある）", "a": "宮崎県都城市栄町8-4-1", "m": "https://www.google.com/maps/search/?api=1&query=%E9%A3%9F%E6%A5%BD%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA8-4-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-shokuraku", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-shokuraku.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-shokuraku_exterior.jpg"}, {"i": 22, "n": "都城 ひだか", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.745291, "lng": 131.082489, "d": "夜の懐石（旬の食材を使った和食のコース。5,500円・7,700円・11,000円の3本立て）／あん肝奈良漬け（酒の肴向けの一品）／一夜干し（イカ、メヒカリ昆布、アジ）", "a": "宮崎県都城市祝吉2-4-12", "m": "https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%20%E3%81%B2%E3%81%A0%E3%81%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%A5%9D%E5%90%892-4-12", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-hidaka", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-hidaka.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-hidaka_exterior.jpg"}, {"i": 23, "n": "ごはん日和", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.734854, "lng": 131.069641, "d": "鯵鯵定食（九州産の鯵を、フライと刺身の両方で出す）／大将のきまぐれ海鮮丼（その日に仕入れた海鮮をのせる）／チキン南蛮（自家製タルタル。2倍盛・3倍盛もある）", "a": "宮崎県都城市平江町14-6", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%94%E3%81%AF%E3%82%93%E6%97%A5%E5%92%8C%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%B9%B3%E6%B1%9F%E7%94%BA14-6", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-gohanbiyori", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-gohanbiyori.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-gohanbiyori_exterior.jpg"}, {"i": 24, "n": "鍋屋燗", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.726055, "lng": 131.063156, "d": "和牛上モツ鍋（カツオ出汁の効いた醤油味。もやし・にら・キャベツ・揚げ・豆腐入り）／黒毛和牛のすき焼き・しゃぶしゃぶ（5等級の黒毛和牛の赤身を使う）／鳥のタタキ（鍋が煮えるまでの一品）", "a": "宮崎県都城市中町2-1", "m": "https://www.google.com/maps/search/?api=1&query=%E9%8D%8B%E5%B1%8B%E7%87%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA2-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-nabeyakan", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-nabeyakan.jpg", "ext": ""}, {"i": 25, "n": "寅", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.72677, "lng": 131.062912, "d": "寅おでん（おまかせの3種・5種・7種盛り。軟骨が1個入る。持ち帰り可）／本日のお刺身（1人前から頼める）／あん肝ポン酢（濃厚なあん肝をポン酢で）", "a": "宮崎県都城市牟田町11-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AF%85%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA11-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-tora", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-tora.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-tora_exterior.jpg"}, {"i": 26, "n": "いざかや彩色", "c": ["居酒屋・焼肉"], "v": "食材の店", "lat": 31.728008, "lng": 131.080872, "d": "お刺身の盛り合わせ（産地直送の日替わり）／とろとろチーズの玉子焼（地鶏の卵で焼き、中にチーズを入れる）／チキン南蛮（自家製タルタルソース）", "a": "宮崎県都城市花繰町1-1-2", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%81%96%E3%81%8B%E3%82%84%E5%BD%A9%E8%89%B2%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E8%8A%B1%E7%B9%B0%E7%94%BA1-1-2", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-izakaya-saijiki", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-saijiki.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-izakaya-saijiki_exterior.jpg"}, {"i": 27, "n": "スヌープ 都北店", "c": ["麺類"], "v": "レストラン", "lat": 31.764353, "lng": 131.09024, "d": "トマラー（鶏ガラと完熟有機トマトのスープに自家製豆乳麺を合わせた基本の一杯）／チーズラーメン（トマトスープに専用の濃厚チーズをたっぷり削りかける看板メニュー）／スヌポン水餃子（自家製調味料スヌポンを添えた水餃子）", "a": "宮崎県都城市都北町5573", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%83%8C%E3%83%BC%E3%83%97%20%E9%83%BD%E5%8C%97%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5573", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-snooup-tohoku", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-snooup-tohoku.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-snooup-tohoku_exterior.jpg"}, {"i": 28, "n": "博多あか星 本店", "c": ["麺類"], "v": "レストラン", "lat": 31.726891, "lng": 131.092819, "d": "らーめん（豚骨のみを炊いたスープに細麺、特製あかダレの辛味を合わせる基本の一杯）／味玉らーめん（半熟の味玉をのせた人気メニュー）／餃子（5個・10個。サイドの定番）", "a": "宮崎県都城市広原町15-10-3", "m": "https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E3%81%82%E3%81%8B%E6%98%9F%20%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA15-10-3", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-hakata-akaboshi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-hakata-akaboshi.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-hakata-akaboshi_exterior.jpg"}, {"i": 29, "n": "ラーメンときどき酒場 雷田 川東店", "c": ["麺類"], "v": "レストラン", "lat": 31.749077, "lng": 131.079651, "d": "煮干しラーメン（国産煮干しと朝締め丸鶏を別炊きしたスープに全粒粉麺、玉ネギとユズの薬味）／霧島辛麺（辛味を利かせた一杯）／海老ワンタンらーめん（海老のワンタンを浮かべた一杯）", "a": "宮崎県都城市上川東4丁目5999-10", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%81%A8%E3%81%8D%E3%81%A9%E3%81%8D%E9%85%92%E5%A0%B4%20%E9%9B%B7%E7%94%B0%20%E5%B7%9D%E6%9D%B1%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%8A%E5%B7%9D%E6%9D%B14%E4%B8%81%E7%9B%AE5999-10", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-raiden-kawahigashi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-raiden-kawahigashi.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-raiden-kawahigashi_exterior.jpg"}, {"i": 30, "n": "がまこう庵", "c": ["麺類"], "v": "レストラン", "lat": 31.847521, "lng": 130.900438, "d": "二味そば（温かいかけと冷たいざるを一度に味わう組み合わせ。かけを田舎そばに替えられる）／田舎そば（麺が太く、ぶつぶつと切れる南九州ならではの素朴なそば）／地頭鶏そば（山田町の養鶏農家が育てたみやざき地頭鶏の炭火焼きをのせる）", "a": "宮崎県都城市吉之元町5186", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8C%E3%81%BE%E3%81%93%E3%81%86%E5%BA%B5%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E4%B9%8B%E5%85%83%E7%94%BA5186", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-gamakoan", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-gamakoan.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-gamakoan_exterior.jpg"}, {"i": 31, "n": "きっちょううどん 都城吉尾店", "c": ["麺類"], "v": "レストラン", "lat": 31.75502, "lng": 131.079697, "d": "並うどん（いりこだしと麺とネギだけの基本の一杯）／スペシャルうどん（えび天・天ぷら・天かす・たまごをのせた一杯）／レタス巻き（レタス・えび・マヨネーズの巻き寿司。うどんのお供）", "a": "宮崎県都城市吉尾町791-1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8D%E3%81%A3%E3%81%A1%E3%82%87%E3%81%86%E3%81%86%E3%81%A9%E3%82%93%20%E9%83%BD%E5%9F%8E%E5%90%89%E5%B0%BE%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E5%B0%BE%E7%94%BA791-1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-kicchou-yoshio", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-kicchou-yoshio.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-kicchou-yoshio_exterior.jpg"}, {"i": 32, "n": "ドギとトリ。～肉うどんそれから焼き鳥～", "c": ["麺類"], "v": "レストラン", "lat": 31.735685, "lng": 131.096237, "d": "どきどきうどん（スネ・ハラミ・サガリを大きめに切った牛肉をのせた肉うどん）／肉肉うどん（肉を大盛りにした肉うどん）／串焼き（炭火で焼く鶏と豚バラの串）", "a": "宮崎県都城市早水町18号6番1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%89%E3%82%AE%E3%81%A8%E3%83%88%E3%83%AA%E3%80%82%EF%BD%9E%E8%82%89%E3%81%86%E3%81%A9%E3%82%93%E3%81%9D%E3%82%8C%E3%81%8B%E3%82%89%E7%84%BC%E3%81%8D%E9%B3%A5%EF%BD%9E%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%97%A9%E6%B0%B4%E7%94%BA18%E5%8F%B76%E7%95%AA1", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-dogi-to-tori", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-dogi-to-tori.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-dogi-to-tori_exterior.jpg"}, {"i": 33, "n": "ぎょうざの丸岡 中町店", "c": ["麺類"], "v": "レストラン", "lat": 31.726095, "lng": 131.063446, "d": "ぎょうざ（豚肉・キャベツ・ニンニク・ネギがすべて国内産の冷蔵生餃子。40個入・50個入）／しょうが入りぎょうざ（ニンニク不使用、国産しょうがとキャベツの甘み）／ぎょうざのたれ 日向夏（宮崎県産日向夏の果汁入り）", "a": "宮崎県都城市中町3-5", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8E%E3%82%87%E3%81%86%E3%81%96%E3%81%AE%E4%B8%B8%E5%B2%A1%20%E4%B8%AD%E7%94%BA%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA3-5", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-gyoza-maruoka-nakamachi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-gyoza-maruoka-nakamachi.jpg", "ext": ""}, {"i": 34, "n": "慶珉 えびの本店", "c": ["麺類"], "v": "レストラン", "lat": 32.046444, "lng": 130.766144, "d": "野菜ぎょうざ（肉を使わず国産野菜だけを包む、創業以来の名物。6個とハーフがある）／慶珉らーめん（国産豚骨の野菜入りあっさりとんこつに自家製生麺）／ピリピリらーめん（初級から特上級・いやがらせまで辛さを選ぶ一杯）", "a": "宮崎県えびの市大字向江943", "m": "https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E7%8F%89%20%E3%81%88%E3%81%B3%E3%81%AE%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E3%81%88%E3%81%B3%E3%81%AE%E5%B8%82%E5%A4%A7%E5%AD%97%E5%90%91%E6%B1%9F943", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-kyoumin-ebino", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-kyoumin-ebino.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-kyoumin-ebino_exterior.jpg"}, {"i": 35, "n": "中華ラーメン 味来", "c": ["麺類"], "v": "レストラン", "lat": 31.986737, "lng": 130.992964, "d": "ぷりぷり海老の塩ラーメン（海老と野菜が入ったあっさり塩味に特製ネギ油。当店人気1位）／五目醤油ラーメン（豚ロース・海老・イカ・ほうれん草を醤油あんで絡める創業当時からの味）／あんかけ焼きそば（外は香ばしく中はふんわり焼いた中華麺に具だくさんのあん。卓上の酢をかけて食べる）", "a": "宮崎県小林市水流迫648-12", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E5%91%B3%E6%9D%A5%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%B0%8F%E6%9E%97%E5%B8%82%E6%B0%B4%E6%B5%81%E8%BF%AB648-12", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-men-mirai-kobayashi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-men-mirai-kobayashi.jpg", "ext": ""}, {"i": 36, "n": "福元洋食店 都城本店", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 31.728355, "lng": 131.095062, "d": "オムビーフシチュー（とろとろのオムライスに宮崎牛のビーフシチューをかけた人気一番の品）、宮崎牛ビーフシチューハンバーグ（九州産食材のハンバーグに宮崎牛のビーフシチューを合わせた品）、都城メンチ（店主の兄が栽培する椎茸を餡に混ぜて揚げた都城本店限定のメンチカツ）", "a": "宮崎県都城市広原町4343", "m": "https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E5%85%83%E6%B4%8B%E9%A3%9F%E5%BA%97%20%E9%83%BD%E5%9F%8E%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA4343", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-fukumoto", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-fukumoto.jpg", "ext": ""}, {"i": 37, "n": "Blue Bird dining", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 31.762858, "lng": 130.985471, "d": "都城産そば粉のガレットプレート（庄内産そば粉のサラダガレットに観音池ポークの生ハムと温泉卵をのせた一皿）、窯出しクロワッサンと焼き立てパン（店内ドリンクの注文で店内飲食可、テイクアウトも可）、リハプッラ（北欧風ミートボールにブラウンソースとリンゴンベリージャム、ザワークラウトを添えた品）", "a": "宮崎県都城市関之尾町6615番地2", "m": "https://www.google.com/maps/search/?api=1&query=Blue%20Bird%20dining%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%96%A2%E4%B9%8B%E5%B0%BE%E7%94%BA6615%E7%95%AA%E5%9C%B02", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-bluebird", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-bluebird.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-bluebird_exterior.jpg"}, {"i": 38, "n": "中町フードホール", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 31.725124, "lng": 131.064697, "d": "オムライス（デミグラスソースをかけた定番。お子様ランチにも入る）、王様のチキン南蛮（宮崎県産鶏もも肉に野菜入りの南蛮酢と手づくりタルタルソースを合わせた前身の店からの看板）、ゴールドステーキ（北米産の特選牛肩ロースを鉄板で焼く150g～の品）", "a": "宮崎県都城市中町17-9 シネポートビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E7%94%BA%E3%83%95%E3%83%BC%E3%83%89%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA17-9%20%E3%82%B7%E3%83%8D%E3%83%9D%E3%83%BC%E3%83%88%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-nakamachi", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-nakamachi.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-nakamachi_exterior.jpg"}, {"i": 39, "n": "Felice（フェリーチェ）", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 31.727188, "lng": 131.06633, "d": "モンブランパンケーキ（栗ペーストをしぼり、冷たいアイスを添えた一皿）、クレームブリュレパンケーキ（1,400円）、パンケーキ《ミニソフトクリーム付》（1,050円からの定番）", "a": "宮崎県都城市中町12-25 タックルセブンビル1F", "m": "https://www.google.com/maps/search/?api=1&query=Felice%EF%BC%88%E3%83%95%E3%82%A7%E3%83%AA%E3%83%BC%E3%83%81%E3%82%A7%EF%BC%89%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA12-25%20%E3%82%BF%E3%83%83%E3%82%AF%E3%83%AB%E3%82%BB%E3%83%96%E3%83%B3%E3%83%93%E3%83%AB1F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-felice", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-felice.jpg", "ext": ""}, {"i": 40, "n": "黒髭珈琲 マルヨコブリッジ店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 31.725029, "lng": 131.065006, "d": "大人のプリン（北海道産生クリームを使い瓶に詰めたなめらかなプリン。日により白ぷりん、かぼちゃプリン、大人のティラミスなども出る）、黒髭珈琲オリジナルのシフォンケーキ（ホール／1カット／クリームサンドの3通り。1日の数に限りあり）、アイスブリュードコーヒー（専用サーバーから注ぐ泡立てたアイスコーヒー）", "a": "宮崎県都城市中町16-22 マルヨコブリッジビル1F", "m": "https://www.google.com/maps/search/?api=1&query=%E9%BB%92%E9%AB%AD%E7%8F%88%E7%90%B2%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA16-22%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E3%83%93%E3%83%AB1F", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-kurohige", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-kurohige.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-kurohige_exterior.jpg"}, {"i": 41, "n": "日本茶専門店 shop&cafe 日向時間", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 31.71719, "lng": 131.046936, "d": "お茶とお菓子のセット（その日の菓子から1つ選び、茶が付く）、季節のプレート菓子（季節で変わる上生菓子の盛り合わせに茶が付く。3種盛と5種盛）、ぜんざいのセット（内容は季節で変わり、茶が付く）", "a": "宮崎県都城市南鷹尾町3-4", "m": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E8%8C%B6%E5%B0%82%E9%96%80%E5%BA%97%20shop%26cafe%20%E6%97%A5%E5%90%91%E6%99%82%E9%96%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%8D%97%E9%B7%B9%E5%B0%BE%E7%94%BA3-4", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-hyugajikan", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-hyugajikan.jpg", "ext": ""}, {"i": 42, "n": "霧の蔵ベーカリー", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 31.74188, "lng": 131.060471, "d": "塩パン（店の一番人気）、全粒粉と麹のりんごパイ（サクサクした食感で子どもにも人気）、焼酎モロミの食パン（焼酎造りで出るモロミを使い、冷凍保存してトースターで焼き戻す食べ方を店が勧めている）", "a": "宮崎県都城市志比田町5480番地（焼酎の里 霧島ファクトリーガーデン内）", "m": "https://www.google.com/maps/search/?api=1&query=%E9%9C%A7%E3%81%AE%E8%94%B5%E3%83%99%E3%83%BC%E3%82%AB%E3%83%AA%E3%83%BC%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BF%97%E6%AF%94%E7%94%B0%E7%94%BA5480%E7%95%AA%E5%9C%B0%EF%BC%88%E7%84%BC%E9%85%8E%E3%81%AE%E9%87%8C%20%E9%9C%A7%E5%B3%B6%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E5%86%85%EF%BC%89", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-kirinokura", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-kirinokura.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-kirinokura_exterior.jpg"}, {"i": 43, "n": "菓匠蒸氣屋 都城鷹尾店", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 31.722843, "lng": 131.039459, "d": "カスタードパフェ（2階の茶房で出す）、かすたどん（スポンジでカスタードクリームを包んだ蒸氣屋の看板菓子）、勾玉最中・はにわサブレ（宮崎方面の店だけに置く品）", "a": "宮崎県都城市南鷹尾町47-13", "m": "https://www.google.com/maps/search/?api=1&query=%E8%8F%93%E5%8C%A0%E8%92%B8%E6%B0%A3%E5%B1%8B%20%E9%83%BD%E5%9F%8E%E9%B7%B9%E5%B0%BE%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%8D%97%E9%B7%B9%E5%B0%BE%E7%94%BA47-13", "u": "../japan/miyazaki/miyakonojo.html#c-miyakonojo-cafe-jokiya", "food": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-jokiya.jpg", "ext": "../japan/miyazaki/img/miyakonojo/miyakonojo-cafe-jokiya_exterior.jpg"}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- カテゴリの絞り込み（既定は全部オン） ---------------------------------
+   1店が複数カテゴリを持つ（例: ご当地名物かつビール・バー）。
+   **どちらのカテゴリで絞っても出る**ように、積ではなく和で判定する。 */
+const CATS=[];
+for(const k in CAT){ if(DATA.some(r=>r.c.includes(k))) CATS.push(k); }
+const on=new Set(CATS);
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(k=>{
+  const n=DATA.filter(r=>r.c.includes(k)).length;
+  return `<button class="chip" data-cat="${esc(k)}" aria-pressed="true" `+
+         `title="1回で切り替え / 2回続けて押すとこのカテゴリだけ">`+
+         `<span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>${esc(k)} <b>${n}</b></button>`;
+}).join('')+'<button class="chip" id="c-all" aria-pressed="true">すべて</button>';
+/* ---- 業態の凡例（ピンの絵文字。2026-09-26 ユーザー指示の6種・強い順） ---- */
+const vleg=document.getElementById('vleg');
+if(vleg) vleg.innerHTML=Object.keys(VENUE).map(v=>`<span>${VENUE[v]} ${esc(v)} <b>${DATA.filter(r=>r.v===v).length}</b></span>`).join('');
+
+/* ---- 地図 ---------------------------------------------------------------- */
+const pts=DATA.filter(r=>r.lat!=null);
+const map=L.map('map',{zoomControl:true}).setView([31.758390,131.051076],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const marks={};
+for(const r of pts){
+  const fam=CAT[r.c[0]]?CAT[r.c[0]][0]:'カフェ・酒場', gly=VENUE[r.v]||'🍴';
+  const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-14],
+    html:`<div class="pin" style="background:${COLOR[fam]}">${gly}</div>`});
+  let h=`<div class="pop"><h3>${esc(r.n)}</h3><p class="cat">${gly} ${esc(r.v||'')} ・ ${esc(r.c.join(' / '))}</p>`;
+  if(r.d) h+=`<p class="dish">${esc(r.d)}</p>`;
+  if(r.food||r.ext){
+    h+='<div class="imgs">';
+    if(r.food) h+=`<figure><img loading="lazy" src="${esc(r.food)}" alt="${esc(r.n)}の料理"><figcaption>料理</figcaption></figure>`;
+    if(r.ext) h+=`<figure><img loading="lazy" src="${esc(r.ext)}" alt="${esc(r.n)}の外観"><figcaption>外観</figcaption></figure>`;
+    h+='</div>';
+  }
+  h+=`<p class="links"><a href="${esc(r.u)}">記事で読む</a>`+
+     (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">Googleマップ</a>`:'')+'</p></div>';
+  const mk=L.marker([r.lat,r.lng],{icon:icon,title:r.n}).bindPopup(h);
+  marks[r.i]=mk;
+}
+if(pts.length) map.fitBounds(L.featureGroup(Object.values(marks)).getBounds().pad(0.05));
+
+/* ---- 一覧（カテゴリごと・目次つき・検索つき） ------------------------------- */
+const list=document.getElementById('list');
+list.innerHTML='<div class="lhead"><input id="q" type="search" placeholder="店名・一皿・住所で探す" '+
+  'autocomplete="off"><div class="toc" id="toc"></div></div><div id="grps"></div>';
+const q=document.getElementById('q'), toc=document.getElementById('toc'), grps=document.getElementById('grps');
+
+function shown(){
+  const t=q.value.trim().toLowerCase();
+  return DATA.filter(r=>{
+    if(!r.c.some(c=>on.has(c))) return false;
+    if(!t) return true;
+    return (r.n+' '+r.d+' '+r.a+' '+r.c.join(' ')).toLowerCase().includes(t);
+  });
+}
+function render(){
+  const rs=shown();
+  /* 複数カテゴリの店は**そのすべての見出しに出す**（利用者はどちらからも探すため） */
+  const parts=[], tocp=[];
+  for(const k of CATS){
+    if(!on.has(k)) continue;
+    const rows=rs.filter(r=>r.c.includes(k));
+    if(!rows.length) continue;
+    const id='g-'+CATS.indexOf(k);
+    tocp.push(`<a href="#${id}">${esc(k)} <b>${rows.length}</b></a>`);
+    parts.push(`<section class="grp"><h2 id="${id}"><span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>`+
+      `${esc(k)} <b>${rows.length}店</b></h2><table><tbody>`+
+      rows.map(r=>`<tr><td class="nm">${VENUE[r.v]||''} ${esc(r.n)}</td><td>${esc(r.d)}</td><td class="ac">`+
+        (r.lat!=null?`<button data-go="${r.i}">地図</button>`:'<span style="color:#9a9995;font-size:12px">座標なし</span>')+
+        `<a href="${esc(r.u)}">記事</a>`+
+        (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">MAP</a>`:'')+
+        `</td></tr>`).join('')+'</tbody></table></section>');
+  }
+  toc.innerHTML=tocp.join('');
+  grps.innerHTML=parts.length?parts.join(''):'<p class="empty">条件に合う店がありません。</p>';
+}
+
+/* ---- 表示の切り替えと配線 -------------------------------------------------- */
+const bMap=document.getElementById('b-map'), bList=document.getElementById('b-list');
+function view(v){
+  const m=v==='map';
+  document.getElementById('map').style.display=m?'block':'none';
+  list.style.display=m?'none':'block';
+  bMap.classList.toggle('on',m); bList.classList.toggle('on',!m);
+  if(m) map.invalidateSize();
+}
+bMap.onclick=()=>view('map'); bList.onclick=()=>view('list');
+
+function refresh(){
+  for(const r of pts){
+    const has=r.c.some(c=>on.has(c)), mk=marks[r.i];
+    if(has && !map.hasLayer(mk)) mk.addTo(map);
+    if(!has && map.hasLayer(mk)) map.removeLayer(mk);
+  }
+  render();
+}
+/* ---- 絞り込みチップの操作 --------------------------------------------------
+   1回＝そのカテゴリを足す/外す。**2回続けて押す＝そのカテゴリだけにする**
+   （ユーザー依頼 2026-09-20「地図ページのフィルタダブルタップでそれだけ選択
+   他選択解除できるようにしてくれ」）。すでにそれ1つだけなら、もう一度の
+   ダブルタップで全部に戻す（単独にした人が元へ戻る道を持てるように）。
+
+   **1回目の切り替えを打ち消してから単独にする**のが要点。打ち消さずに足し引きで
+   組み立てると、「1回目で消える → 2回目で自分だけ」の順になり、
+   **指の速さで結果が変わる**（押した順は同じなのに、間隔が空くと単に消える）。
+   `on.clear()` から組み直せば、2回目の時点の状態は間隔によらず1つに定まる。
+
+   `dblclick` を使わない理由: スマホの Safari は要素によって `dblclick` を出さず、
+   出しても `click` 2回の**後**に来るので、上の「打ち消し」が1手遅れる。
+   時刻の差（400ms）で自前に判定するほうが、PCでも端末でも同じ道を通る。 */
+let lastK=null, lastT=0, before=null;
+chips.onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.cat, t=Date.now();
+  const dbl=(k && k===lastK && t-lastT<400);
+  /* **2回で1組として数え直す**。`lastT=t` のままにすると3回目・4回目が前の組と鎖に
+     なり、同じ押し方でも間隔しだいで結果が変わる（実測＝3回目が「単独→全部戻す」を
+     引き継いで1種になった）。組が成立したら時計を捨てる。 */
+  lastK=k||null; lastT=dbl?0:t;
+  if(!dbl) before=new Set(on);   /* 組が始まる前の状態を控える（下で使う） */
+  if(dbl){
+    /* 「すでにこれ1つだけか」は、**組が始まる前**の状態で判定する。
+       いまの `on` は1回目のタップで既に動いており（単独状態なら空になっている）、
+       それを見ると「1つだけ」を取り逃す（実測＝戻す操作が効かなかった）。 */
+    const solo=(before.size===1 && before.has(k));
+    on.clear();
+    if(solo) CATS.forEach(c=>on.add(c)); else on.add(k);
+  }else if(b.id==='c-all'){
+    const all=on.size===CATS.length;
+    on.clear(); if(!all) CATS.forEach(c=>on.add(c));
+  }else{
+    on.has(k)?on.delete(k):on.add(k);
+  }
+  for(const el of chips.querySelectorAll('.chip[data-cat]'))
+    el.setAttribute('aria-pressed', on.has(el.dataset.cat)?'true':'false');
+  document.getElementById('c-all').setAttribute('aria-pressed', on.size?'true':'false');
+  refresh();
+};
+q.oninput=render;
+grps.onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  const mk=marks[b.dataset.go]; if(!mk) return;
+  view('map'); map.setView(mk.getLatLng(),17); mk.openPopup();
+};
+refresh(); view('map');
+
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+/* この都市を「直前に見た地図」として覚える（都市一覧の先頭ボタンがここへ戻る）。 */
+window.__snRemember('miyakonojo', "都城");
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+
+</script>

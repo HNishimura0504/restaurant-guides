@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>都城美食ガイド(スマホ版)</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --ink3:#8a8880;
+    --blue:#2a78d6; --blue-d:#1c5cab; --blue-ll:#eaf3fd;
+    --aqua:#1baf7a; --aqua-d:#0d6647; --aqua-ll:#e9f7f1;
+    --yellow:#eda100; --yellow-d:#8a5d00; --yellow-ll:#fdf6e7;
+    --violet:#4a3aa7; --violet-ll:#efedfa;
+    --beer:#0d366b; --red:#e34948; --line:#e4e2dc;
+    /* 2026-10-10 追加: 政令指定都市は章が6つに収まらない（岡山市=8章）。
+       既存6色と彩度・明度の系統をそろえた2色を足す。既存の冊には影響しない。 */
+    --brown:#8a5a2b; --green:#3f7d20;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  @page{size:120mm 240mm; margin:7mm 7mm 8mm;}
+  html,body{background:var(--surface); color:var(--ink);
+    font-family:"IPAPGothic","IPAGothic",sans-serif; font-size:10.5pt; line-height:1.55;}
+  h1{font-size:17pt; line-height:1.4;}
+  /* break-after だけだと「見出しの中で」改ページされる。カテゴリ名が長くて2行に
+     なった見出しがページ境界に当たると、1行目とベタ塗りの背景だけが前ページに残り、
+     2行目が次ページに落ちて丸1ページが色板になる（2026-08-25 富山で発生）。
+     見出し自体を分割禁止にして、収まらなければ丸ごと次ページへ送る。 */
+  h2{font-size:13.5pt; margin:6mm 0 3mm; padding:1.6mm 3mm; border-radius:2mm; color:#fff;
+     background:var(--blue); break-after:avoid; break-inside:avoid;}
+  h2.c-aqua{background:var(--aqua);}
+  h2.c-yellow{background:var(--yellow);}
+  h2.c-violet{background:var(--violet);}
+  h2.c-beer{background:var(--beer);}
+  h2.c-red{background:var(--red);}
+  h2.c-brown{background:var(--brown);}
+  h2.c-green{background:var(--green);}
+  p{margin-bottom:2mm;}
+  .small{font-size:8.5pt; color:var(--ink2);}
+  .tiny{font-size:7.5pt; color:var(--ink3);}
+  .cover{background:linear-gradient(150deg,#0d366b,#2a78d6); color:#fff;
+    border-radius:4mm; padding:7mm 6mm; margin-bottom:4mm;}
+  .cover .sub{font-size:9.5pt; opacity:.92; margin-top:2.5mm; line-height:1.6;}
+  .cover .meta{margin-top:3.5mm; font-size:8.5pt; opacity:.85;}
+  .card{border:1px solid var(--line); border-radius:3mm; background:#fff;
+    overflow:hidden; margin-bottom:3.5mm; break-inside:avoid;}
+  .hero{display:block; width:100%; height:68mm; object-fit:cover;}
+  /* 外観写真（2026-10-19・外観写真の欠落3度目）: 料理・店内の hero の下に、店構えを1枚添える。
+     地図のポップアップと Notion 記事は <sid>_exterior.jpg を別に拾うので、ここは PDF・ガイド本文で見せるための行。 */
+  .extfig{position:relative; margin:0;}
+  /* 【2026-11-16 ユーザー指示・恒久】外観写真は切り取らず、元の縦横比のまま貼る。
+     原文「外観写真は勝手にトリミングしないで元画像を元の縦横比のまま貼り付けてよ？」。
+     以前は height:40mm + object-fit:cover で、**縦長の写真は上下が、横長は左右が切れていた**。
+     height:auto にすると比率が保たれる。max-height は縦長の1枚でカードが伸びすぎるのを抑える
+     だけの上限で、**切り取りではない**（幅が比率どおりに縮み、object-fit:contain が念押し）。 */
+  .extfig img{display:block; width:100%; height:auto; max-height:88mm; object-fit:contain;
+    margin:0 auto; border-top:2px solid #fff;}
+  .extfig figcaption{position:absolute; left:2mm; bottom:1.5mm; background:rgba(0,0,0,.55); color:#fff; font-size:7pt; padding:.3mm 1.6mm; border-radius:1mm;}
+  .hero-pending{display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:40mm; background:repeating-linear-gradient(45deg,#f2f1ec,#f2f1ec 6px,#eceae3 6px,#eceae3 12px); color:var(--ink3); font-size:9pt; text-align:center; padding:2mm;}
+  .hero-pending span{font-size:7.3pt; margin-top:1mm; max-width:78%;}
+  .body{padding:3mm 4mm 3.5mm;}
+  .nm{font-size:12pt; font-weight:bold; line-height:1.35;}
+  .yomi{font-size:8pt; color:var(--ink3); margin-left:1mm; font-weight:normal;}
+  .chips{margin:1.2mm 0 1.5mm;}
+  .chip{display:inline-block; font-size:7.5pt; border-radius:99px; padding:.3mm 2.6mm; margin:0 1mm .8mm 0; color:#fff; background:var(--ink3);}
+  .chip.blog{background:var(--blue);}
+  .chip.pop{background:var(--red);}
+  .chip.hist{background:var(--violet);}
+  .chip.local{background:var(--aqua);}
+  .chip.neighbor{background:var(--ink3);}
+  .chip.kids{background:#d06aa0;}
+  .desc{font-size:9.5pt; margin:1mm 0 2mm;}
+  .info{width:100%; border-collapse:collapse; margin:1mm 0 2mm; font-size:8.7pt;}
+  .info th{background:var(--blue-ll); color:var(--ink2); text-align:left; white-space:nowrap;
+    width:20mm; padding:1mm 2mm; border:1px solid var(--line); font-weight:bold; vertical-align:top;}
+  .info td{padding:1mm 2mm; border:1px solid var(--line); vertical-align:top;}
+  .info .off{color:var(--red);}
+  .reason{font-size:9pt; background:var(--yellow-ll); border-radius:2mm; padding:1.8mm 2.5mm; margin-bottom:2mm;}
+  .reason b{color:var(--yellow-d);}
+  .sig{font-size:8.6pt; color:var(--aqua-d); margin-bottom:2mm;}
+  /* 味の証拠（2026-09-24 追加・B-573「星や件数は味の証拠ではない」）: 第三者が味そのものに
+     言及した引用を1件、出典つきで置く。選定理由の直後。 */
+  .taste{font-size:8.4pt; color:var(--ink2); border-left:2.5px solid var(--aqua); padding:1mm 2.5mm; margin-bottom:2mm; background:var(--aqua-ll);}
+  .taste b{color:var(--aqua-d);}
+  .chip.warn{background:#d97706;}
+  .note.screen{border-left-color:#d97706; background:#fff4e5;}
+  .sig b{color:var(--aqua-d);}
+  /* 2026-09-24 追加（ベルギー2冊・B-573 の「味の証拠」）: 料理名つきで味を述べた第三者の引用を1つ添える行。 */
+  .taste{font-size:8.4pt; color:var(--ink2); background:var(--aqua-ll); border-radius:2mm; padding:1.6mm 2.5mm; margin-bottom:2mm;}
+  .taste b{color:var(--aqua-d);}
+  .taste a{color:var(--ink3);}
+  a.map{display:block; text-align:center; background:var(--blue); color:#fff;
+    text-decoration:none; font-size:10pt; padding:2.2mm 0; border-radius:2mm; font-weight:bold;}
+  a.map::before{content:"📍 ";}
+  .src{font-size:7.5pt; color:var(--ink3); margin-top:1.5mm; word-break:break-all;}
+  .src a{color:var(--ink3);}
+  .legend{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3mm 4mm; margin-bottom:3mm; font-size:8.5pt; color:var(--ink2);}
+  .legend .chip{vertical-align:1px;}
+  .toc{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3.5mm 4mm 2.5mm; margin-bottom:3mm;}
+  .toc .th{font-size:11pt; font-weight:bold; margin-bottom:1.5mm;}
+  .toc .sec{font-size:8.6pt; font-weight:bold; margin:1.8mm 0 .8mm; padding-left:2mm; border-left:3px solid var(--ink3);}
+  .toc .sec.blue{border-color:var(--blue); color:var(--blue-d);}
+  .toc .sec.aqua{border-color:var(--aqua); color:var(--aqua-d);}
+  .toc .sec.yellow{border-color:var(--yellow); color:var(--yellow-d);}
+  .toc .sec.violet{border-color:var(--violet); color:var(--violet);}
+  .toc .sec.beer{border-color:var(--beer); color:var(--beer);}
+  .toc .sec.red{border-color:var(--red); color:var(--red);}
+  .toc .links{display:grid; grid-template-columns:1fr 1fr; gap:.6mm 3mm; break-inside:avoid; page-break-inside:avoid;}
+  /* 【2026-12-01 追加・大分県】目次の行がページの境で割れると、割れた側のタップ範囲が
+     0.8〜2.4pt になり audit_pdfs.py の「小さすぎ（3mm 未満）」に当たる。行を割らせない。 */
+  .toc a{break-inside:avoid; page-break-inside:avoid; display:block; font-size:9pt; color:var(--ink); text-decoration:none;
+    padding:1.1mm 1mm 1.1mm 2mm; border-bottom:1px dotted var(--line);}
+  .toc a::after{content:" ›"; color:var(--ink3);}
+  .toc a .tn{display:inline-block; min-width:4.6mm; text-align:center; color:#fff;
+    border-radius:99px; font-size:7.2pt; padding:.1mm 1mm; margin-right:1.2mm;
+    vertical-align:1px; font-weight:bold;}
+  .note{border-left:3.5px solid var(--red); background:#fdeeee; padding:2.2mm 3mm;
+    border-radius:0 2mm 2mm 0; margin:2mm 0 3mm; font-size:8.8pt; break-inside:avoid;}
+  .mapsec{break-inside:avoid; margin-bottom:3mm;}
+  .mapttl{font-size:10.5pt; font-weight:bold; margin:1mm 0 1.5mm;}
+  /* overflow:hidden にすると地図の縁に立つピンのタップ範囲が切られて 3mm を割るため、
+     画像側を角丸にして wrapper は overflow:visible のままにする。 */
+  /* 地図が1ページに収まらないと、ページ境界をまたいだピンのタップ範囲が
+     縦に切られて 3mm を割る（2026-08-25 白山で発生。縦長の合併市で顕在化）。
+     地図は必ず1ページに収める＝分割禁止にし、幅は下の map_w_mm 側で縮める。 */
+  .mapwrap{position:relative; border:1px solid var(--line); border-radius:2mm;
+           break-inside:avoid; margin-left:auto; margin-right:auto;}
+  .mapwrap img{display:block; width:100%; border-radius:2mm;}
+  .mapwrap a{position:absolute; display:block; transform:translate(-50%,-50%);
+    min-width:4.6mm; min-height:4.6mm;}
+  .mapnote{font-size:7.5pt; color:var(--ink3); margin-top:1mm;}
+  .pinno{display:inline-block; min-width:5.5mm; text-align:center; color:#fff; border-radius:99px;
+    font-size:8pt; padding:.2mm 1.4mm; margin-right:1.5mm; vertical-align:1.5px; font-weight:bold;}
+</style>
+<style id="rwd">
+@media screen and (max-width:640px){
+
+html:not(.vm-pc) body{font-size:11.5pt}
+html:not(.vm-pc) .cover{padding:5mm 4.5mm}
+html:not(.vm-pc) .cover h1{font-size:15pt}
+html:not(.vm-pc) .legend{font-size:10pt;padding:3mm}
+html:not(.vm-pc) .toc .links{grid-template-columns:1fr}
+html:not(.vm-pc) .toc .sec{font-size:10pt}
+html:not(.vm-pc) .toc .links > *{font-size:10pt;padding:.8mm 0}
+html:not(.vm-pc) .desc{font-size:11pt}
+html:not(.vm-pc) .reason,html:not(.vm-pc) .src{font-size:9.5pt}
+html:not(.vm-pc) .chip{font-size:9pt;padding:.6mm 3mm}
+html:not(.vm-pc) .info th{width:auto;white-space:normal}
+html:not(.vm-pc) .snav{font-size:12.5px}
+html:not(.vm-pc) .snav .sn-t{min-width:0}
+
+}
+@media screen{
+
+html.vm-phone body{font-size:11.5pt}
+html.vm-phone .cover{padding:5mm 4.5mm}
+html.vm-phone .cover h1{font-size:15pt}
+html.vm-phone .legend{font-size:10pt;padding:3mm}
+html.vm-phone .toc .links{grid-template-columns:1fr}
+html.vm-phone .toc .sec{font-size:10pt}
+html.vm-phone .toc .links > *{font-size:10pt;padding:.8mm 0}
+html.vm-phone .desc{font-size:11pt}
+html.vm-phone .reason,html.vm-phone .src{font-size:9.5pt}
+html.vm-phone .chip{font-size:9pt;padding:.6mm 3mm}
+html.vm-phone .info th{width:auto;white-space:normal}
+html.vm-phone .snav{font-size:12.5px}
+html.vm-phone .snav .sn-t{min-width:0}
+
+}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+</head>
+<body>
+<style>
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+<div class="snav"><button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button><span class="sn-t">都城美食ガイド<span class="sn-n">44店</span></span><span class="sn-r"><a class="sn-btn" href="../../map/miyakonojo.html">🗺️ 地図</a><a class="sn-btn" href="../../index.html">📖 一覧</a></span></div><div class="snavm" role="dialog" aria-label="都城ガイド メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">都城ガイド メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この記事</div><a href="../../map/miyakonojo.html"><span class="sn-e">🗺️</span>都城の地図で見る</a><a href="#"><span class="sn-e">⬆</span>記事の先頭へ</a><div class="sn-s">章へ移動</div><a href="#s-niku"><span class="sn-e">・</span>宮崎牛・都城の肉・焼肉</a><a href="#s-tori"><span class="sn-e">・</span>鶏料理・チキン南蛮・からあげ</a><a href="#s-izakaya"><span class="sn-e">・</span>居酒屋・芋焼酎と肴</a><a href="#s-men"><span class="sn-e">・</span>ラーメン・うどん・そば・餃子</a><a href="#s-cafe"><span class="sn-e">・</span>喫茶・カフェ・洋食・甘味</a><div class="sn-s">ほかの都市</div><a href="../../index.html"><span class="sn-e">📖</span>全121都市の一覧</a><a href="../../map/index.html"><span class="sn-e">🗺️</span>全121都市の地図</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<script>
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+
+
+<div class="cover">
+  <div style="font-size:8.5pt; opacity:.85;">JAPAN / MIYAKONOJO・宮崎県都城市 🇯🇵</div>
+  <h1>都城美食ガイド</h1>
+  <div class="sub">霧島連山の裾に広がる都城盆地の中心。牛・豚・鶏の産出額が市町村で全国の上位を占める「肉のまち」で、霧島酒造の芋焼酎もここから出る。名物は宮崎牛と都城の豚・鶏、チキン南蛮、地頭鶏の炭火焼、芋焼酎。厳選44スポットに営業時間・定休日・予約情報・選定理由・参照元・Googleマップリンク付き。写真は料理・店内の実写(公式サイト・公式SNS等からの引用。出典は各カードに明記)。</div>
+  <div class="meta">2026年12月調査 / 営業時間は変動あり・訪問前にマップで最終確認を</div>
+</div>
+
+<div class="legend">
+  <b>タグの意味:</b><br>
+  <span class="chip blog">ブログ推薦</span>在住者・個人ブログやローカルメディアで名店として言及<br>
+  <span class="chip pop">口コミ突出</span>同カテゴリで口コミ・行列・百名店選出が突出<br>
+  <span class="chip hist">老舗・歴史</span>地元に根ざした歴史ある店<br>
+  <span class="chip local">地元密着</span>観光客より地元客に愛される店<br>
+  <span class="chip neighbor">隣接市</span>市外(隣接市)の店 — 本文に市名を明記<br>
+  <span class="chip kids">子連れ歓迎</span>ハイチェア・ベビーカー可などが出典に明記された店<br>
+  
+  <span style="display:inline-block;margin-top:1.5mm;">📷 写真は各店の<b>料理・店内の実写</b>(公式サイト・公式SNS・地域情報サイト等からの引用。出典は各カードに明記)です。<b>予約</b>は各カードの「予約」欄(電話/公式サイト)から。定休日・営業時間は必ずGoogleマップで最終確認を。</span>
+</div>
+
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 全域マップ（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map.jpg" alt="全域マップ">
+<a href="#c-miyakonojo-niku-mihiro-mutamachi" style="left:77.91%;top:88.2%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-fukujuen" style="left:83.65%;top:82.28%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-gyuka" style="left:71.61%;top:90.74%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-rai" style="left:75.28%;top:92.7%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-granma" style="left:85.85%;top:79.5%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-miyakomiyabi" style="left:78.64%;top:89.22%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-takachiho-bokujo" style="left:33.04%;top:59.9%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-dish-mimata" style="left:93.02%;top:89.85%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-niku-gyushin-hosono" style="left:56.06%;top:21.92%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-tashiroya" style="left:80.24%;top:90.29%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-torinoya" style="left:79.72%;top:88.9%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-jitokko-gen" style="left:80.85%;top:86.36%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-kagura" style="left:80.47%;top:90.57%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-shisen" style="left:82.56%;top:87.27%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-megumiya-tohoku" style="left:84.62%;top:80.12%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-torizen" style="left:79.72%;top:92.25%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-wagaya" style="left:77.91%;top:92.95%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-tori-hanakaruta" style="left:82.56%;top:89.1%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-akashi" style="left:80.85%;top:90.01%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-goemon" style="left:79.14%;top:89.1%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-sakanaya" style="left:85.21%;top:89.32%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-shokuraku" style="left:79.14%;top:87.27%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-hidaka" style="left:82.81%;top:85.64%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-gohanbiyori" style="left:79.73%;top:88.36%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-nabeyakan" style="left:76.09%;top:92.25%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-tora" style="left:75.34%;top:90.57%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-izakaya-saijiki" style="left:82.42%;top:90.14%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-snooup-tohoku" style="left:84.62%;top:81.85%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-hakata-akaboshi" style="left:85.21%;top:91.06%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-raiden-kawahigashi" style="left:82.13%;top:84.65%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-gamakoan" style="left:39.17%;top:59.0%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-kicchou-yoshio" style="left:82.14%;top:83.11%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-dogi-to-tori" style="left:86.1%;top:88.14%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-gyoza-maruoka-nakamachi" style="left:76.09%;top:88.9%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-kyoumin-ebino" style="left:6.98%;top:7.07%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-men-mirai-kobayashi" style="left:61.35%;top:22.67%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-fukumoto" style="left:85.82%;top:90.05%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-bluebird" style="left:59.55%;top:81.06%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-nakamachi" style="left:79.63%;top:92.03%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-felice" style="left:77.65%;top:92.03%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-kurohige" style="left:77.04%;top:90.29%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-hyugajikan" style="left:74.29%;top:92.96%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-kirinokura" style="left:77.53%;top:86.53%;width:2.76%;height:2.56%;"></a>
+<a href="#c-miyakonojo-cafe-jokiya" style="left:72.49%;top:91.49%;width:2.76%;height:2.56%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（44店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-mihiro-mutamachi"><span class="tn" style="background:#e34948;">1</span>A5宮崎牛を一頭買いする牟田町の焼肉</a>
+<a href="#c-miyakonojo-niku-fukujuen"><span class="tn" style="background:#e34948;">2</span>国道10号沿い、駐車場200台の大箱</a>
+<a href="#c-miyakonojo-niku-gyuka"><span class="tn" style="background:#e34948;">3</span>囲炉裏の炭火で宮崎牛を焼く</a>
+<a href="#c-miyakonojo-niku-rai"><span class="tn" style="background:#e34948;">4</span>肉牛農家の店主が育てた黒毛和牛</a>
+<a href="#c-miyakonojo-niku-granma"><span class="tn" style="background:#e34948;">5</span>道の駅都城NiQLLの肉の食堂</a>
+<a href="#c-miyakonojo-niku-miyakomiyabi"><span class="tn" style="background:#e34948;">6</span>都城産宮崎牛を目の前の鉄板で</a>
+<a href="#c-miyakonojo-niku-takachiho-bokujo"><span class="tn" style="background:#e34948;">7</span>霧島山麓の牧場で焼肉とジンギスカン</a>
+<a href="#c-miyakonojo-niku-dish-mimata"><span class="tn" style="background:#e34948;">8</span>宮崎牛100％の朝挽きハンバーグ</a>
+<a href="#c-miyakonojo-niku-gyushin-hosono"><span class="tn" style="background:#e34948;">9</span>精肉店が営む全席個室の炭火焼肉</a>
+</div>
+<div class="sec brown">鶏料理・チキン南蛮・からあげ</div>
+<div class="links">
+<a href="#c-miyakonojo-tori-tashiroya"><span class="tn" style="background:#8a5a2b;">10</span>朝挽きの鶏刺しと七輪の炭火焼</a>
+<a href="#c-miyakonojo-tori-torinoya"><span class="tn" style="background:#8a5a2b;">11</span>1979年創業の炭火もも焼き専門</a>
+<a href="#c-miyakonojo-tori-jitokko-gen"><span class="tn" style="background:#8a5a2b;">12</span>都城駅前の地頭鶏専門の店</a>
+<a href="#c-miyakonojo-tori-kagura"><span class="tn" style="background:#8a5a2b;">13</span>25席でみやざき地頭鶏の炭火焼</a>
+<a href="#c-miyakonojo-tori-shisen"><span class="tn" style="background:#8a5a2b;">14</span>七輪で自分で焼く宮崎地鶏</a>
+<a href="#c-miyakonojo-tori-megumiya-tohoku"><span class="tn" style="background:#8a5a2b;">15</span>やきとり110円と唐揚げ持ち帰り</a>
+<a href="#c-miyakonojo-tori-torizen"><span class="tn" style="background:#8a5a2b;">16</span>霧島鶏と赤鶏の鶏料理が揃う</a>
+<a href="#c-miyakonojo-tori-wagaya"><span class="tn" style="background:#8a5a2b;">17</span>1本100円からの地産地消の串</a>
+<a href="#c-miyakonojo-tori-hanakaruta"><span class="tn" style="background:#8a5a2b;">18</span>都城駅前の朝引き地鶏の焼鳥</a>
+</div>
+<div class="sec beer">居酒屋・芋焼酎と肴</div>
+<div class="links">
+<a href="#c-miyakonojo-izakaya-akashi"><span class="tn" style="background:#0d366b;">19</span>都城駅前、36年の炉端と焼酎</a>
+<a href="#c-miyakonojo-izakaya-goemon"><span class="tn" style="background:#0d366b;">20</span>無休で深夜0時まで、宮崎の肴</a>
+<a href="#c-miyakonojo-izakaya-sakanaya"><span class="tn" style="background:#0d366b;">21</span>温泉の隣、全室個室の魚の店</a>
+<a href="#c-miyakonojo-izakaya-shokuraku"><span class="tn" style="background:#0d366b;">22</span>栄町のカウンター、馬刺しと鶏刺し</a>
+<a href="#c-miyakonojo-izakaya-hidaka"><span class="tn" style="background:#0d366b;">23</span>全室個室、昼夜の懐石と一品</a>
+<a href="#c-miyakonojo-izakaya-gohanbiyori"><span class="tn" style="background:#0d366b;">24</span>駅から徒歩10分、魚で一杯</a>
+<a href="#c-miyakonojo-izakaya-nabeyakan"><span class="tn" style="background:#0d366b;">25</span>中町の座敷で、もつ鍋と焼酎</a>
+<a href="#c-miyakonojo-izakaya-tora"><span class="tn" style="background:#0d366b;">26</span>牟田町、おでんと刺身で遅くまで</a>
+<a href="#c-miyakonojo-izakaya-saijiki"><span class="tn" style="background:#0d366b;">27</span>全席座敷、霧島と柳田の焼酎</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-snooup-tohoku"><span class="tn" style="background:#2a78d6;">28</span>都城発祥、完熟トマトの自家製豆乳麺</a>
+<a href="#c-miyakonojo-men-hakata-akaboshi"><span class="tn" style="background:#2a78d6;">29</span>炊き一日半の豚骨に特製あかダレ</a>
+<a href="#c-miyakonojo-men-raiden-kawahigashi"><span class="tn" style="background:#2a78d6;">30</span>煮干しと丸鶏を別炊きした全粒粉麺</a>
+<a href="#c-miyakonojo-men-gamakoan"><span class="tn" style="background:#2a78d6;">31</span>都城産そばを石臼で自家製粉する手打ち</a>
+<a href="#c-miyakonojo-men-kicchou-yoshio"><span class="tn" style="background:#2a78d6;">32</span>朝6時半から開く無添加のいりこうどん</a>
+<a href="#c-miyakonojo-men-dogi-to-tori"><span class="tn" style="background:#2a78d6;">33</span>小倉発祥のどきどきうどんを都城で</a>
+<a href="#c-miyakonojo-men-gyoza-maruoka-nakamachi"><span class="tn" style="background:#2a78d6;">34</span>都城生まれの生餃子、持ち帰り専門</a>
+<a href="#c-miyakonojo-men-kyoumin-ebino"><span class="tn" style="background:#2a78d6;">35</span>昭和53年創業、名物は肉なしの野菜ぎょうざ</a>
+<a href="#c-miyakonojo-men-mirai-kobayashi"><span class="tn" style="background:#2a78d6;">36</span>海老と野菜をのせたあっさり塩ラーメン</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食・甘味</div>
+<div class="links">
+<a href="#c-miyakonojo-cafe-fukumoto"><span class="tn" style="background:#eda100;">37</span>東京とNY帰りのシェフが焼く洋食</a>
+<a href="#c-miyakonojo-cafe-bluebird"><span class="tn" style="background:#eda100;">38</span>関之尾公園の中で朝7時から</a>
+<a href="#c-miyakonojo-cafe-nakamachi"><span class="tn" style="background:#eda100;">39</span>図書館前、約80席の洋食堂</a>
+<a href="#c-miyakonojo-cafe-felice"><span class="tn" style="background:#eda100;">40</span>中町の焼き立てパンケーキ</a>
+<a href="#c-miyakonojo-cafe-kurohige"><span class="tn" style="background:#eda100;">41</span>図書館の隣、大人のプリンの店</a>
+<a href="#c-miyakonojo-cafe-hyugajikan"><span class="tn" style="background:#eda100;">42</span>都城茶を目の前で淹れる茶房</a>
+<a href="#c-miyakonojo-cafe-kirinokura"><span class="tn" style="background:#eda100;">43</span>焼酎モロミのパンと石窯ピッツァ</a>
+<a href="#c-miyakonojo-cafe-jokiya"><span class="tn" style="background:#eda100;">44</span>2階が茶房の和洋菓子店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大1 中町・牟田町・栄町（夜の飲食街）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map2.jpg" alt="中心部拡大1 中町・牟田町・栄町（夜の飲食街）">
+<a href="#c-miyakonojo-niku-mihiro-mutamachi" style="left:20.14%;top:75.67%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-niku-miyakomiyabi" style="left:32.57%;top:89.98%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-tashiroya" style="left:34.83%;top:90.74%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-torinoya" style="left:14.53%;top:83.49%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-jitokko-gen" style="left:78.43%;top:20.24%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-kagura" style="left:14.53%;top:86.46%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-shisen" style="left:84.15%;top:19.17%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-torizen" style="left:17.31%;top:83.27%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-wagaya" style="left:17.7%;top:86.59%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-tori-hanakaruta" style="left:79.34%;top:9.83%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-akashi" style="left:76.59%;top:14.9%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-goemon" style="left:83.77%;top:22.57%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-shokuraku" style="left:87.58%;top:19.98%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-gohanbiyori" style="left:58.21%;top:22.47%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-nabeyakan" style="left:25.78%;top:85.32%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-izakaya-tora" style="left:24.56%;top:80.22%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-men-gyoza-maruoka-nakamachi" style="left:27.23%;top:85.04%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-cafe-nakamachi" style="left:33.49%;top:91.97%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-cafe-felice" style="left:41.65%;top:77.23%;width:3.6%;height:4.38%;"></a>
+<a href="#c-miyakonojo-cafe-kurohige" style="left:34.83%;top:93.71%;width:3.6%;height:4.38%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（20店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-mihiro-mutamachi"><span class="tn" style="background:#e34948;">1</span>A5宮崎牛を一頭買いする牟田町の焼肉</a>
+<a href="#c-miyakonojo-niku-miyakomiyabi"><span class="tn" style="background:#e34948;">6</span>都城産宮崎牛を目の前の鉄板で</a>
+</div>
+<div class="sec brown">鶏料理・チキン南蛮・からあげ</div>
+<div class="links">
+<a href="#c-miyakonojo-tori-tashiroya"><span class="tn" style="background:#8a5a2b;">10</span>朝挽きの鶏刺しと七輪の炭火焼</a>
+<a href="#c-miyakonojo-tori-torinoya"><span class="tn" style="background:#8a5a2b;">11</span>1979年創業の炭火もも焼き専門</a>
+<a href="#c-miyakonojo-tori-jitokko-gen"><span class="tn" style="background:#8a5a2b;">12</span>都城駅前の地頭鶏専門の店</a>
+<a href="#c-miyakonojo-tori-kagura"><span class="tn" style="background:#8a5a2b;">13</span>25席でみやざき地頭鶏の炭火焼</a>
+<a href="#c-miyakonojo-tori-shisen"><span class="tn" style="background:#8a5a2b;">14</span>七輪で自分で焼く宮崎地鶏</a>
+<a href="#c-miyakonojo-tori-torizen"><span class="tn" style="background:#8a5a2b;">16</span>霧島鶏と赤鶏の鶏料理が揃う</a>
+<a href="#c-miyakonojo-tori-wagaya"><span class="tn" style="background:#8a5a2b;">17</span>1本100円からの地産地消の串</a>
+<a href="#c-miyakonojo-tori-hanakaruta"><span class="tn" style="background:#8a5a2b;">18</span>都城駅前の朝引き地鶏の焼鳥</a>
+</div>
+<div class="sec beer">居酒屋・芋焼酎と肴</div>
+<div class="links">
+<a href="#c-miyakonojo-izakaya-akashi"><span class="tn" style="background:#0d366b;">19</span>都城駅前、36年の炉端と焼酎</a>
+<a href="#c-miyakonojo-izakaya-goemon"><span class="tn" style="background:#0d366b;">20</span>無休で深夜0時まで、宮崎の肴</a>
+<a href="#c-miyakonojo-izakaya-shokuraku"><span class="tn" style="background:#0d366b;">22</span>栄町のカウンター、馬刺しと鶏刺し</a>
+<a href="#c-miyakonojo-izakaya-gohanbiyori"><span class="tn" style="background:#0d366b;">24</span>駅から徒歩10分、魚で一杯</a>
+<a href="#c-miyakonojo-izakaya-nabeyakan"><span class="tn" style="background:#0d366b;">25</span>中町の座敷で、もつ鍋と焼酎</a>
+<a href="#c-miyakonojo-izakaya-tora"><span class="tn" style="background:#0d366b;">26</span>牟田町、おでんと刺身で遅くまで</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-gyoza-maruoka-nakamachi"><span class="tn" style="background:#2a78d6;">34</span>都城生まれの生餃子、持ち帰り専門</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食・甘味</div>
+<div class="links">
+<a href="#c-miyakonojo-cafe-nakamachi"><span class="tn" style="background:#eda100;">39</span>図書館前、約80席の洋食堂</a>
+<a href="#c-miyakonojo-cafe-felice"><span class="tn" style="background:#eda100;">40</span>中町の焼き立てパンケーキ</a>
+<a href="#c-miyakonojo-cafe-kurohige"><span class="tn" style="background:#eda100;">41</span>図書館の隣、大人のプリンの店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大2 広原・祝吉・早水・三股町（市の東と隣町）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map3.jpg" alt="中心部拡大2 広原・祝吉・早水・三股町（市の東と隣町）">
+<a href="#c-miyakonojo-niku-dish-mimata" style="left:82.62%;top:81.32%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-izakaya-sakanaya" style="left:24.9%;top:83.01%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-izakaya-hidaka" style="left:7.88%;top:7.77%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-izakaya-saijiki" style="left:5.04%;top:86.33%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-men-hakata-akaboshi" style="left:26.0%;top:91.41%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-men-dogi-to-tori" style="left:31.99%;top:51.43%;width:2.54%;height:5.58%;"></a>
+<a href="#c-miyakonojo-cafe-fukumoto" style="left:29.93%;top:84.75%;width:2.54%;height:5.58%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（7店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-dish-mimata"><span class="tn" style="background:#e34948;">8</span>宮崎牛100％の朝挽きハンバーグ</a>
+</div>
+<div class="sec beer">居酒屋・芋焼酎と肴</div>
+<div class="links">
+<a href="#c-miyakonojo-izakaya-sakanaya"><span class="tn" style="background:#0d366b;">21</span>温泉の隣、全室個室の魚の店</a>
+<a href="#c-miyakonojo-izakaya-hidaka"><span class="tn" style="background:#0d366b;">23</span>全室個室、昼夜の懐石と一品</a>
+<a href="#c-miyakonojo-izakaya-saijiki"><span class="tn" style="background:#0d366b;">27</span>全席座敷、霧島と柳田の焼酎</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-hakata-akaboshi"><span class="tn" style="background:#2a78d6;">29</span>炊き一日半の豚骨に特製あかダレ</a>
+<a href="#c-miyakonojo-men-dogi-to-tori"><span class="tn" style="background:#2a78d6;">33</span>小倉発祥のどきどきうどんを都城で</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食・甘味</div>
+<div class="links">
+<a href="#c-miyakonojo-cafe-fukumoto"><span class="tn" style="background:#eda100;">37</span>東京とNY帰りのシェフが焼く洋食</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大3 都北町・吉尾町・上川東（市の北）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map4.jpg" alt="中心部拡大3 都北町・吉尾町・上川東（市の北）">
+<a href="#c-miyakonojo-niku-fukujuen" style="left:44.0%;top:51.14%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-niku-granma" style="left:80.68%;top:11.68%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-tori-megumiya-tohoku" style="left:59.5%;top:37.16%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-izakaya-hidaka" style="left:29.96%;top:98.28%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-men-snooup-tohoku" style="left:60.96%;top:28.33%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-men-raiden-kawahigashi" style="left:18.6%;top:84.9%;width:2.88%;height:2.28%;"></a>
+<a href="#c-miyakonojo-men-kicchou-yoshio" style="left:18.79%;top:62.89%;width:2.88%;height:2.28%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（7店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-fukujuen"><span class="tn" style="background:#e34948;">2</span>国道10号沿い、駐車場200台の大箱</a>
+<a href="#c-miyakonojo-niku-granma"><span class="tn" style="background:#e34948;">5</span>道の駅都城NiQLLの肉の食堂</a>
+</div>
+<div class="sec brown">鶏料理・チキン南蛮・からあげ</div>
+<div class="links">
+<a href="#c-miyakonojo-tori-megumiya-tohoku"><span class="tn" style="background:#8a5a2b;">15</span>やきとり110円と唐揚げ持ち帰り</a>
+</div>
+<div class="sec beer">居酒屋・芋焼酎と肴</div>
+<div class="links">
+<a href="#c-miyakonojo-izakaya-hidaka"><span class="tn" style="background:#0d366b;">23</span>全室個室、昼夜の懐石と一品</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-snooup-tohoku"><span class="tn" style="background:#2a78d6;">28</span>都城発祥、完熟トマトの自家製豆乳麺</a>
+<a href="#c-miyakonojo-men-raiden-kawahigashi"><span class="tn" style="background:#2a78d6;">30</span>煮干しと丸鶏を別炊きした全粒粉麺</a>
+<a href="#c-miyakonojo-men-kicchou-yoshio"><span class="tn" style="background:#2a78d6;">32</span>朝6時半から開く無添加のいりこうどん</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大4 久保原・都島・南鷹尾・志比田・関之尾（市の西）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map5.jpg" alt="中心部拡大4 久保原・都島・南鷹尾・志比田・関之尾（市の西）">
+<a href="#c-miyakonojo-niku-gyuka" style="left:70.91%;top:73.81%;width:3.36%;height:4.08%;"></a>
+<a href="#c-miyakonojo-niku-rai" style="left:88.78%;top:86.34%;width:3.36%;height:4.08%;"></a>
+<a href="#c-miyakonojo-cafe-bluebird" style="left:12.22%;top:11.91%;width:3.36%;height:4.08%;"></a>
+<a href="#c-miyakonojo-cafe-hyugajikan" style="left:83.94%;top:88.02%;width:3.36%;height:4.08%;"></a>
+<a href="#c-miyakonojo-cafe-kirinokura" style="left:97.82%;top:46.87%;width:3.36%;height:4.08%;"></a>
+<a href="#c-miyakonojo-cafe-jokiya" style="left:75.21%;top:78.6%;width:3.36%;height:4.08%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（6店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-gyuka"><span class="tn" style="background:#e34948;">3</span>囲炉裏の炭火で宮崎牛を焼く</a>
+<a href="#c-miyakonojo-niku-rai"><span class="tn" style="background:#e34948;">4</span>肉牛農家の店主が育てた黒毛和牛</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・洋食・甘味</div>
+<div class="links">
+<a href="#c-miyakonojo-cafe-bluebird"><span class="tn" style="background:#eda100;">38</span>関之尾公園の中で朝7時から</a>
+<a href="#c-miyakonojo-cafe-hyugajikan"><span class="tn" style="background:#eda100;">42</span>都城茶を目の前で淹れる茶房</a>
+<a href="#c-miyakonojo-cafe-kirinokura"><span class="tn" style="background:#eda100;">43</span>焼酎モロミのパンと石窯ピッツァ</a>
+<a href="#c-miyakonojo-cafe-jokiya"><span class="tn" style="background:#eda100;">44</span>2階が茶房の和洋菓子店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大5 吉之元町・高千穂牧場（霧島の裾）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map6.jpg" alt="中心部拡大5 吉之元町・高千穂牧場（霧島の裾）">
+<a href="#c-miyakonojo-niku-takachiho-bokujo" style="left:24.8%;top:51.86%;width:2.4%;height:2.46%;"></a>
+<a href="#c-miyakonojo-men-gamakoan" style="left:67.4%;top:44.96%;width:2.4%;height:2.46%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（2店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-takachiho-bokujo"><span class="tn" style="background:#e34948;">7</span>霧島山麓の牧場で焼肉とジンギスカン</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-gamakoan"><span class="tn" style="background:#2a78d6;">31</span>都城産そばを石臼で自家製粉する手打ち</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大6 小林市・えびの市（隣接市）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/miyakonojo/_map7.jpg" alt="中心部拡大6 小林市・えびの市（隣接市）">
+<a href="#c-miyakonojo-niku-gyushin-hosono" style="left:82.47%;top:67.03%;width:2.06%;height:4.08%;"></a>
+<a href="#c-miyakonojo-men-kyoumin-ebino" style="left:9.34%;top:19.64%;width:2.06%;height:4.08%;"></a>
+<a href="#c-miyakonojo-men-mirai-kobayashi" style="left:90.34%;top:69.4%;width:2.06%;height:4.08%;"></a>
+</div>
+<div class="mapnote">ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（3店・番号はピンと同じ）</div>
+<div class="sec red">宮崎牛・都城の肉・焼肉</div>
+<div class="links">
+<a href="#c-miyakonojo-niku-gyushin-hosono"><span class="tn" style="background:#e34948;">9</span>精肉店が営む全席個室の炭火焼肉</a>
+</div>
+<div class="sec blue">ラーメン・うどん・そば・餃子</div>
+<div class="links">
+<a href="#c-miyakonojo-men-kyoumin-ebino"><span class="tn" style="background:#2a78d6;">35</span>昭和53年創業、名物は肉なしの野菜ぎょうざ</a>
+<a href="#c-miyakonojo-men-mirai-kobayashi"><span class="tn" style="background:#2a78d6;">36</span>海老と野菜をのせたあっさり塩ラーメン</a>
+</div>
+</div>
+
+
+
+<div class="note"><b>回り方のコツ:</b>都城市の飲食店は4つのかたまりに分かれる。①**都城駅周辺**＝JR日豊本線の駅。駅前は店が少なく、歩いて行ける範囲は限られる ②**中町・上町・牟田町（旧市街）**＝**夜の飲食街**。都城駅から西へ約1.5km、西都城駅からは徒歩圏。個人の居酒屋と焼肉店が集まる ③**蔵原・早水・妻ケ丘**＝昼の食堂・喫茶・洋食 ④**郊外（国道10号・269号・志比田・五十町・高城・山田・山之口）**＝車で行く店。駐車場が広く、焼肉と精肉店の直営が多い。**隣の三股町は市街から車で10分**なので、この本では隣接市町の店に「隣接市」の札を付けて載せている。**都城市の名物**＝**肉**。農林水産省の市町村別農業産出額（推計）で、**都城市は令和元年から令和5年まで農業産出額が市町村で全国1位**（令和6年は2位）で、**豚と肉用牛の産出額は令和6年も市町村別で全国1位**。だから焼肉店・精肉店の直営の食堂・ステーキの店が市内に散らばっている。**宮崎牛**（全国和牛能力共進会で内閣総理大臣賞を複数回獲った銘柄。肉質等級4以上だけが名乗れる）と**都城産の豚・鶏**が中心。**チキン南蛮**（揚げた鶏を甘酢にくぐらせ、店によってタルタルを合わせる）と**みやざき地頭鶏の炭火焼**も県内共通の名物。**酒は芋焼酎**＝**霧島酒造の本社が都城市にあり**、「黒霧島」「赤霧島」はここで造られる。居酒屋は地元の銘柄を揃える店が多い。**昼と夜で開ける店が入れ替わる土地なので、行く前に営業時間を確かめること。**</div>
+
+<h2 id="s-niku" class="c-red">宮崎牛・都城の肉・焼肉</h2>
+<div class="card" id="c-miyakonojo-niku-mihiro-mutamachi">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-mihiro-mutamachi.jpg" alt="焼肉みひろ 牟田町店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">1</span>焼肉みひろ 牟田町店<span class="yomi">やきにくみひろ むたまちてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">宮崎牛を一頭買いし、サーロイン・シャトーブリアン・厚切りタンといった部位まで品書きに並べる。等級の表示があり、店はA5ランクの宮崎牛と掲げている。席は99席で、座敷・お座敷個室・最大56名の貸切に対応する。支払いはクレジットカード（VISA・マスター・アメックス・DINERS・JCB）とPayPay・楽天ペイ・d払い・au PAYが使え、電子マネーは使えない。飲み放題はあるが食べ放題は無い。注意が要るのは入店の条件で、ホットペッパーグルメの店舗ページには「お子様連れ不可／20歳未満の方は立ち入れません」と明記されている。開店は17時30分で昼の営業は無く、閉店時刻は変動する。公式サイト yakiniku-mihiro.com は2026-12-06時点でHTTP 503を返し読めなかった。</div>
+<div class="sig"><b>一皿:</b>Cセット（サーロイン・上カルビ・上ロース・ホルモン・レバー・焼野菜・キムチ・ご飯・ワカメスープ・バニラアイスの2人前セット）、厳選・希少部位ステーキ（その日の希少部位を厚切りで焼く）、至極の炙り和牛ユッケ（和牛を炙って卵黄と合わせる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～土・祝前日 17:30～翌1:00（料理L.O.翌0:00、ドリンクL.O.翌0:00）／日・祝日 17:30～翌0:00（料理L.O.23:00、ドリンクL.O.23:00）※閉店時間変動あり</td></tr>
+<tr><th>定休日</th><td class="off">無休</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町18-3</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-25-0129、またはホットペッパーグルメのネット予約（即予約は来店日の当日23時まで、リクエスト予約は前日17時まで）。20歳未満は入店できないため、人数を伝えるときに年齢を確認しておくとよい。 — <a href="tel:0986250129">☎ 0986-25-0129</a> ／ <a href="https://yakiniku-mihiro.com/mutamachi/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>宮崎牛の一頭買いと等級表示を前面に出す、都城の繁華街の代表的な焼肉店のため。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/11/10更新（ほかに2026/03/29・2025/08/26の更新欄あり）。(2)-1 WebSearch「焼肉みひろ 牟田町店 都城 閉店 みひろ閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページをcurlで取得し本文を確認、閉店・休業・移転の告知なし（本文中の「閉店時間変動あり」は閉店時刻が変わる旨の注記）。公式SNSは対象なし（ホットペッパー掲載の公式SNS写真欄のみで、アカウント名は読めず）。 外観写真は0本。ホットペッパーグルメの写真一覧に外観の分類が無く、公式サイトが2026-12-06時点でHTTP 503を返して読めなかったため、使ってよい出どころから外観の実写が取れなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%81%BF%E3%81%B2%E3%82%8D%20%E7%89%9F%E7%94%B0%E7%94%BA%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA18-3">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ004422343/">店舗の住所・電話・営業時間・席数・支払い方法・単品価格・入店条件（2026/11/10 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004422343/food/">単品メニューの価格一覧（2026/11/10 更新）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/mihiro-mutamachi/">都城市ミートツーリズム公式サイトの店舗紹介（宮崎牛一頭買い・地元産取扱い）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-fukujuen">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-fukujuen.jpg" alt="焼肉 福寿園 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-niku-fukujuen_exterior.jpg" alt="焼肉 福寿園 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">2</span>焼肉 福寿園<span class="yomi">やきにく ふくじゅえん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">国道10号沿いの大箱で、席は136席（テーブル・座敷・掘りごたつ）、宴会は最大50名まで。20名の個室が1室あり要予約。昼は11時から14時30分まで通しで開いており、上カルビ定食3,278円・中落ちカルビ定食2,178円などの定食が揃う。牛は国産黒毛和牛で、極上ロース・極上カルビ・上ホルモンを組んだ皿盛りが中心。支払いはクレジットカード（VISA・アメックス・JCB）が使え、電子マネーとQRコード決済は使えない。飲み放題は90分1,500円。駐車場が200台あるので車で行きやすい。木曜定休（祝祭日を除く）。</div>
+<div class="sig"><b>一皿:</b>国産黒毛和牛極上ロース（霜降りのロースを一人前で）、福寿園ホルモン盛り（本日の厳選ホルモン3種盛り）、大皿盛り（牛ロース・中落ちカルビ・豚バラ・ホルモン・鶏もも・焼き野菜の4〜5名向け）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～水・金～日・祝日 11:00～14:30（料理L.O.14:00、ドリンクL.O.14:00）／17:00～22:00（料理L.O.21:30、ドリンクL.O.21:30）</td></tr>
+<tr><th>定休日</th><td class="off">木曜（祝祭日を除く）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市都北町5819-3</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-38-5211（問い合わせ時間 11:00～15:00、17:00～22:00）、またはホットペッパーグルメのネット予約（即予約は来店日の当日19時まで）。20名の個室は要予約。 — <a href="tel:0986385211">☎ 0986-38-5211</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内で駐車場200台・136席を備え、昼の定食から大人数の宴会まで受ける「肉のまち」の大箱の代表として。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/12/01更新（ほかに2024/09/24の更新欄あり）。(2)-1 WebSearch「焼肉 福寿園 都城 都北町 閉店 福寿園閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20%E7%A6%8F%E5%AF%BF%E5%9C%92%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5819-3">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000590680/">店舗の住所・電話・営業時間・定休日・席数・駐車場・支払い方法（2026/12/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000590680/food/">単品・定食・皿盛りの価格一覧（2026/12/01 更新）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/fukujyuen/">都城市ミートツーリズム公式サイトの店舗紹介（宮崎県産黒毛和牛・地元産取扱い）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-gyuka">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-gyuka.jpg" alt="囲炉裏焼肉 牛華 都城店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-niku-gyuka_exterior.jpg" alt="囲炉裏焼肉 牛華 都城店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">3</span>囲炉裏焼肉 牛華 都城店<span class="yomi">いろりやきにく ぎゅうか みやこのじょうてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">黒塀に提灯を下げた造りで、卓に囲炉裏を切り、炭火で焼かせる。席は60席、掘りごたつの個室があり、最大60名の貸切に応じる。昼は11時30分から14時まで、夜は17時から22時まで。和牛は部位ごとに値段を分けており、和牛カルビ968円から特選シャトーブリアン100g 2,288円・和牛ヒレ3,388円まで幅がある。炭火で炙る「黒シャリ炙り牛トロ握り3貫」935円や「炙りユッケ」1,078円など、焼かずに出す品もある。支払いはクレジットカード5種のほか、交通系をはじめとする電子マネー、PayPay・楽天ペイ・d払い・au PAY・メルペイ・Alipay・WeChat Payが使える。全席禁煙でランチタイムを含む。Wi-Fiあり。</div>
+<div class="sig"><b>一皿:</b>極上ネギ包みタン（極上タンに特製ネギ塩を包んで炭火で焼く）、黒シャリの炙り牛トロ握り3貫（牛トロを炙り、黒い酢飯で握る）、特選和牛ハラミ（横隔膜の厚切り）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日・祝日 11:30～14:00（料理L.O.13:30、ドリンクL.O.13:30）／17:00～22:00（料理L.O.21:30、ドリンクL.O.21:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休（祝日等が休みになる場合があるため店頭に問い合わせ）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市久保原町9-3-17</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-51-8779、またはホットペッパーグルメのネット予約（即予約は来店日の当日22時まで）。貸切も相談可。 — <a href="tel:0986518779">☎ 0986-51-8779</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>囲炉裏の炭火という焼き方で都城の和牛を出す店で、部位ごとの値段が細かく読めるため。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/12/02更新（ほかに2026/08/31の更新欄あり）。(2)-1 WebSearch「囲炉裏焼肉 牛華 都城店 閉店 牛華閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページとメニューページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%9B%B2%E7%82%89%E8%A3%8F%E7%84%BC%E8%82%89%20%E7%89%9B%E8%8F%AF%20%E9%83%BD%E5%9F%8E%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B9%85%E4%BF%9D%E5%8E%9F%E7%94%BA9-3-17">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004660585/">店舗の住所・電話・営業時間・席数・支払い方法（2026/12/02 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004660585/food/">単品メニューの価格一覧（2026/12/02 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-rai">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-rai.jpg" alt="焼肉RAI 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">4</span>焼肉RAI<span class="yomi">やきにくらい</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">肉牛農家である店主が自ら育てた宮崎県産黒毛和牛を出す。ログハウス風の店で席は74席、50～74名の貸切に応じ、奥にログテラスの宴会場がある。ランチバイキング（11:00～15:00）と夜のバイキング（18:00～22:00）があり、黒毛和牛の食べ放題は「スタンダード」と「スペシャル」の2種類。単品はサーロインやシャトーブリアンまで揃う。サラダバーではサラダ・カレー・ソフトドリンクが食べ飲み放題。支払いはクレジットカード7種、交通系などの電子マネー、PayPayほかのQRコード決済が使える。コース予約は来店当日0時以降のキャンセルでコース料金の100％、席のみ予約は当日10時以降のキャンセルで1名3,000円がかかる。火曜と祝前日が定休。</div>
+<div class="sig"><b>一皿:</b>宮崎黒毛和牛スペシャル食べ放題（シャトーブリアンを含む部位を時間制で）、宮崎黒毛和牛シャトーブリアンセット（ヒレの中心部を焼肉で）、宮崎黒毛和牛カルビセット（定番のカルビをご飯・スープと）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・水～日・祝日 11:00～15:00（料理L.O.14:30、ドリンクL.O.14:30）／18:00～22:00（料理L.O.21:30、ドリンクL.O.21:30）</td></tr>
+<tr><th>定休日</th><td class="off">火曜・祝前日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市都島町3594-2</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-77-8685、またはホットペッパーグルメのネット予約（即予約は来店日の当日21時まで、リクエスト予約は前日17時まで）。キャンセル規定あり（コース予約は当日0時以降100％、席のみ予約は当日10時以降1名3,000円）。 — <a href="tel:0986778685">☎ 0986-77-8685</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>肉牛農家が自分で育てた黒毛和牛を自分の店で焼かせるという、肉の産地ならではの成り立ちのため。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/10/02更新。(2)-1 WebSearch「焼肉RAI 都城 都島町 閉店 焼肉RAI閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし。 外観写真は0本。ホットペッパーグルメの写真一覧に外観の分類が無く、店の公式サイトも確認できなかったため、使ってよい出どころから外観の実写が取れなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89RAI%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%B3%B6%E7%94%BA3594-2">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ003851566/">店舗の住所・電話・営業時間・定休日・席数・支払い方法・キャンセル規定（2026/10/02 更新）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/%E7%84%BC%E8%82%89rai/">都城市ミートツーリズム公式サイトの店舗紹介 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-granma">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-granma.jpg" alt="盆地のキッチン グランマ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-niku-granma_exterior.jpg" alt="盆地のキッチン グランマ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">5</span>盆地のキッチン グランマ<span class="yomi">ぼんちのきっちん ぐらんま</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip official">公式サイトあり</span></div>
+<div class="desc">肉と焼酎をうたう道の駅都城NiQLL（ニクル／2023年11月グランドオープン）の中にある食堂で、ばあちゃん本舗が運営する。都城産の豚ロースを使ったとんかつ御膳、観音池ポークのメンチカツ御膳、宮崎牛100％のハンバーグ御膳、宮崎牛ローストビーフ丼など、牛と豚を定食の形で出す。都城のご当地グルメ「都城焼肉三昧舟盛り御膳」もあり、卓で焼ける席がある。御膳にはライス・味噌汁・香物・小鉢・サラダバーが付く。カウンター席があり一人でも焼肉ができる。昼は毎日11時から15時、夜は金・土が18時から21時、日が17時から20時で、月～木の夜は営業しない。クレジットカード・電子マネー・PayPay等が使える。全席禁煙。</div>
+<div class="sig"><b>一皿:</b>都城焼肉三昧舟盛り御膳（都城のご当地グルメ。牛・豚・鶏を舟盛りにして卓で焼く）、宮崎ブランドポーク とんかつ御膳（都城産豚ロースをソースと塩で）、宮崎牛ローストビーフ丼（宮崎牛のローストビーフを丼に）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～木 11:00～15:00（料理L.O.14:30）／金・土 11:00～15:00（料理L.O.14:30）、18:00～21:00（料理L.O.20:30）／日 11:00～15:00（料理L.O.14:30）、17:00～20:00（料理L.O.19:30）※年末年始は変更の可能性あり</td></tr>
+<tr><th>定休日</th><td class="off">道の駅都城NiQLLの休館日（1月1日、1・4・7・10月の第3月曜日）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市都北町5225-1</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-38-1855、またはホットペッパーグルメのネット予約（即予約は来店日の2日前17時まで、リクエスト予約は3日前まで）。 — <a href="tel:0986381855">☎ 0986-38-1855</a> ／ <a href="https://www.bachan-honpo.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城が「肉と焼酎のふるさと」として整えた道の駅の食堂で、牛だけでなく都城産の豚（観音池ポーク）を定食の形で食べられるため。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/09/04更新。(2)-1 WebSearch「盆地のキッチン グランマ 道の駅都城 閉店 グランマ閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページと運営会社ばあちゃん本舗の公式サイトをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSはInstagram @bonchi_granma（ばあちゃん本舗公式サイトからリンク）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%9B%86%E5%9C%B0%E3%81%AE%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%20%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%9E%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5225-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001053440/">店舗の住所・電話・営業時間・定休日・支払い方法・御膳の価格（2026/09/04 更新）2026-12-06 取得</a> / <a href="https://www.bachan-honpo.jp/">運営会社ばあちゃん本舗の公式サイト（グランマへのリンク・公式Instagram @bonchi_granma）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/%E3%80%8C%E9%81%93%E3%81%AE%E9%A7%85%E3%80%8D%E9%83%BD%E5%9F%8Eniqll%E3%80%80%E8%82%89%E3%82%AB%E3%83%95%E3%82%A7%E3%80%80picniq/">都城市ミートツーリズム公式サイト「道の駅」都城NiQLL 肉カフェ PicNiQ の紹介（施設の営業時間・定休日・駐車場223台）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-miyakomiyabi">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-miyakomiyabi.jpg" alt="鉄板焼 都雅 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">6</span>鉄板焼 都雅<span class="yomi">てっぱんやき みやび</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">宿泊施設や食品売場を併設するTERRASTAの3階にある鉄板焼の店で、都城産の宮崎牛を目の前の鉄板で焼いて出す。席は17席で、うち個室が6席。完全予約制なので、立ち寄りではなく先に電話を入れて行く。昼はとんてき1,500円～、ハンバーグステーキランチ1,900円、国産牛ロースステーキランチ3,000円、宮崎牛ロースステーキランチ4,800円、宮崎牛フィレステーキランチ5,800円で、いずれもサラダ・ご飯・みそ汁・漬物が付く。夜はコース仕立てで、国産牛ロースステーキコース6,000円から、宮崎牛と鹿児島黒牛を食べ比べるコース13,800円、SPECIAL宮崎牛コース20,000円（3日前までの予約）まで。個室は使い方により室料がかかる場合がある。公式サイトのお知らせ欄で貸切営業の期間が告知される。</div>
+<div class="sig"><b>一皿:</b>宮崎牛ロースステーキコース（前菜3種・サラダ・宮崎牛ロース100g・焼き野菜5種・ご飯・味噌汁・デザート・珈琲）、宮崎牛鉄板コース（ロースステーキに海老か貝柱か本日の魚料理を1つ選ぶ）、ブランド牛食べ比べコース（宮崎牛ロース70gと鹿児島黒牛70g）</div>
+<table class="info">
+<tr><th>営業時間</th><td>ランチ 11:30～15:00（14:00 L.O.）／ディナー 17:00～21:30（20:30 L.O.）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町17街区2号</td></tr>
+<tr><th>予約</th><td>完全予約制。電話 0986-45-1214、または公式サイトの予約フォームから。SPECIAL宮崎牛コースは3日前までの予約が必要。個室は使い方により室料がかかる場合があるため予約時に相談する。 — <a href="tel:0986451214">☎ 0986-45-1214</a> ／ <a href="https://terrasta.jp/miyakomiyabi/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城産の宮崎牛を鉄板焼という焼き方で出す市内中心部の店で、昼のステーキランチから夜のコースまで値段が公式に明記されているため。営業根拠=(1) 店の公式サイト（terrasta.jp/miyakomiyabi/）のお知らせ欄に「都雅」名義の記事が2026.11.13・2026.09.17・2026.08.21と日付つきで並ぶ。メニュー画像も2026年8月付でアップロードされている。(2)-1 WebSearch「鉄板焼 都雅 都城 中町 閉店 都雅閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転の情報なし（リニューアル後の紹介記事はあるが営業中の記述）。(2)-2 公式サイトの店舗ページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし。 外観写真は0本。公式サイトの店舗ページにある実写は店内・料理・調理のみで、建物の正面の写真は店ではなく複合施設TERRASTA全体のものであり、手引きの「商業施設・商業ビルの公式サイト」に当たるため使わなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%89%84%E6%9D%BF%E7%84%BC%20%E9%83%BD%E9%9B%85%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA17%E8%A1%97%E5%8C%BA2%E5%8F%B7">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（terrasta.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://terrasta.jp/miyakomiyabi/">店舗の営業時間・完全予約制・電話・住所・駐車場・席数と、日付つきのお知らせ（2026.11.13ほか）2026-12-06 取得</a> / <a href="https://terrasta.jp/wp-content/uploads/2026/08/1.png">ランチメニューの価格（とんてき1,500円～／宮崎牛ロースステーキランチ4,800円ほか）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/miyakomiyabi/">都城市ミートツーリズム公式サイトの店舗紹介（都城産宮崎牛・席数17席・提携駐車場）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-takachiho-bokujo">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-takachiho-bokujo.jpg" alt="高千穂牧場 まきばのレストラン 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-niku-takachiho-bokujo_exterior.jpg" alt="高千穂牧場 まきばのレストラン 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">7</span>高千穂牧場 まきばのレストラン<span class="yomi">たかちほぼくじょう まきばのれすとらん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">霧島連山の南麓に広がる観光牧場の中のレストラン。席は240席あり団体にも対応する。牛の焼肉とドーム型の鉄板で焼くジンギスカンが二本柱で、単品は国産牛カルビ1,950円、観音池ポーク1,550円、鹿児島県産黒豚1,550円、ラムスライス1,600円。セットは黒毛和牛セット（宮崎産）4,780円、宮崎県産4種盛セット（2人盛）4,550円など。軽食にデミグラスハンバーグ1,530円、黒豚カレー1,230円、お子様ランチ600円もある。レストランは10時30分から16時30分（L.O.15時30分）、牧場自体は9時から17時。定休日は不定休で公式サイトの営業カレンダーに載る。公式サイトは2026-11-30付で、牛の感染症対策により牛舎を臨時閉鎖し乳搾り体験を中止と告知（レストランは対象外）。</div>
+<div class="sig"><b>一皿:</b>黒毛和牛セット（宮崎産の黒毛和牛を焼肉で。ご飯・スープ付き）、ジンギスカン鍋セット（九州では珍しいドーム型の鉄板で焼く羊肉。2名から）、観音池ポーク（都城のブランド豚を焼肉で）</div>
+<table class="info">
+<tr><th>営業時間</th><td>まきばのレストラン 10:30～16:30（L.O.15:30）／牧場の営業時間 9:00～17:00</td></tr>
+<tr><th>定休日</th><td class="off">不定休（公式サイトの営業カレンダーに休業日を掲載）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市吉之元町5265番地103（高千穂牧場内）</td></tr>
+<tr><th>予約</th><td>個人は予約不要。団体は公式サイトの「団体様専用予約」から申し込む。電話 0986-33-2102。 — <a href="tel:0986332102">☎ 0986-33-2102</a> ／ <a href="https://www.takachiho-bokujou.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内で、牛・豚・羊を産地の表示つきで食べ分けられる牧場のレストランであり、肉の産地としての都城を見せる場所のため。営業根拠=(1) 店（牧場）の公式サイトの新着情報に2026.11.30・2026.11.18・2026.11.02付の記事があり、まきばのレストランのメニューと価格も同サイトに掲載。(2)-1 WebSearch「高千穂牧場 まきばのレストラン 都城 閉店 まきばのレストラン閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 公式サイトのトップとレストランページ、2026-11-30付のお知らせをcurlで取得し本文を確認、レストランの閉店・休業・移転の告知はなし（告知の対象は牛舎と乳搾り体験）。公式SNSはInstagram takachiho_bokujou（公式サイトに写真が埋め込まれている）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%AB%98%E5%8D%83%E7%A9%82%E7%89%A7%E5%A0%B4%20%E3%81%BE%E3%81%8D%E3%81%B0%E3%81%AE%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E4%B9%8B%E5%85%83%E7%94%BA5265%E7%95%AA%E5%9C%B0103%EF%BC%88%E9%AB%98%E5%8D%83%E7%A9%82%E7%89%A7%E5%A0%B4%E5%86%85%EF%BC%89">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.takachiho-bokujou.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.takachiho-bokujou.co.jp/oneday/restaurant/">まきばのレストランの営業時間・座席数240席・全メニューの価格 2026-12-06 取得</a> / <a href="https://www.takachiho-bokujou.co.jp/">牧場の公式トップ（新着情報の日付・入場料・駐車場台数・営業時間）2026-12-06 取得</a> / <a href="https://www.takachiho-bokujou.co.jp/news/20261130/">牛舎の臨時閉鎖と乳搾り体験中止のお知らせ（2026.11.30）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-dish-mimata">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-dish-mimata.jpg" alt="ハンバーグステーキ＆焼肉 DiSH 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-niku-dish-mimata_exterior.jpg" alt="ハンバーグステーキ＆焼肉 DiSH 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">8</span>ハンバーグステーキ＆焼肉 DiSH<span class="yomi">はんばーぐすてーきあんどやきにく でぃっしゅ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">都城市の隣の三股町にあり、宮崎牛100％のハンバーグと焼肉を一つの店で出す。ハンバーグは毎日朝挽きで、150gのミディアムが1,280円。ステーキは国産牛のシンシン（もも肉の一部）を150g・200gで選べる。焼肉は上タン塩や宮崎牛の大トロ炙りにぎりなど単品が揃い、昼は牛カルビ丼・牛ハラミ丼が各1,580円。席は35席で完全個室（最大6名）とカウンターがあり、一人でも入れる。貸切は最大36名。飲み放題付きのコースは5,000円と7,000円の2本立て。昼は11時から14時30分、夜は18時から22時（金・土・祝前日は23時まで）。月曜定休。支払いはクレジットカード6種と電子マネーが使え、QRコード決済は使えない。全席禁煙。持ち帰りもある。</div>
+<div class="sig"><b>一皿:</b>宮崎牛100％ミディアムハンバーグ（毎日朝挽きの宮崎牛を150gで）、厳選国産牛シンシンステーキセット（赤身のシンシンを150gまたは200gで）、宮崎牛の大トロ炙りにぎり（宮崎牛の霜降りを炙って握る1貫）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火～木・日・祝日 11:00～14:30（料理L.O.13:45、ドリンクL.O.13:45）／18:00～22:00（料理L.O.21:00、ドリンクL.O.21:30）。金・土・祝前日 11:00～14:30（同上）／18:00～23:00（料理L.O.22:00、ドリンクL.O.22:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜</td></tr>
+<tr><th>住所</th><td>宮崎県北諸県郡三股町五本松12-11</td></tr>
+<tr><th>予約</th><td>予約可。電話 080-9100-1295、またはホットペッパーグルメのネット予約（即予約は来店日の当日21時まで、リクエスト予約は前日17時まで）。完全個室は6名まで、貸切は36名まで。 — <a href="tel:08091001295">☎ 080-9100-1295</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>宮崎牛をハンバーグステーキという形で日常の値段で出す店で、焼肉も同じ卓で頼めるため。都城市内では9店に届かず、手引きの隣接市町の規定により三股町から補った。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/02/20更新（ほかに2025/09/22・2025/03/27の更新欄あり）。(2)-1 WebSearch「ハンバーグステーキ&amp;焼肉 DiSH 三股町 閉店 DiSH閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%8F%E3%83%B3%E3%83%90%E3%83%BC%E3%82%B0%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%EF%BC%86%E7%84%BC%E8%82%89%20DiSH%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%8C%97%E8%AB%B8%E7%9C%8C%E9%83%A1%E4%B8%89%E8%82%A1%E7%94%BA%E4%BA%94%E6%9C%AC%E6%9D%BE12-11">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004025012/">店舗の住所・電話・営業時間・定休日・席数・支払い方法・単品価格（2026/02/20 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-niku-gyushin-hosono">
+<img class="hero" src="img/miyakonojo/miyakonojo-niku-gyushin-hosono.jpg" alt="炭火焼 牛心 細野店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">9</span>炭火焼 牛心 細野店<span class="yomi">すみびやき ぎゅうしん ほそのてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">精肉店が営む焼肉店で、希少部位を抑えた値段で出すのが売り。シャトーブリアン1人前2,500円、ヒレ2,000円、三角バラ・ハネシタ・カイノミ各1,500円と部位ごとに値段を分けている。盛り合わせは「極盛」（2～3人前）8,000円、特選盛り7,800円、定番の3種盛り3,000円など。馬刺しやセンマイ刺しもある。席は100席でそのすべてが個室（2名用から25名用まで、レイアウト次第で最大40名）。炭火を使うため卓にダクトが下りている。支払いで注意が要るのはカードで、クレジットカードと電子マネーは使えず、現金のほかはPayPayのみ。子ども連れ歓迎で、お子様セット750円がある。</div>
+<div class="sig"><b>一皿:</b>シャトーブリアン1人前（ヒレの中心部。精肉店ゆえの価格）、ネギ塩上タン ミルフィーユ（上タンを重ねてネギ塩で）、極盛（2～3人前の希少部位中心の大皿）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日・祝日・祝前日 11:00～14:00（料理L.O.13:30、ドリンクL.O.13:30）／17:00～22:00（料理L.O.21:30、ドリンクL.O.21:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>宮崎県小林市細野1339</td></tr>
+<tr><th>予約</th><td>予約可。電話 0984-22-2151、またはホットペッパーグルメのネット予約（即予約は来店日の当日17時まで、リクエスト予約は前日17時まで）。全席個室のため人数に応じた部屋を用意してもらえる。 — <a href="tel:0984222151">☎ 0984-22-2151</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>精肉店の直営という成り立ちがそのまま品書きに出ており、都城圏で希少部位を手頃に食べられる店のため。都城市内では9店に届かず、手引きの隣接市町の規定により小林市から補った。営業根拠=(1) ホットペッパーグルメの店舗ページが2026/10/01更新。(2)-1 WebSearch「炭火焼 牛心 細野店 小林市 閉店 牛心閉店 移転 リニューアル」を2026-12-06に1回実施、閉店・移転・リニューアルの情報なし。(2)-2 ホットペッパーグルメ店舗ページとコース・メニューページをcurlで取得し本文を確認、閉店・休業・移転の告知なし。公式SNSは対象なし（検索結果にInstagramのアカウント名らしき表記はあったが、当方では実在を確認できなかったため記載しない）。 外観写真は0本。ホットペッパーグルメの写真一覧に外観の分類が無く、店の公式サイトも確認できなかったため、使ってよい出どころから外観の実写が取れなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%20%E7%89%9B%E5%BF%83%20%E7%B4%B0%E9%87%8E%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%B0%8F%E6%9E%97%E5%B8%82%E7%B4%B0%E9%87%8E1339">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ001266341/">店舗の住所・電話・営業時間・席数・個室・支払い方法（2026/10/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ001266341/food/">単品・盛り合わせの価格一覧（2026/10/01 更新）2026-12-06 取得</a></div>
+</div></div>
+<h2 id="s-tori" class="c-brown">鶏料理・チキン南蛮・からあげ</h2>
+<div class="card" id="c-miyakonojo-tori-tashiroya">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-tashiroya.jpg" alt="都城 たしろ屋 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-tashiroya_exterior.jpg" alt="都城 たしろ屋 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">10</span>都城 たしろ屋<span class="yomi">みやこのじょう たしろや</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">全28席がすべて半個室の座敷で、4人卓4部屋・6人卓2部屋の半個室と10～15人卓の個室1部屋という構成。各席に七輪と排煙フードを備え、秘伝のタレに漬け込んだ赤鶏を自分で焼いて食べる。宮崎県産の地鶏に加えて雉（きじ）を扱うのが特徴で、朝挽きの鶏刺し・タタキ、雉出汁蕎麦も品書きにある。若鶏の唐揚げとチキン南蛮も単品であり、炭火焼・刺身・揚げものを一度に頼める。全席禁煙。支払いはクレジットカード各種、交通系・楽天Edy等の電子マネー、PayPayなどのQRコード決済が使える。営業時間外でもネット予約を受け付け、即予約は来店日当日20時まで。来店ピークは19時台。子ども連れでの利用は不可。</div>
+<div class="sig"><b>一皿:</b>朝挽き鶏さしみ（その日の朝に処理した鶏のむね・ももを刺身で）／赤鶏の炭火焼（秘伝のタレに漬けた赤鶏を各卓の七輪で焼く）／若鶏のチキン南蛮（揚げた鶏に甘酢とタルタル）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火～日 18:00～22:00（料理L.O. 21:00／ドリンクL.O. 21:00）</td></tr>
+<tr><th>定休日</th><td class="off">月曜</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町16-22 マルヨコブリッジビル 2F</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約（即予約は来店日当日20時まで、リクエスト予約は前日17時まで）、または電話。変更・キャンセルは2日前まで（10名以上は1週間前、20名以上は2週間前）。 — <a href="tel:0986368333">☎ 0986-36-8333</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城の鶏料理のうち「鶏刺し・炭火焼・唐揚げ・チキン南蛮」を1軒で揃えられる専門店で、雉も扱う点が市内で珍しい。営業の根拠＝①ホットペッパーグルメ店舗ページに「2026/06/12 更新」（料理欄）と「2026/12/03 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「たしろ屋 都城 閉店 たしろ屋閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%20%E3%81%9F%E3%81%97%E3%82%8D%E5%B1%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA16-22%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E3%83%93%E3%83%AB%202F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004577078/">店舗情報・料理と価格・席数・支払い方法・「2026/06/12 更新」「2026/12/03 更新」の表示（2026/06/12・2026/12/03）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004577078/photo/">料理写真の一覧（掲載写真の分類と品名）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-torinoya">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-torinoya.jpg" alt="とり乃屋 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-torinoya_exterior.jpg" alt="とり乃屋 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">11</span>とり乃屋<span class="yomi">とりのや</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">ホットペッパーグルメの店舗ページに「1979年創業の鶏の炭火もも焼き専門店です」と店自身が書いている、都城の炭火もも焼きの老舗。看板のもも塩焼きは鉄皿で供され、味噌焼き・タタキと焼き方を選べる。66席でカウンター・掘りごたつ・座敷・テーブル半個室があり、お座敷3人掛け×2、テーブル半個室4人掛け×1と7名掛け×1。個室は全席禁煙で、店内も全席禁煙（喫煙は店外の玄関前）。持ち帰りと発送に対応しており、炭火もも焼きを自宅用に頼める。支払いはクレジットカード（VISA・DINERS・JCB・銀聯）とPayPay・楽天ペイ。お通しの金額は掲載上「300円」と「400円」の両方の記載がある。日曜定休で、日・月が連休になるときは両日休む。</div>
+<div class="sig"><b>一皿:</b>もも塩焼き（鶏ももを炭火で焼いた看板料理。鉄皿で提供）／もも味噌焼き（同じもも肉を味噌だれで）／ももタタキ（表面だけ炙ったもも肉）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～土、祝日、祝前日 17:30～22:30（料理L.O. 22:00／ドリンクL.O. 22:00）</td></tr>
+<tr><th>定休日</th><td class="off">日曜（日・月が連休になる場合は両日休み）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町6-7-1</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。持ち帰りは要相談。 — <a href="tel:0986245074">☎ 0986-24-5074</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>1979年創業と店自身が明記する炭火もも焼きの専門店で、持ち帰り・発送にも対応するため、この章の「炭火焼」と「持ち帰り」の両方を代表できる。営業の根拠＝①ホットペッパーグルメ店舗ページに「2025/07/04 更新」の表示があり、店自身が2025年に更新している。②-1 WebSearch「とり乃屋 都城 閉店 とり乃屋閉店 移転 リニューアル」（2026-12-06 実施）で閉店情報は0件。旧店舗（牟田町10番台）から近隣へ移転済みで、現住所は牟田町6-7-1という結果だったため、ホットペッパーグルメ掲載の住所（牟田町6-7-1）と一致することを確認した。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E4%B9%83%E5%B1%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA6-7-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000590422/">店舗情報・料理と価格・席数・持ち帰りと発送・「1979年創業の鶏の炭火もも焼き専門店」の記載・「2025/07/04 更新」（2025/07/04）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000590422/food/">料理の品名と価格（もも塩焼き・もも味噌焼き・ももタタキ・手羽焼き）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-jitokko-gen">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-jitokko-gen.jpg" alt="地頭鶏 げん 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-jitokko-gen_exterior.jpg" alt="地頭鶏 げん 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">12</span>地頭鶏 げん<span class="yomi">じとっこ げん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">都城駅前にある地頭鶏（じとっこ）の店。もも・むねをそれぞれ塩焼きにする炭火焼と、2色のたたき盛りが中心で、料理ページでは自店を「地鶏専門店」と書く。つくね鍋・鶏づくし鍋・鶏すきの3種の鍋があり、いずれも2人前からで前日までの予約が要る。70席で、大人数のときは2階の座敷を使う。掘りごたつとカウンター、30名入る座敷がある。全席禁煙で、喫煙は外の仮設灰皿。お通しは300円。支払いはクレジットカード各種とPayPay・Alipay。来店ピークは21時台で、客層は男性が7割以上。子ども連れは座敷・掘りごたつ席をすすめている。</div>
+<div class="sig"><b>一皿:</b>ももの塩焼き（地頭鶏のもも肉の炭火塩焼き）／たたき2色盛り（むねともものたたきを盛り合わせ）／地鶏専門店の鶏づくし鍋（2人前より・前日までに要予約）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火～日、祝日、祝前日 18:00～翌0:00（料理L.O. 23:30／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町19-1</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。鍋（つくね鍋・鶏づくし鍋・鶏すき）は2人前より、前日までに要予約。 — <a href="tel:0986250040">☎ 0986-25-0040</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅から徒歩1分で、地頭鶏の炭火焼と鶏鍋を出す地鶏専門の店。駅前という立地と鍋の品書きが、この章の他店と重ならない。営業の根拠＝①ホットペッパーグルメ店舗ページに「2025/07/29 更新」「2026/05/14 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「地頭鶏げん 都城 閉店 地頭鶏げん閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSはInstagram @jitokko_gen（店舗ページからリンク）。アカウント本体はHTTP 429で読めなかったため、投稿日までは確認していない。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E9%A0%AD%E9%B6%8F%20%E3%81%92%E3%82%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA19-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000791268/">店舗情報・席数・支払い方法・お通し・「2025/07/29 更新」「2026/05/14 更新」・公式Instagramへのリンク（2025/07/29・2026/05/14）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000791268/food/">料理の品名と価格（ももの塩焼き・むねの塩焼き・たたき2色盛り・ちきんなんばん・からあげ・各種鍋）2026-12-06 取得</a> / <a href="https://www.instagram.com/jitokko_gen/">公式Instagramアカウント（店舗ページからのリンク先。本体はHTTP 429で未読）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-kagura">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-kagura.jpg" alt="地鶏居酒屋 神楽 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-kagura_exterior.jpg" alt="地鶏居酒屋 神楽 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">13</span>地鶏居酒屋 神楽<span class="yomi">じどりいざかや かぐら</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">牟田町にある25席の小さな店で、品書きの柱が「みやざき地頭鶏」の炭火焼と刺身という、銘柄をはっきり出した一軒。炭火焼も刺身盛も一人前1,400円で、串はレバー串160円から単品で頼める。チキン南蛮880円もある。席はテーブル4名×2、カウンター6席、座敷4名×2と2名×1という構成で、個室は無い。全席禁煙。支払いはクレジットカード各種とPayPay・楽天ペイ。日曜と祝日が休みで、月曜から土曜と祝前日は17時から23時まで（料理・ドリンクともL.O. 22:00）。子ども連れでの利用は可。隣の牟田町6-7-1には同じく鶏の店（とり乃屋）があり、住所が近いので間違えないよう注意。</div>
+<div class="sig"><b>一皿:</b>みやざき地頭鶏炭火焼（県の銘柄鶏を炭火で焼いたもの。一人前）／地頭鶏さしみ盛（地頭鶏の刺身の盛り合わせ。一人前）／チキン南蛮</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～土、祝前日 17:00～23:00（料理L.O. 22:00／ドリンクL.O. 22:00）</td></tr>
+<tr><th>定休日</th><td class="off">日曜・祝日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町6-6 コーポリブ1F</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。 — <a href="tel:08072125812">☎ 080-7212-5812</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>みやざき地頭鶏の炭火焼と刺身を看板に据えた25席の小店で、同じ地頭鶏でも大箱の駅前店とは使い方が違う。営業の根拠＝①ホットペッパーグルメ店舗ページに「2026/08/24 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「地鶏居酒屋 神楽 都城 閉店 神楽閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E9%B6%8F%E5%B1%85%E9%85%92%E5%B1%8B%20%E7%A5%9E%E6%A5%BD%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA6-6%20%E3%82%B3%E3%83%BC%E3%83%9D%E3%83%AA%E3%83%961F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004471001/">店舗情報・席数・支払い方法・「2026/08/24 更新」（2026/08/24）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004471001/food/">料理の品名と価格（みやざき地頭鶏炭火焼・地頭鶏さしみ盛・チキン南蛮・レバー串）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-shisen">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-shisen.jpg" alt="あぶり七輪 しせん 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-shisen_exterior.jpg" alt="あぶり七輪 しせん 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">14</span>あぶり七輪 しせん<span class="yomi">あぶりしちりん しせん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">各卓の七輪で宮崎地鶏や宮崎赤鶏を自分で焼く店。85席と大きく、掘りごたつ式の座敷、最大7名の個室、30名入る掘りごたつ席がある。公式サイトの品書きには鳥刺し・たたき・一本焼き・秘伝たれのもも・チキン南蛮が並び、飲み放題付きのコースは4,180円（税込）から11,000円（税込）まで5段階。定休日が無く、月～木・日・祝は深夜0時まで、金・土・祝前日は翌2時まで開いているので、二軒目にも使える。全席禁煙。支払いはクレジットカード各種とPayPay、J-Coin Pay。生の鶏（鳥刺し・たたき）を扱うため、公式サイトは注意書きを読むよう案内している。当日の予約は電話のみ。</div>
+<div class="sig"><b>一皿:</b>朝どれ宮崎地鶏の鳥刺し2点盛り（むね刺しとたたきの2種）／宮崎地鶏一本焼き（地鶏を豪快に焼いて食べやすく切り分けたもの。一人前）／宮崎赤鶏もも【秘伝たれ】（たれに漬けた赤鶏のももを七輪で）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～木、日、祝日 17:00～翌0:00（料理L.O. 23:30／ドリンクL.O. 23:30）／金、土、祝前日 17:00～翌2:00（料理L.O. 翌1:30／ドリンクL.O. 翌1:30）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町7-11 宝ビル1F</td></tr>
+<tr><th>予約</th><td>予約可。公式サイトとホットペッパーグルメのネット予約、または電話。当日の予約は電話のみで受け付ける。 — <a href="tel:0986364731">☎ 0986-36-4731</a> ／ <a href="https://shisen.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>七輪を各卓に置いて客が自分で焼く形式で、同じ炭火焼でも厨房で焼く店とは食べ方が違う。深夜まで営業し定休日が無いので、本の中で時間帯の選択肢になる。営業の根拠＝①ホットペッパーグルメ店舗ページに「2026/06/15 更新」「2026/11/16 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「あぶり七輪しせん 都城 閉店 しせん閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件（日付の無い口コミに「一時休業していた」という記述があったが、投稿日が無く現況の根拠にならないため採らない）。②-2 店の公式サイト shisen.owst.jp を curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%82%E3%81%B6%E3%82%8A%E4%B8%83%E8%BC%AA%20%E3%81%97%E3%81%9B%E3%82%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA7-11%20%E5%AE%9D%E3%83%93%E3%83%AB1F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://shisen.owst.jp">公式サイト。料理の品名と価格・コース内容・電話番号（2026-12-06 時点で閉店・休業の告知なし）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ001168309/">店舗情報・席数・営業時間・支払い方法・「2026/06/15 更新」「2026/11/16 更新」（2026/06/15・2026/11/16）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-megumiya-tohoku">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-megumiya-tohoku.jpg" alt="備長炭炭火やきとり恵屋 都北店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">15</span>備長炭炭火やきとり恵屋 都北店<span class="yomi">びんちょうたんすみびやきとりめぐみや とほくてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">宮崎県内に2店（高鍋店・都北店）を構える備長炭の焼き鳥店で、都城市内の店はこの都北店のみ。かつての甲斐元店は公式サイトの店舗一覧に載っていない。やきとり・ねぎま・とり皮・とりレバー・ぼんじりが1本110円（税込）で、南九州産の鶏肉を使うと公式サイトが明記する。店内に唐揚げ専門ブランド「メグカラ」を持ち、旨塩・旨しょう油の唐揚げと名物の手羽唐揚げ（1本・5本・20本）を店内でも持ち帰りでも頼める。持ち帰りは通常価格の10%増しで、串盛り10本1,200円（税込）から。炭火もも焼き・炙りタタキ・チキン南蛮・釜めしも揃う。全席禁煙、無料Wi-Fiあり。席数はホットペッパーグルメ掲載で83席（同ページの更新日は2022/03/31のため、営業時間と定休日は公式サイトの値を採った）。</div>
+<div class="sig"><b>一皿:</b>名物恵屋手羽唐揚げ（手羽先の唐揚げ。1本・5本・20本から選べて持ち帰りも可）／やきとり（備長炭で焼く1本110円の定番串）／炭火もも焼き（宮崎の郷土料理の鶏もも炭火焼）</div>
+<table class="info">
+<tr><th>営業時間</th><td>平日 17:00～22:30／金・祝前日 17:00～23:00／土・祝 15:00～23:00／日 15:00～22:30（ラストオーダーは閉店時間の30分前）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市都北町5713番地</td></tr>
+<tr><th>予約</th><td>予約可。電話（0986-47-1915）またはホットペッパーグルメのネット予約。公式サイトが「恵屋・恵屋プラス・恵屋プラスピザで複数店舗の予約を受けているので、予約時は店舗名を必ず確認してほしい」と注意している。持ち帰りのオードブルは事前予約が必要。 — <a href="tel:0986471915">☎ 0986-47-1915</a> ／ <a href="https://masuko-net.com/megumiya/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内で唐揚げの持ち帰り（唐揚げ専門ブランド「メグカラ」）と1本110円の焼き鳥を同時に押さえられる店で、この章の「からあげ（持ち帰り専門店を含む）」を代表できる。駐車場33台でファミリー向けの使い方もできる。営業の根拠＝①店の公式サイトのお知らせ欄に「2026.11.12 【2026年】恵屋特製 国産 贅沢ローストチキン｜オンライン予約受付中」「2026.08.31」「2026.07.10 恵屋｜グランドメニュー」と日付つきの告知があり、店自身が2026年に更新している。②-1 WebSearch「備長炭炭火やきとり恵屋 都北店 都城 閉店 恵屋閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 店の公式サイト（masuko-net.com/megumiya/）を curl で取得して全文を読み、都北店が店舗一覧に現住所・電話つきで掲載され、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSはInstagram @megumiya_megumiyaplus（公式サイトからのリンク）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%82%99%E9%95%B7%E7%82%AD%E7%82%AD%E7%81%AB%E3%82%84%E3%81%8D%E3%81%A8%E3%82%8A%E6%81%B5%E5%B1%8B%20%E9%83%BD%E5%8C%97%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5713%E7%95%AA%E5%9C%B0">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（masuko-net.com）より引用 / 外観: 写真なし / 参照元: <a href="https://masuko-net.com/megumiya/">公式サイト。コンセプト・店舗一覧（都北店の住所・電話・営業時間・駐車場）・お知らせの日付（2026.11.12／2026.08.31／2026.07.10）2026-12-06 取得</a> / <a href="https://masuko-net.com/megumiya/menucontent/take-out-menu/">公式サイト「恵屋｜グランドメニュー」。全品の店内価格と持ち帰り価格、唐揚げ専門店【メグカラ】の品目（2026.07.10）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ001007888/">店舗情報・席数83席・駐車場33台・支払い方法（掲載の更新日は2022/03/31）2026-12-06 取得</a> / <a href="https://www.instagram.com/megumiya_megumiyaplus">公式Instagramアカウント（公式サイトからのリンク先）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-torizen">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-torizen.jpg" alt="とり善 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">16</span>とり善<span class="yomi">とりぜん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">宮崎県産の「霧島鶏」と「宮崎赤鶏」を使い分けて、たたき・レバー刺し・炭火焼き・からあげ・チキン南蛮・串焼きまでを一通り出す店。からあげは「白（しお）」など味を選べる形で、チキン南蛮は手作りを掲げる。玉子にこだわった「鶏屋の玉子焼」もある。60席でカウンター5席、掘りごたつが4名×2卓と6名×2卓、2階は35名の宴会に使える。個室は4名・6名・8名に対応。全席喫煙可なので、煙が苦手な人は注意。支払いはクレジットカード各種が使えるがQRコード決済は不可。日曜定休。来店ピークは19時台で、1組あたり3人までが多い。子ども連れでの利用は不可。牟田町でとり乃屋が元あった場所の近くに入った店で、電話番号は0986-23-7788。</div>
+<div class="sig"><b>一皿:</b>厳選 赤鶏たたき（宮崎赤鶏のたたき）／こだわりのとり善からあげ 白（しお）（塩味の唐揚げ。味を選べる）／自慢の手作りチキン南蛮</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～土、祝日、祝前日 17:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町10-16</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。 — <a href="tel:0986237788">☎ 0986-23-7788</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>鶏刺し・レバー刺し・炭火焼き・からあげ・チキン南蛮・串焼きという、この章が扱う鶏料理のほぼ全部を1軒で出し、しかも銘柄（霧島鶏・宮崎赤鶏）を品書きに書き分けている。営業の根拠＝①ホットペッパーグルメ店舗ページに「2025/03/27 更新」「2025/04/08 更新」の表示があり、店自身が2025年に更新している。②-1 WebSearch「とり善 都城 閉店 とり善閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E5%96%84%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA10-16">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ004026603/">店舗情報・席数・支払い方法・「2025/03/27 更新」「2025/04/08 更新」（2025/03/27・2025/04/08）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004026603/food/">料理の品名と価格（赤鶏たたき・赤鶏の炭火焼き・霧島鶏せせりの炭火焼き・チキン南蛮・とり善からあげ白・霧島鶏レバー刺し）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-wagaya">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-wagaya.jpg" alt="都城焼き鳥「我が家」 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-wagaya_exterior.jpg" alt="都城焼き鳥「我が家」 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">17</span>都城焼き鳥「我が家」<span class="yomi">みやこのじょうやきとり わがや</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">「地産地消をモットーに新鮮な鶏を提供します」と店自身が掲げる焼き鳥店。皮・ハツ・なんこつ・砂肝が1本100円（税込）、ささみ・せせり・うずらが110円、ねぎま・ぼんじり・ももにんにくが130円という値付けで、おまかせは5本600円・10本1,200円（キャベツ付）。ささみはわさびマヨネーズ・しそ巻き・照り焼きマヨネーズ・チーズなど変化をつけた串が揃い、4本セット500円もある。45席でテーブル・掘りごたつ・カウンターがあり、春夏秋だけテラス席が出る。店内は全席禁煙で、喫煙はテラス席のみ。お通し300円（税抜）。食材が売り切れると閉店時間より早く閉めることがある。月曜定休だが、月曜が祝日のときは営業して翌火曜が休みになる。小学生以上なら子どもも入れる。</div>
+<div class="sig"><b>一皿:</b>10本おまかせ（キャベツ付）（その日のおすすめを10本。キャベツが付く）／コラーゲンたっぷり皿なんこつ（軟骨を皿で出す一品）／オリジナルささみ串4本セット（わさびマヨ・しそ巻き・照り焼きマヨなどから4本）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火～木、日 18:00～23:00（料理L.O. 22:00／ドリンクL.O. 22:00）／金、土、祝日、祝前日 18:00～23:00（料理L.O. 23:00／ドリンクL.O. 23:00）。食材が売り切れた場合はそれより早く閉めることがある。</td></tr>
+<tr><th>定休日</th><td class="off">月曜（月曜が祝日の場合は営業し、翌火曜が休み）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町7-5 13ビル1F</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。人数・時間の変更は店へ直接連絡する。 — <a href="tel:0986213308">☎ 0986-21-3308</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>1本100円からの値付けで都城の焼き鳥の相場を示せる店で、店自身が地産地消と新鮮な鶏を掲げている。営業の根拠＝①ホットペッパーグルメ店舗ページに「2024/11/12 更新」「2026/04/01 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「都城焼き鳥 我が家 閉店 我が家閉店 移転 リニューアル 都城」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（「食材が完売の場合にはそれ以前に閉店する場合あります」は営業日の早仕舞いの注記で、閉店の告知ではない）（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%E7%84%BC%E3%81%8D%E9%B3%A5%E3%80%8C%E6%88%91%E3%81%8C%E5%AE%B6%E3%80%8D%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA7-5%2013%E3%83%93%E3%83%AB1F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003942525/">店舗情報・席数・支払い方法・お通し・「2024/11/12 更新」「2026/04/01 更新」（2024/11/12・2026/04/01）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003942525/food/">料理の品名と価格（1本100円～の串、10本おまかせ、皿なんこつ、ささみ串4本セット）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-tori-hanakaruta">
+<img class="hero" src="img/miyakonojo/miyakonojo-tori-hanakaruta.jpg" alt="焼鳥とおばんざい 花かるた 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-tori-hanakaruta_exterior.jpg" alt="焼鳥とおばんざい 花かるた 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#8a5a2b;">18</span>焼鳥とおばんざい 花かるた<span class="yomi">やきとりとおばんざい はなかるた</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">都城駅を出てすぐの焼き鳥店。店自身が「朝引き地鶏を一本ずつ丁寧に下処理し、部位ごとに火加減を調整する」と書いており、産地直送の霧島鶏と宮崎赤鶏を使う。串は皮143円（税込）からで、もも・はつ・砂ずり・ぼんじり・えんがわ・ればーが各198円（税込）。炭火焼は宮崎赤鶏もも990円、霧島鶏せせり880円。おばんざいや天ぷら、おでん5種盛、鉄板ぎょうざ、山芋鉄板も揃い、宮崎牛のユッケ・ステーキもある。47席で、半個室が4名席×3と6名席×1。全席喫煙可だが加熱式たばこに限られる。支払いはクレジットカード各種、交通系ICカードなどの電子マネー、PayPay・楽天ペイ・d払いなどのQRコード決済。日曜・祝日が休み。子ども連れでの利用は不可。</div>
+<div class="sig"><b>一皿:</b>宮崎赤鶏もも炭火焼（宮崎赤鶏のもも肉を炭火で）／【直送】霧島鶏せせり炭火焼（首まわりの肉の炭火焼）／宮崎チキン南蛮</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～金 17:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）／土、祝前日 17:00～翌0:00（料理L.O. 23:30／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜・祝日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町4434-2</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約または電話。苦手な食材やアレルギーは相談できる。 — <a href="tel:0986571166">☎ 0986-57-1166</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅の出口から徒歩0分という立地で、朝引きの地鶏を部位ごとに焼き分ける焼き鳥を出す。駅に着いてすぐ寄れる鶏の店として本の中で役割がはっきりする。営業の根拠＝①ホットペッパーグルメ店舗ページに「2025/03/10 更新」「2026/04/03 更新」の表示があり、店自身が2026年に更新している。②-1 WebSearch「焼鳥とおばんざい 花かるた 都城 閉店 花かるた閉店 移転 リニューアル」（2026-12-06 実施）で閉店・移転・リニューアルの情報は0件。②-2 ホットペッパーグルメの店舗ページを curl で取得して全文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは読み取れず対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E9%B3%A5%E3%81%A8%E3%81%8A%E3%81%B0%E3%82%93%E3%81%96%E3%81%84%20%E8%8A%B1%E3%81%8B%E3%82%8B%E3%81%9F%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA4434-2">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003916842/">店舗情報・席数・駐車場・支払い方法・「2025/03/10 更新」「2026/04/03 更新」（2025/03/10・2026/04/03）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003916842/food/">料理の品名と価格（宮崎赤鶏もも炭火焼・霧島鶏せせり炭火焼・宮崎赤鶏たたき・宮崎チキン南蛮・各種焼き鳥）2026-12-06 取得</a></div>
+</div></div>
+<h2 id="s-izakaya" class="c-beer">居酒屋・芋焼酎と肴</h2>
+<div class="card" id="c-miyakonojo-izakaya-akashi">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-akashi.jpg" alt="ろばた焼　明石 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-akashi_exterior.jpg" alt="ろばた焼　明石 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">19</span>ろばた焼　明石<span class="yomi">ろばたやき あかし</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">平成2年創業の炉端焼き。1階と2階に分かれた全86席で、1階はテーブル4名×2・個室6名×2と4名×1・座敷4名×2と6名×2、2階は12席のカウンターと4名・6名の座敷。個室は4名用、6名用2室、24名用、34名用があり、最大34名の宴会に対応する（33名以上の予約は電話）。カウンターには都城と日南の市場から毎日仕入れる鮮魚が並ぶ。酒はホットペッパーの設備欄が「焼酎充実、日本酒充実」と記載し、都城市のミートツーリズム公式サイトは地元産の扱いを鶏肉と焼酎（霧島酒造・大浦酒造・柳田酒造）と記載する。飲み放題付きコースは120分、生ビールは1人2杯まで。お通し代330円（税込）。全席禁煙で入口に喫煙場所あり。カード・交通系電子マネー・PayPayが使える。Wi-Fiあり。</div>
+<div class="sig"><b>一皿:</b>がね（さつまいも・ニラ・人参を合わせて揚げる都城の郷土料理のかき揚げ）／宮崎地頭鶏の炭火焼（朝どれの県産地頭鶏を炭火で焼いたもの）／本日の刺身（都城・日南の市場から仕入れた日替わりの盛り合わせ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～土、祝日、祝前日 17:00～22:00（料理L.O. 21:30／ドリンクL.O. 21:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜（月曜が祝日の場合のみ休み）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町22-2</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-25-8504、またはホットペッパーグルメのネット予約（即予約は来店日当日17時まで、リクエスト予約は来店日の3日前まで）。33名以上の宴会は電話で申し込む。 — <a href="tel:0986258504">☎ 0986-25-8504</a> ／ <a href="https://robatayaki-akasi.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅から最も近い老舗の炉端焼きで、焼酎3蔵の銘柄と市場の魚・郷土料理を1軒で合わせられるため、この章の軸になる。営業確認1＝ホットペッパーグルメの店舗ページに「2026/11/20 更新」（料理メニューは2026/04/20 更新）の表示があり、店自身が出した2026年の情報として確認した。あわせて公式サイト（©2025 表記、2025年の通販開始予定の告知あり）と公式X（@robatayakiakash）のアカウント名を2026-12-06に確認した。営業確認2-1＝2026-12-06にWebSearchで「ろばた焼 明石 都城 閉店 ろばた焼明石閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06に公式サイト https://robatayaki-akasi.com/ とホットペッパーの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いことと、営業時間17:00〜22:00・定休日日曜が両者で一致することを確かめた。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%8D%E3%81%B0%E3%81%9F%E7%84%BC%E3%80%80%E6%98%8E%E7%9F%B3%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA22-2">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（robatayaki-akasi.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://robatayaki-akasi.com/">公式サイト。住所・電話・営業時間・定休日・全86席・宴会コース4,400円（税込）・焼酎と日本酒の品揃え（2025年の著作権表記）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000590557/">ホットペッパーグルメ 店舗ページ。2026/11/20 更新・席数86席・個室/座敷/カウンターの内訳・お酒「焼酎充実、日本酒充実」・お通し330円（2026/11/20）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000590557/food/">ホットペッパーグルメ 料理メニュー。チキン南蛮968円ほかの価格（2026/04/20 更新）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/%E3%82%8D%E3%81%B0%E3%81%9F%E7%84%BC%E3%80%80%E6%98%8E%E7%9F%B3/">都城市ミートツーリズム公式サイト。平成2年創業、地元産は鶏肉と焼酎（霧島酒造・大浦酒造・柳田酒造）2026-12-06 取得</a> / <a href="https://x.com/robatayakiakash">公式X（@robatayakiakash）。アカウント名と営業時間の記載（2026-12-06 取得）</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-goemon">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-goemon.jpg" alt="酒場劇場 五右衛門 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-goemon_exterior.jpg" alt="酒場劇場 五右衛門 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">20</span>酒場劇場 五右衛門<span class="yomi">さかばげきじょう ごえもん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">16時から翌0時まで開けていて定休日が無いので、二軒目にも、早い時間の一杯にも使える。席は掘りごたつが中心で4名×3・6名×2・14名×2、完全個室が7名用と6名用、1人用のカウンターが5席。奥のフロアは24〜30名で貸切にできる。最大宴会収容人数は40人。酒はホットペッパーの設備欄が「カクテル充実、焼酎充実、日本酒充実、ワイン充実」と記載し、都城市のミートツーリズム公式サイトは地元産の扱いを鶏肉と霧島酒造の焼酎と記載する。コース（宴会向け）は設定があるが飲み放題の設定は無しと掲載されており、2時間半以上の宴会が可能。全席喫煙可。クレジットカード、PayPay・d払いが使える。Wi-Fiあり、電源あり、スポーツ観戦可。テイクアウトあり。お子様連れは不可。予算の目安は4,000円。</div>
+<div class="sig"><b>一皿:</b>宮崎赤鶏のたたき（朝引きの赤鶏をさっと炙ったもの）／備長炭の串焼き（手打ちで刺して焼く。三冠王はねぎま・もも・はつの盛り合わせ）／鉄板宮崎餃子（鉄板で供する餃子）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日 16:00～翌0:00（料理L.O. 23:30／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">定休日なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町17-1</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-77-8106、またはホットペッパーグルメのネット予約（即予約は来店日当日16時まで、リクエスト予約は前日17時まで）。貸切は24〜30名で相談。 — <a href="tel:0986778106">☎ 0986-77-8106</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅前の繁華街で深夜0時まで無休、焼酎・日本酒・ワインをそろえて宮崎の郷土料理を出す酒場で、はしごの軸になるため採った。営業確認1＝ホットペッパーグルメの店舗ページに「2025/11/07 更新」（席情報）と「2025/04/08 更新」（料理メニュー）の表示があり、店自身が出した2025年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「酒場劇場 五右衛門 都城 閉店 五右衛門閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06にホットペッパーの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、営業時間16:00〜翌0:00・定休日なしの記載を確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%85%92%E5%A0%B4%E5%8A%87%E5%A0%B4%20%E4%BA%94%E5%8F%B3%E8%A1%9B%E9%96%80%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA17-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004026604/">ホットペッパーグルメ 店舗ページ。住所・電話・営業時間・定休日なし・掘りごたつと個室の内訳・お酒「焼酎充実、日本酒充実」・駐車場10台（2025/11/07 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004026604/food/">ホットペッパーグルメ 料理メニュー。宮崎チキン南蛮792円ほかの価格（2025/04/08 更新）2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/goemon/">都城市ミートツーリズム公式サイト。地元産は鶏肉と焼酎（霧島酒造）、座席40席、価格帯 約3,000円〜5,000円 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-sakanaya">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-sakanaya.jpg" alt="創作料理 魚や 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-sakanaya_exterior.jpg" alt="創作料理 魚や 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">21</span>創作料理 魚や<span class="yomi">そうさくりょうり さかなや</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">郊外の広原町にあり、合歓木温泉に併設された店。温泉側から入れる入口もある。38席で、席は掘りごたつ6名×4とカウンター4席が中心、座敷は4名×2部屋と6名×4部屋の計6室あり、宴会は最大30名まで相談できる。酒はホットペッパーの設備欄が「カクテル充実、焼酎充実、日本酒充実、ワイン充実」と記載し、店が自分で漬ける果実酒も置く。昼は11:30〜14:00、夜は17:00〜23:00の通し営業ではない二部制。ネット予約はリクエスト予約で、店から確認の電話が入って初めて確定する（電話がつながらないと確定しない）。全席喫煙可。クレジットカードと電子マネーは使えず、QR決済はPayPayのみ。お通し代は店に確認が要る。Wi-Fiあり。1組あたりの人数は3名までが中心。</div>
+<div class="sig"><b>一皿:</b>本日のお刺身盛り合わせ（朝どれの魚で、種類は日替わり）／旬の魚あら炊き（野菜をたっぷり合わせて炊いたあら炊き）／魚や生春巻（ベトナムソースを添えた一品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月、火、木～日、祝日、祝前日 11:30～14:00（料理L.O. 13:30／ドリンクL.O. 13:30）、17:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜</td></tr>
+<tr><th>住所</th><td>宮崎県都城市広原町9-11</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-21-0026、またはホットペッパーグルメのネット予約。ネット予約はリクエスト予約で、店からの確認の電話を受けて確定する。貸切は不可。 — <a href="tel:0986210026">☎ 0986-21-0026</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>温泉に併設された郊外の店で、全室個室と駐車場30台という市街地の酒場とは別の使い方ができ、焼酎と自家製果実酒を魚に合わせられるので採った。営業確認1＝ホットペッパーグルメの店舗ページに「2026/07/24 更新」（店舗情報）、コース欄に「2026/11/06 更新」の表示があり、店自身が出した2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「創作料理 魚や 都城 広原 閉店 魚や閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06にホットペッパーの店舗ページとコースページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、ネット予約の受付が継続していることを確かめた。公式SNSはFacebookページ（sakanaya.max.ikemen）へのリンクが店舗ページにあるが、Facebookはログイン壁で内容を読めなかったため根拠には使っていない。価格は単品のメニュー欄の掲載が2020/03/30 更新と古いため採らず、2026年に更新された予算とコースの金額だけを写した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%89%B5%E4%BD%9C%E6%96%99%E7%90%86%20%E9%AD%9A%E3%82%84%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA9-11">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000590161/">ホットペッパーグルメ 店舗ページ。住所・電話・営業時間・定休日水曜・38席・座敷6室・駐車場30台・お酒「焼酎充実、日本酒充実」・予算 昼1000円/夜3000円（2026/07/24 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000590161/course/">ホットペッパーグルメ コース。宴会コース3,000円〜・＋2,000円で2時間飲み放題・ネット予約コース5,000円（税込）（2026/11/06 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-shokuraku">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-shokuraku.jpg" alt="食楽 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-shokuraku_exterior.jpg" alt="食楽 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">22</span>食楽<span class="yomi">しょくらく</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">駅前の栄町で18時から22時まで。全43席で、1人用のカウンターが6席、テーブルは5名×4・8名×1・3名×1。個室や座敷は無く、30名以上なら店全体を貸し切れる。1人で来てカウンターで飲む客と、6名前後の小宴会が中心で、ピークは19時まで。客層は男性が7割以上と掲載されている。酒は果実を浮かべたカラフルな割りものから焼酎まで置き、2時間飲み放題付き8品のコース（宮崎郷土料理コース／食楽オリジナルコース、刺身か鶏刺しを選ぶ）が5,000円（税込）。全席喫煙可。クレジットカードと交通系などの電子マネーが使え、QR決済は使えない。Wi-Fiは未確認と掲載。お子様連れは不可。月曜定休だが、祝日・祝前日と重なる場合は営業する。</div>
+<div class="sig"><b>一皿:</b>鶏刺し5種盛り（もも・むね・ささみ・砂ずり・レバーの5部位）／炙り馬刺し（馬肉の表面を炙った一品）／赤鶏の炭火焼き（宮崎の郷土料理。ハーフもある）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火～日、祝日、祝前日 18:00～22:00（料理L.O. 21:45／ドリンクL.O. 21:45）</td></tr>
+<tr><th>定休日</th><td class="off">月曜（定休日が祝日・祝前日と重なる場合は営業）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市栄町8-4-1</td></tr>
+<tr><th>予約</th><td>予約可。電話 080-1711-5530、またはホットペッパーグルメのネット予約。30名以上で貸切可。 — <a href="tel:08017115530">☎ 080-1711-5530</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅前で1人でも入れるカウンター主体の酒場で、馬刺しと鶏刺しを軸に手作りの肴を出す。駅前の宴会向けの店が多いこの章の中で、少人数向けの選択肢として採った。営業確認1＝ホットペッパーグルメの店舗ページに「2026/12/01 更新」（料理メニュー）、コース欄に「2026/11/18 更新」の表示があり、店自身が出した2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「居酒屋 食楽 都城 栄町 閉店 食楽閉店 移転 リニューアル」を1回実行し、食楽の閉店・移転・リニューアルを伝える情報は0件（別名の店の閉店表示は出たが同一店ではない）。営業確認2-2＝2026-12-06にホットペッパーの店舗ページ・料理メニュー・電話番号ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、電話番号080-1711-5530が掲載されていることを確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。電話は携帯電話の番号で、ホットペッパーグルメが店の連絡先として掲載しているもの。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%A3%9F%E6%A5%BD%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%A0%84%E7%94%BA8-4-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004634224/">ホットペッパーグルメ 店舗ページ。住所・営業時間・定休日月曜・43席・カウンター6席・貸切30名〜・全席喫煙可（2026/12/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004634224/food/">ホットペッパーグルメ 料理メニュー。鶏刺し5種盛り2,950円ほかの価格（2026/12/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004634224/course/">ホットペッパーグルメ コース。2時間飲み放題付き8品5,000円（税込）（2026/11/18 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004634224/tel/">ホットペッパーグルメ 電話番号ページ。080-1711-5530 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-hidaka">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-hidaka.jpg" alt="都城 ひだか 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-hidaka_exterior.jpg" alt="都城 ひだか 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">23</span>都城 ひだか<span class="yomi">みやこのじょう ひだか</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">昼（11:00〜14:30）と夜（18:00〜22:00）の二部制で、定休日が無い。全50席で、個室は4名用2室、8名用4室、20名用1室の計7室。カウンター席もある。30名からは貸切ができる。一品料理はあん肝奈良漬け、鯛わた、鱈チャンジャ、イカやメヒカリの一夜干しなど酒に向く品が並び、夜は懐石のほかに単品でも飲める。分煙（仕切りあり）。料金備考に取引先の破産によりクレジットカード決済ができないとあり、電子マネーとQR決済も利用不可なので現金を用意する。お子様連れ歓迎。1組あたり12名までの利用が中心で、ピークは19時まで。</div>
+<div class="sig"><b>一皿:</b>夜の懐石（旬の食材を使った和食のコース。5,500円・7,700円・11,000円の3本立て）／あん肝奈良漬け（酒の肴向けの一品）／一夜干し（イカ、メヒカリ昆布、アジ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日、祝日、祝前日 11:00～14:30（料理L.O. 14:00／ドリンクL.O. 14:00）、18:00～22:00（料理L.O. 21:30／ドリンクL.O. 21:30）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市祝吉2-4-12</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-51-9065、またはホットペッパーグルメのネット予約。個室は2名から20名まで。貸切は30名から。 — <a href="tel:0986519065">☎ 0986-51-9065</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>個室が7室あり昼も夜も開いている和食の店で、接待や家族連れなど、カウンターの酒場とは違う使い方ができるため章に入れた。一品料理が酒向きで、焼酎を合わせる座としても使える。営業確認1＝ホットペッパーグルメの店舗ページに「2026/11/18 更新」、コース欄に「2026/06/18 更新」、料理メニューに「2026/04/20 更新」の表示があり、店自身が出した2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「都城 ひだか 祝吉 閉店 都城ひだか閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06にホットペッパーの店舗ページ・コースページ・料理メニューをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、営業時間と定休日なしの記載を確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%83%BD%E5%9F%8E%20%E3%81%B2%E3%81%A0%E3%81%8B%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%A5%9D%E5%90%892-4-12">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004510072/">ホットペッパーグルメ 店舗ページ。住所・電話・営業時間・定休日なし・50席・個室7室・駐車場あり・カード/電子マネー/QR決済が利用不可（2026/11/18 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004510072/course/">ホットペッパーグルメ コース。昼夜の懐石 5,500円/7,700円/11,000円（税込）・＋2,000円で飲み放題（2026/06/18 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004510072/food/">ホットペッパーグルメ 料理メニュー。あん肝奈良漬け770円ほかの価格（2026/04/20 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-gohanbiyori">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-gohanbiyori.jpg" alt="ごはん日和 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-gohanbiyori_exterior.jpg" alt="ごはん日和 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">24</span>ごはん日和<span class="yomi">ごはんびより</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">昼（11:00〜15:00）と夜（18:00〜22:00）の二部制で、27席。座敷とカウンターがあり、1人の客も小宴会も受ける。昼は鯵フライと刺身を一皿で出す鯵鯵定食や海鮮丼などの定食、夜は海鮮の一品で飲む使い方ができる。コースは人数と予算を相談して組む形で、飲み放題付きは4,500円から。全席禁煙。クレジットカード、iD、PayPay・楽天ペイ・d払い・au PAYが使える。Wi-Fiあり、バリアフリーあり。お子様連れ歓迎。定休日は不定休なので、行く前に電話かネット予約の空席表で確かめるとよい。掲載されている電話番号は050から始まるIP電話の番号。</div>
+<div class="sig"><b>一皿:</b>鯵鯵定食（九州産の鯵を、フライと刺身の両方で出す）／大将のきまぐれ海鮮丼（その日に仕入れた海鮮をのせる）／チキン南蛮（自家製タルタル。2倍盛・3倍盛もある）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日 11:00～15:00（料理L.O. 14:00／ドリンクL.O. 14:00）、18:00～22:00（料理L.O. 21:30／ドリンクL.O. 21:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>宮崎県都城市平江町14-6</td></tr>
+<tr><th>予約</th><td>予約可。電話 050-8884-1199、または公式ページとホットペッパーグルメのネット予約。コースは人数と予算を相談して組む。 — <a href="tel:05088841199">☎ 050-8884-1199</a> ／ <a href="https://gohanbiyori.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城駅から歩ける範囲で、魚を軸に昼も夜も開けている居酒屋。駐車場があり座敷もあるので、繁華街の店とは別の使い方ができる。営業確認1＝ホットペッパーグルメの店舗ページに「2026/10/12 更新」、コース欄に「2026/11/16 更新」、料理メニューに「2026/04/17 更新」の表示があり、店自身が出した2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「ごはん日和 都城 平江町 閉店 ごはん日和閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06に店の公式ページ https://gohanbiyori.owst.jp とホットペッパーの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、ネット予約の受付が続いていること、電話番号と料理の価格が両者で一致することを確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%94%E3%81%AF%E3%82%93%E6%97%A5%E5%92%8C%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%B9%B3%E6%B1%9F%E7%94%BA14-6">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://gohanbiyori.owst.jp">店の公式ページ。店名の読み「ごはんびより」・電話・おすすめ料理と価格・席の案内 2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004576245/">ホットペッパーグルメ 店舗ページ。住所・営業時間・不定休・27席・座敷とカウンター・駐車場あり・全席禁煙（2026/10/12 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004576245/food/">ホットペッパーグルメ 料理メニュー。鯵鯵定食1,300円（税込）〜ほかの価格（2026/04/17 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004576245/course/">ホットペッパーグルメ コース。コース3,000円〜・飲み放題付き4,500円〜（2026/11/16 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-nabeyakan">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-nabeyakan.jpg" alt="鍋屋燗 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">25</span>鍋屋燗<span class="yomi">なべやかん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">古民家風の店内で、つい立てで仕切った座敷が30席、カウンターが4席の計34席。個室は無いが、30〜40名で店ごと貸し切れる（電話か店頭で申し込む）。名物はカツオ出汁の効いた醤油味の和牛もつ鍋で、キムチ味噌や激辛もある。鍋が煮えるまでの一品料理（鶏のたたき、黒毛和牛のユッケ、牛のたたき、鶏レバー刺しなど）が税込300円からそろう。酒はホットペッパーの設備欄が「焼酎充実」と記載し、飲み放題は約40種類。お通し代350円（税込）。全席禁煙。クレジットカード、交通系電子マネー、PayPayなどのQR決済が使える。水曜定休（水曜が祝日なら営業して翌木曜休み）、1月4日〜6日も休み。お子様連れ歓迎。</div>
+<div class="sig"><b>一皿:</b>和牛上モツ鍋（カツオ出汁の効いた醤油味。もやし・にら・キャベツ・揚げ・豆腐入り）／黒毛和牛のすき焼き・しゃぶしゃぶ（5等級の黒毛和牛の赤身を使う）／鳥のタタキ（鍋が煮えるまでの一品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月、火、木～日、祝日 18:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜（水曜が祝日の場合は営業し、翌木曜が休み）。1月4日～6日も休み</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町2-1</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-46-2909、または公式ページとホットペッパーグルメのネット予約。30〜40名の貸切は電話か店頭で申し込む。 — <a href="tel:0986462909">☎ 0986-46-2909</a> ／ <a href="https://nabeyakan.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>西都城側の中町にある鍋の酒場で、座敷で焼酎を飲みながらもつ鍋を囲む使い方ができる。駅前の炉端・海鮮が多いこの章の中で、鍋という別の軸として採った。営業確認1＝ホットペッパーグルメの店舗ページに「2026/12/04 更新」、コース欄に「2025/07/30 更新」、料理メニューに「2025/09/11 更新」の表示があり、店自身が出した2025〜2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「鍋屋燗 都城 中町 閉店 鍋屋燗閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06に店の公式ページ https://nabeyakan.owst.jp とホットペッパーの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、住所・電話・読み「なべやかん」・もつ鍋の価格が両者で一致することを確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。【外観写真について】ホットペッパーグルメに掲載された13枚（店が出した写真）をすべて目で見たが、建物の正面・入口を写したものが1枚も無く、公式ページ（owst.jp）の掲載画像も同じ13枚だったため、ext_urlsは空にした。外観の説明文（西都城駅表口から徒歩約12分、木の温もりを感じさせる入り口）は掲載されているが、その文に付いている画像は店内のカウンター席だったので外観としては採らなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%8D%8B%E5%B1%8B%E7%87%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA2-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://nabeyakan.owst.jp">店の公式ページ。店名の読み「なべやかん」・住所・電話・もつ鍋1,600円（税込）・席の案内 2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004089398/">ホットペッパーグルメ 店舗ページ。住所・電話・営業時間・定休日水曜・34席（座敷30席、カウンター4席）・お酒「焼酎充実」・お通し350円・全席禁煙（2026/12/04 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004089398/food/">ホットペッパーグルメ 料理メニュー。和牛上モツ鍋1,600円ほかの価格（2025/09/11 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004089398/course/">ホットペッパーグルメ コース。2時間飲み放題付きシンプルもつ鍋コース4,000円（税込）（2025/07/30 更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-tora">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-tora.jpg" alt="寅 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-tora_exterior.jpg" alt="寅 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">26</span>寅<span class="yomi">とら</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">牟田町の22席の小さな酒場。個室も座敷も無く、テーブル席とカウンター席だけで、1組3名までの利用が中心。名物の「寅おでん」は3種盛り600円、5種盛り850円、7種盛り1,100円（いずれも税込、軟骨1個入り）で、持ち帰りもできる。〆にはおでんのだし雑炊（おでんを頼んだ人は450円、頼んでいない人は650円。いずれも税込）がある。刺身、馬刺し、あん肝ポン酢、炙りエイヒレなど酒の肴が中心で、もつ鍋は2人前から。酒はホットペッパーの設備欄が「焼酎充実」と記載。金曜・土曜・祝前日は翌2時半まで開くので、二軒目・三軒目に使える。全席喫煙可。クレジットカードとiDが使え、QR決済は使えない。お子様連れは不可。予算の目安は4,000円。</div>
+<div class="sig"><b>一皿:</b>寅おでん（おまかせの3種・5種・7種盛り。軟骨が1個入る。持ち帰り可）／本日のお刺身（1人前から頼める）／あん肝ポン酢（濃厚なあん肝をポン酢で）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～木、祝日 18:00～23:30（料理L.O. 22:40／ドリンクL.O. 23:00）、金・土・祝前日 18:00～翌2:30（料理L.O. 翌1:40／ドリンクL.O. 翌2:00）</td></tr>
+<tr><th>定休日</th><td class="off">日曜（祝前日の場合は営業）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市牟田町11-1</td></tr>
+<tr><th>予約</th><td>予約可。電話 070-4779-3904、またはホットペッパーグルメのネット予約。貸切は不可。 — <a href="tel:07047793904">☎ 070-4779-3904</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城の繁華街のうち牟田町側で、おでんと刺身を出して金・土は翌2時半まで開ける酒場。焼酎を置き、1人・2人で遅い時間に寄れるので、宴会向けの店が並ぶこの章の対になる。営業確認1＝ホットペッパーグルメの店舗ページと料理メニューに「2026/09/01 更新」の表示があり、店自身が出した2026年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「居酒屋 寅 都城 牟田町 閉店 寅閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06にホットペッパーの店舗ページ・料理メニュー・電話番号ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、営業時間と電話番号070-4779-3904の掲載を確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。電話は携帯電話の番号で、ホットペッパーグルメが店の連絡先として掲載しているもの。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%AF%85%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E7%89%9F%E7%94%B0%E7%94%BA11-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004660608/">ホットペッパーグルメ 店舗ページ。住所・営業時間・定休日日曜・22席・お酒「焼酎充実」・全席喫煙可・予算4,000円（2026/09/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004660608/food/">ホットペッパーグルメ 料理メニュー。おでん7種盛り1,100円・本日のお刺身1,100円ほかの価格（2026/09/01 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004660608/tel/">ホットペッパーグルメ 電話番号ページ。070-4779-3904 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-izakaya-saijiki">
+<img class="hero" src="img/miyakonojo/miyakonojo-izakaya-saijiki.jpg" alt="いざかや彩色 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-izakaya-saijiki_exterior.jpg" alt="いざかや彩色 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">27</span>いざかや彩色<span class="yomi">いざかや さいじき</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">花繰町の住宅地にある木造の店で、全40席。黒板に書く日替わりのおすすめと、産地直送の刺身、地鶏の卵で作るとろとろチーズの玉子焼など手作りの料理が中心。奥に個室が1室あり、都城市のミートツーリズム公式サイトは個室あり・座敷あり・子連れOK・バリアフリー可と記載する。酒はホットペッパーの設備欄が「焼酎充実、日本酒充実、ワイン充実」と記載し、同サイトは地元産の扱いを牛肉・鶏肉と焼酎（霧島酒造、柳田酒造）と記載する。ボトルキープを受け付ける。昼は平日のみ11:30〜14:00の営業。週2回替わる手作りケーキを置く。全席喫煙可。カードとiDが使え、QR決済は使えない。Wi-Fiあり。コース別の飲み放題がある。駐車場15台（運転者は飲まないこと）。</div>
+<div class="sig"><b>一皿:</b>お刺身の盛り合わせ（産地直送の日替わり）／とろとろチーズの玉子焼（地鶏の卵で焼き、中にチーズを入れる）／チキン南蛮（自家製タルタルソース）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～金、祝日、祝前日 11:30～14:00（料理L.O. 13:30／ドリンクL.O. 13:30）、18:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）。土曜 18:00～23:00（料理L.O. 22:30／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜、第1・第3月曜</td></tr>
+<tr><th>住所</th><td>宮崎県都城市花繰町1-1-2</td></tr>
+<tr><th>予約</th><td>予約可。電話 0986-23-6150。貸切は応相談。コース別の飲み放題あり。 — <a href="tel:0986236150">☎ 0986-23-6150</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>焼酎・日本酒・ワインをそろえ、霧島酒造と柳田酒造という都城の蔵の焼酎を置く座敷主体の居酒屋で、駐車場が15台あるため郊外からも行きやすい。都城市のミートツーリズム公式サイトが肉と焼酎の提携店として載せている。営業確認1＝ホットペッパーグルメの店舗ページに「2025/06/04 更新」の表示があり、店自身が出した2025年の情報として確認した。営業確認2-1＝2026-12-06にWebSearchで「いざかや彩色 都城 花繰町 閉店 彩色閉店 移転 リニューアル」を1回実行し、閉店・移転・リニューアルを伝える情報は0件。営業確認2-2＝2026-12-06にホットペッパーの店舗ページ・写真ページ・電話番号ページと、都城市ミートツーリズム公式サイトの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、住所と電話番号0986-23-6150が両者で一致することを確かめた。公式SNSは対象なし（当方が確認した範囲で見つからず、これは閉店の証拠ではない）。読みは店の周年ロゴに「Sai jiki 彩色」とあるのを画像で確かめて「さいじき」とした。価格は単品のメニュー欄の掲載が2018/10/09 更新と古いため採らず、2025年に更新された予算と、都城市の公式サイトが載せる価格帯だけを写した。単品の価格は店で確認する必要がある。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%84%E3%81%96%E3%81%8B%E3%82%84%E5%BD%A9%E8%89%B2%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E8%8A%B1%E7%B9%B0%E7%94%BA1-1-2">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000675381/">ホットペッパーグルメ 店舗ページ。住所・営業時間・定休日・40席・駐車場15台・お酒「焼酎充実、日本酒充実、ワイン充実」・予算2,500円（2025/06/04 更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000675381/tel/">ホットペッパーグルメ 電話番号ページ。0986-23-6150 2026-12-06 取得</a> / <a href="https://meat-tourism.jp/meat_pickup/saijiki/">都城市ミートツーリズム公式サイト。住所・電話・営業時間・定休日・座席40席・駐車場15台・価格帯・地元産は牛肉、鶏肉、焼酎（霧島酒造、柳田酒造）2026-12-06 取得</a></div>
+</div></div>
+<h2 id="s-men">ラーメン・うどん・そば・餃子</h2>
+<div class="card" id="c-miyakonojo-men-snooup-tohoku">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-snooup-tohoku.jpg" alt="スヌープ 都北店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-snooup-tohoku_exterior.jpg" alt="スヌープ 都北店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">28</span>スヌープ 都北店<span class="yomi">すぬーぷ とほくてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">2010年に都城の古民家で始まったトマトラーメンの専門店で、都北店は国道10号沿いの路面店。麺は都城産大豆「みやだいず」を練り込んだ自家製の豆乳麺で、やや細めのストレート。スープはイタリア産の完熟有機トマトと南国元気鶏の無添加鶏ガラを合わせ、4種類から選ぶ。卓上には自家製の辛味オイルやスヌポン（トマトソースと酢を合わせた自家製調味料）が置かれ、レジで購入もできる。水餃子（3個500円・5個700円）やテイクアウトのほか、冷凍ラーメンの全国発送も受け付ける。58席。都北店には「nooffeemill」としてコーヒーと焼菓子の売り場が併設されている。駐車場あり。</div>
+<div class="sig"><b>一皿:</b>トマラー（鶏ガラと完熟有機トマトのスープに自家製豆乳麺を合わせた基本の一杯）／チーズラーメン（トマトスープに専用の濃厚チーズをたっぷり削りかける看板メニュー）／スヌポン水餃子（自家製調味料スヌポンを添えた水餃子）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜21:00</td></tr>
+<tr><th>定休日</th><td class="off">1月1日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市都北町5573</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の受付方法の記載なし。問い合わせは電話（0986-36-5217） — <a href="tel:0986365217">☎ 0986-36-5217</a> ／ <a href="https://www.snooup-is-yours.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城発祥のトマトラーメンで、都城市内で生まれて九州各地へ広がった代表格。営業確認1＝宮崎県観光協会（公的機関）の特集記事「【2026年最新】宮崎県の絶品麺グルメ9選」に第4位として掲載され、記事末尾に「掲載情報は2026年3月31日時点のものです」と明記（2026-12-06 取得）。②-1＝WebSearch「SNOOUP スヌープ 都城 都北店 閉店 スヌープ閉店 移転 リニューアル」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://www.snooup-is-yours.com/other-store を curl で取得し、「スヌープ　都北店／885-0004／宮崎県都城市都北町５５７３／０９８６−３６−５２１７」が現役の店舗一覧に載っていること、閉店・休業の告知が無いことを確認（2026-12-06）。公式SNS＝Instagram @snooup_is_yours。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%83%8C%E3%83%BC%E3%83%97%20%E9%83%BD%E5%8C%97%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%83%BD%E5%8C%97%E7%94%BA5573">Googleマップで開く</a>
+<div class="src">写真: みやざき観光情報「旬ナビ」（宮崎県観光協会）（www.kanko-miyazaki.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.kanko-miyazaki.jp/feature/best-noodle-miyazaki-2026">宮崎県観光協会の特集記事。第4位として都北町5573・TEL・営業時間11:00〜21:00・定休日1月1日・58席を掲載（2026年3月31日時点）2026-12-06 取得</a> / <a href="https://www.kanko-miyazaki.jp/gourmet/gourmet2">宮崎県観光協会の特集記事。都北町バス停から徒歩約3分のアクセスを掲載（2025年3月31日時点）2026-12-06 取得</a> / <a href="https://www.snooup-is-yours.com/other-store">公式サイト 店舗一覧。都北店の住所・電話を掲載、閉店告知なし 2026-12-06 取得</a> / <a href="https://www.snooup-is-yours.com/menu">公式サイト メニュー。トマラー900円・チーズ1,050円・辛麺1,100円・替玉150円・水餃子3個500円（税込） 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-hakata-akaboshi">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-hakata-akaboshi.jpg" alt="博多あか星 本店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-hakata-akaboshi_exterior.jpg" alt="博多あか星 本店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">29</span>博多あか星 本店<span class="yomi">はかたあかぼし ほんてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">店主が独学で始めた豚骨ラーメンの専門店。スープは豚骨のみを一日半かけて炊き続け、臭みを抑えて甘みを引き出す。麺は細麺で、やわ・普通・かた・超かた・龍の髭の5段階から選べる。門外不出の「特製あかダレ」の量は無し・1/2・基本・多め・2倍から選び、2倍より辛くしたい場合は3〜5倍にも対応する。替玉・半替玉のほか、ネギ・きくらげ・味玉・有明のり・チャーシュー・赤ダレ10倍のトッピングがある。席はカウンター5・テーブル12・座敷8。支払いは現金のみで、券売機で食券を買う。駐車場は共用20台。宮崎市原町に「宮崎あか星 分店」がある。</div>
+<div class="sig"><b>一皿:</b>らーめん（豚骨のみを炊いたスープに細麺、特製あかダレの辛味を合わせる基本の一杯）／味玉らーめん（半熟の味玉をのせた人気メニュー）／餃子（5個・10個。サイドの定番）</div>
+<table class="info">
+<tr><th>営業時間</th><td>【2026年6月以降】昼＝平日 11:00〜14:30／土・祝 11:00〜15:00、夜＝平日のみ 17:30〜20:30（オーダーストップは全て10分前）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日・火曜日（公式サイト 店舗情報）。加えて、厨房の人員不足のため当面は日曜日も休み（公式サイト「日曜日の臨時店休のお知らせ」。体制が整い次第、日曜営業を再開すると告知）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市広原町15-10-3</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の受付の記載なし。券売機で食券を購入する方式。問い合わせは電話（0986-46-1221） — <a href="tel:0986461221">☎ 0986-46-1221</a> ／ <a href="https://hakata-akaboshi.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内では数少ない、自店サイトで営業時間を更新し続けている豚骨ラーメンの専門店。営業確認1＝公式サイト（店自身の媒体）トップの「日曜日の臨時店休のお知らせ」に【2026年6月以降】の営業時間が掲示されている（2026-12-06 取得）。②-1＝WebSearch「博多あか星 都城 閉店 博多あか星閉店 移転 リニューアル」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://hakata-akaboshi.com/ と /information.php /news.php を curl で取得し、閉店・移転の告知が無いことを確認（2026-12-06）。公式SNS＝X @hakata_akaboshi（curl で取得、プロフィールに「【公式】博多あか星 本店」と表示）、Instagram @hakata_akaboshi。価格は公式サイト・ホットペッパーのいずれにも掲載が無く、確認できなかったため空欄にした（券売機のため店頭表示）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%9A%E5%A4%9A%E3%81%82%E3%81%8B%E6%98%9F%20%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA15-10-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（hakata-akaboshi.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://hakata-akaboshi.com/">公式サイト トップ。「日曜日の臨時店休のお知らせ」と【2026年6月以降】の営業時間（2026年6月以降）2026-12-06 取得</a> / <a href="https://hakata-akaboshi.com/information.php">公式サイト 店舗情報。住所・電話・定休日・席数・駐車場・支払方法・アクセス 2026-12-06 取得</a> / <a href="https://hakata-akaboshi.com/menu.php">公式サイト メニュー。麺の固さ5段階と赤ダレの量の調整、トッピング、サイドメニュー 2026-12-06 取得</a> / <a href="https://x.com/hakata_akaboshi">公式X（アカウント名の確認）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-raiden-kawahigashi">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-raiden-kawahigashi.jpg" alt="ラーメンときどき酒場 雷田 川東店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-raiden-kawahigashi_exterior.jpg" alt="ラーメンときどき酒場 雷田 川東店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">30</span>ラーメンときどき酒場 雷田 川東店<span class="yomi">らーめんときどきさかば らいでん かわひがしてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">2025年に開いた煮干しラーメンの店。国産の煮干しと朝締めの丸鶏を別々に炊いてから配合し、玉ネギとユズの薬味で香りを立てる。麺はツルツルとした全粒粉麺で、麺の硬さ・味の濃さ・煮干しオイルの量を注文時に選べる。より強い旨みを求める場合は「超こい煮干しスープ」に変更できる。夜は居酒屋としても営業し、焼き鳥や一品料理をラーメンと一緒に頼める。席は50席で、7つの個室とカウンターがある。駐車場は共有で約100台。支払いはCOIN+・スマート支払いに対応。栄町に姉妹店「鶏だしおでん時々肴 雷田 栄町店」がある。</div>
+<div class="sig"><b>一皿:</b>煮干しラーメン（国産煮干しと朝締め丸鶏を別炊きしたスープに全粒粉麺、玉ネギとユズの薬味）／霧島辛麺（辛味を利かせた一杯）／海老ワンタンらーめん（海老のワンタンを浮かべた一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火〜木・祝日 11:00〜15:00（料理L.O.14:30）／17:00〜22:00（料理L.O.21:00）、金・土・祝前日 11:00〜15:00（料理L.O.14:30）／17:00〜23:00（料理L.O.22:00）、日 11:00〜16:30（料理L.O.16:30）／17:00〜22:00（料理L.O.21:00）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日（祝日の場合は翌日が店休日）</td></tr>
+<tr><th>住所</th><td>宮崎県都城市上川東4丁目5999-10</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約に対応（席のみの予約可）。電話予約は0986-58-7080 — <a href="tel:0986587080">☎ 0986-58-7080</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城で数少ない煮干し系のラーメン店で、麺の硬さ・味の濃さ・煮干しオイルの量を選ばせる作りがこの章の読み比べに向く。営業確認1＝ホットペッパーグルメの店舗ページが「2026/11/18 更新」（店自身が出した更新日。2026-12-06 取得）。②-1＝WebSearch「ラーメンときどき酒場 雷田 都城 閉店 雷田閉店 移転 リニューアル 川東店」（2026-12-06）で閉店・移転の情報なし。②-2＝ホットペッパーグルメの店舗ページを curl で取得し、閉店・休業の表示が無く、2026年12月〜2027年2月のネット予約カレンダーが稼働していることを確認（2026-12-06）。公式サイト・公式SNSは対象なし（見つからなかった）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%81%A8%E3%81%8D%E3%81%A9%E3%81%8D%E9%85%92%E5%A0%B4%20%E9%9B%B7%E7%94%B0%20%E5%B7%9D%E6%9D%B1%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%8A%E5%B7%9D%E6%9D%B14%E4%B8%81%E7%9B%AE5999-10">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（townmiyazaki.ne.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003916051/">ホットペッパーグルメ 店舗ページ。2026/11/18 更新。住所・電話・営業時間・定休日・支払い 2026-12-06 取得</a> / <a href="https://townmiyazaki.ne.jp/tokusyu_ra-men1_202511/">タウンみやざき（地域の月刊情報誌）の取材記事。煮干しラーメン850円ほかの価格、席数50・駐車場約100台（2025年11月号＝2025年10月中旬現在）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-gamakoan">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-gamakoan.jpg" alt="がまこう庵 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-gamakoan_exterior.jpg" alt="がまこう庵 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">31</span>がまこう庵<span class="yomi">がまこうあん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1967年創業、霧島山のふもと・吉之元町にある手打ちそばの店。そば粉は100%都城産で、石臼挽きの自家製粉。温かいかけと冷たいざるを一度に出す「二味そば」、山芋のとろろときのこ・根菜を入れた「長寿そば」、麺が太くぶつぶつと切れる南九州らしい「田舎そば」などを出す。かけを田舎そばに替えることもできる。店内は薪ストーブを置いた木造で、天然酵母のパンやいもこんにゃくなどの手づくり品を並べる物販コーナーがある。支払いはVISA・Mastercard・JCB・AMEX・DC・デビットカード・PayPayが使える。定休日は毎月変わるため、公式サイトのカレンダーで確認してから行く。</div>
+<div class="sig"><b>一皿:</b>二味そば（温かいかけと冷たいざるを一度に味わう組み合わせ。かけを田舎そばに替えられる）／田舎そば（麺が太く、ぶつぶつと切れる南九州ならではの素朴なそば）／地頭鶏そば（山田町の養鶏農家が育てたみやざき地頭鶏の炭火焼きをのせる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:00〜15:00（ラストオーダー14:30）。そばが無くなり次第終了</td></tr>
+<tr><th>定休日</th><td class="off">毎月変わる（公式サイトのカレンダーで公開）。2026年12月は1・2・8・9・15・16・22・23日が店休。12月29日と31日は持ち帰りそばのみ、30日が店内飲食の年内最終日、年始は1月5日から</td></tr>
+<tr><th>住所</th><td>宮崎県都城市吉之元町5186</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の受付の記載なし。問い合わせは電話・ファックス（0986-33-1226）、メール gamakouan@gmail.com — <a href="tel:0986331226">☎ 0986-33-1226</a> ／ <a href="https://gamakoan.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城産のそばを石臼挽きの自家製粉で打つ、この章で唯一のそば専門店。営業確認1＝公式サイト（店自身の媒体）トップの「がまこう庵からのお知らせ」に2026年12月の店休日（1,2,8,9,15,16,22,23日）と年末年始の営業案内が掲示されている（2026-12-06 取得）。②-1＝WebSearch「がまこう庵 都城 吉之元 閉店 がまこう庵閉店 移転 リニューアル 公式サイト」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://gamakoan.jp/ と /access/ /menu/ を curl で取得し、閉店・移転の告知が無いことを確認（2026-12-06）。価格は公式サイトのお品書きに金額の掲載が無く、確認できなかったため空欄にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8C%E3%81%BE%E3%81%93%E3%81%86%E5%BA%B5%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E4%B9%8B%E5%85%83%E7%94%BA5186">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（gamakoan.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://gamakoan.jp/">公式サイト トップ。2026年12月の店休日と年末年始の営業案内（2026年12月）2026-12-06 取得</a> / <a href="https://gamakoan.jp/access/">公式サイト アクセス。住所・営業時間・電話・電子決済・交通手段 2026-12-06 取得</a> / <a href="https://gamakoan.jp/menu/">公式サイト お品書き。二味そば・地頭鶏そば・長寿そば・ざるそば・田舎そば・とろめしの説明 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-kicchou-yoshio">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-kicchou-yoshio.jpg" alt="きっちょううどん 都城吉尾店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-kicchou-yoshio_exterior.jpg" alt="きっちょううどん 都城吉尾店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">32</span>きっちょううどん 都城吉尾店<span class="yomi">きっちょううどん みやこのじょうよしおてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">宮崎県内に9店を構えるきっちょううどんの都城市内唯一の店。朝6時30分から開き、朝うどんを食べに来る客が多い。だしは最高級の愛媛産いりこと北海道産利尻昆布で引き、化学調味料・保存料は使わない。麺はコシを立てない宮崎のやわらかいうどんで、並うどんに天ぷら・ごぼう天・いも天・ちくわ天・わかめ・あげ・とろろ・牛肉・辛子きんぴらなどを足していく。冷たい「ひやかけ」系もある。ご飯ものはレタス巻き・いなり・おにぎり。座敷席とテーブル席があり、持ち帰りは時間指定もできる。駐車場は広い。2026年7月にはJALの機内誌で紹介された。</div>
+<div class="sig"><b>一皿:</b>並うどん（いりこだしと麺とネギだけの基本の一杯）／スペシャルうどん（えび天・天ぷら・天かす・たまごをのせた一杯）／レタス巻き（レタス・えび・マヨネーズの巻き寿司。うどんのお供）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日・祝日・祝前日 6:30〜20:00（ホットペッパーグルメ 店舗ページ）</td></tr>
+<tr><th>定休日</th><td class="off">元旦のみ</td></tr>
+<tr><th>住所</th><td>宮崎県都城市吉尾町791-1</td></tr>
+<tr><th>予約</th><td>予約不可の形態（セルフ式のうどん専門店）。持ち帰りは時間指定の注文ができる — <a href="tel:0986471616">☎ 0986-47-1616</a> ／ <a href="http://www.kitchouudon.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>宮崎の「朝うどん」「やわらかいうどん」の食文化を都城で味わえる一軒で、宮崎県観光協会も県の麺特集で名指ししている。営業確認1＝公式サイト（店自身の媒体）のニュースリリースが「2026/07/13 JAL日本航空機内誌スカイワード７月号に紹介されました」「2026/06/01 令和８年台風６号 ６月２日全店舗休業のお知らせ」と更新され、店舗一覧に「宮崎県都城市吉尾町791-1 TEL 0986-47-1616」が載っている（2026-12-06 取得）。②-1＝WebSearch「きっちょううどん 都城吉尾店 閉店 きっちょううどん閉店 移転 リニューアル」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト http://www.kitchouudon.com/ と /shop/ /news/ を curl で取得し、閉店の告知が無いことを確認（2026-12-06）。営業時間と定休日はホットペッパーグルメの店舗ページの表記をそのまま写した（同ページの更新日は2020/01/07で、価格は公式サイトの現行表記を優先した）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8D%E3%81%A3%E3%81%A1%E3%82%87%E3%81%86%E3%81%86%E3%81%A9%E3%82%93%20%E9%83%BD%E5%9F%8E%E5%90%89%E5%B0%BE%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%90%89%E5%B0%BE%E7%94%BA791-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="http://www.kitchouudon.com/news/">公式サイト ニュースリリース。2026/07/13・2026/06/01・2025/12/22 の告知 2026-12-06 取得</a> / <a href="http://www.kitchouudon.com/shop/">公式サイト 店舗一覧。都城市吉尾町791-1・TEL 0986-47-1616 を掲載 2026-12-06 取得</a> / <a href="http://www.kitchouudon.com/menu/">公式サイト メニュー。並うどん税込360円〜、トッピングとご飯もの 2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ000847566/">ホットペッパーグルメ 店舗ページ。営業時間6:30〜20:00・定休日 元旦のみ・座敷席・駐車場 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-dogi-to-tori">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-dogi-to-tori.jpg" alt="ドギとトリ。～肉うどんそれから焼き鳥～ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-dogi-to-tori_exterior.jpg" alt="ドギとトリ。～肉うどんそれから焼き鳥～ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">33</span>ドギとトリ。～肉うどんそれから焼き鳥～<span class="yomi">どぎととり にくうどんそれからやきとり</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">北九州・小倉発祥の「どきどきうどん」を出す店。スネ・ハラミ・サガリを大きめに切った牛肉をたっぷりのせた肉うどんが看板で、肉を増やした肉肉うどんもある。昼は10時から14時まで通しで開くので、朝のうちにうどんだけ食べに入ることもできる。夜は串焼きと一品料理を出す居酒屋になり、ミニ肉うどんが付く飲み放題コースもある。席は20席で、2人掛けのテーブル6卓とお座敷席があり、最大14名の宴会に対応する。全席禁煙。支払いはクレジットカード・電子マネーとも利用不可。持ち帰りの予約を電話で受け付けている。暖簾が目印。</div>
+<div class="sig"><b>一皿:</b>どきどきうどん（スネ・ハラミ・サガリを大きめに切った牛肉をのせた肉うどん）／肉肉うどん（肉を大盛りにした肉うどん）／串焼き（炭火で焼く鶏と豚バラの串）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜日・祝日・祝前日 10:00〜14:00（料理L.O.14:00）／17:30〜21:00（料理L.O.20:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜日。月に1回、日曜日の店休日あり</td></tr>
+<tr><th>住所</th><td>宮崎県都城市早水町18号6番1</td></tr>
+<tr><th>予約</th><td>電話予約可（0986-77-5174）。ホットペッパーグルメのコースはネット予約にも対応。持ち帰りの予約も同じ番号で受け付ける — <a href="tel:0986775174">☎ 0986-77-5174</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>うどんを看板に掲げる都城の店で、鶏の章の担当から「麺が主体なので麺の章へ」と回ってきた1軒。営業確認1＝ホットペッパーグルメの店舗ページが「2026/04/14 更新」「2026/06/01 更新」（店自身が出した更新日。2026-12-06 取得）。②-1＝WebSearch「ドギとトリ 都城 閉店 ドギとトリ閉店 移転 リニューアル どきどきうどん」（2026-12-06）で閉店・移転の情報なし。②-2＝ホットペッパーグルメの店舗ページを curl で取得し、閉店・休業の表示が無いことを確認（2026-12-06）。公式サイト・公式SNSは対象なし（見つからなかった）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%89%E3%82%AE%E3%81%A8%E3%83%88%E3%83%AA%E3%80%82%EF%BD%9E%E8%82%89%E3%81%86%E3%81%A9%E3%82%93%E3%81%9D%E3%82%8C%E3%81%8B%E3%82%89%E7%84%BC%E3%81%8D%E9%B3%A5%EF%BD%9E%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E6%97%A9%E6%B0%B4%E7%94%BA18%E5%8F%B76%E7%95%AA1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004559229/">ホットペッパーグルメ 店舗ページ。2026/04/14・2026/06/01 更新。住所・電話・営業時間・定休日・席数・駐車場・価格 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-gyoza-maruoka-nakamachi">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-gyoza-maruoka-nakamachi.jpg" alt="ぎょうざの丸岡 中町店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">34</span>ぎょうざの丸岡 中町店<span class="yomi">ぎょうざのまるおか なかまちてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">都城市に本社と自社工場を置く生餃子の製造直売店で、中町店はその直売所。店頭で売るのは冷蔵の生餃子で、消費期限は製造（発送）日を含めて4日間。豚肉・キャベツ・ニンニク・ネギはすべて国内産を使い、シャキシャキした食感に仕上げる。ニンニクを使わない「しょうが入りぎょうざ」もある。ぎょうざのたれ（日向夏・みそ・柚子こしょう）やぎょうざ鍋の素も扱う。支払いは各支店とも現金のみ。営業は10時からで、売り切れ次第終了する。都城市内には中町店のほか鷹尾店・大根田店があり、三股町にも店がある。全国発送は公式オンラインショップとふるさと納税から。</div>
+<div class="sig"><b>一皿:</b>ぎょうざ（豚肉・キャベツ・ニンニク・ネギがすべて国内産の冷蔵生餃子。40個入・50個入）／しょうが入りぎょうざ（ニンニク不使用、国産しょうがとキャベツの甘み）／ぎょうざのたれ 日向夏（宮崎県産日向夏の果汁入り）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:00〜 売切れ次第終了</td></tr>
+<tr><th>定休日</th><td class="off">公式サイトは「店舗へお問合せください」と表記。年末年始は2026年12月30日が年内最終日（完売まで）、2027年1月6日 10:00から年始営業</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町3-5</td></tr>
+<tr><th>予約</th><td>店頭での持ち帰り販売（予約の受付は店舗へ問い合わせ）。全国発送は公式オンラインショップとFAX注文書 — <a href="tel:0986220101">☎ 0986-22-0101</a> ／ <a href="https://www.gyo-za.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市が市の公式サイトで「餃子は、都城の新たな定番料理」と紹介する生餃子の製造直売店で、この章の持ち帰り・冷蔵販売の枠として採った。営業確認1＝公式サイト（店自身の媒体）の店舗情報に「【販売店：年末年始営業日のお知らせ】年内営業 令和8年12月30日 完売まで／年始営業 令和9年1月6日 10:00より」が掲示され、トップページの新着情報も2026年12月まで更新されている（2026-12-06 取得）。②-1＝WebSearch「ぎょうざの丸岡 都城 閉店 丸岡閉店 移転 リニューアル 公式サイト 直売店」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://www.gyo-za.co.jp/ と /user_data/store を curl で取得し、中町店が現役の店舗一覧に載っていること、閉店の告知が無いことを確認（2026-12-06）。外観写真は公式サイトに掲載が無く、使える媒体から取れなかったため空にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%8E%E3%82%87%E3%81%86%E3%81%96%E3%81%AE%E4%B8%B8%E5%B2%A1%20%E4%B8%AD%E7%94%BA%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA3-5">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.gyo-za.co.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.gyo-za.co.jp/user_data/store">公式サイト 店舗情報。中町店の住所・電話・営業時間、年末年始営業日のお知らせ（令和8年12月30日／令和9年1月6日）2026-12-06 取得</a> / <a href="https://www.gyo-za.co.jp/">公式サイト トップ。ぎょうざ50個入1,700円・40個入1,360円ほかの税込価格 2026-12-06 取得</a> / <a href="https://www.city.miyakonojo.miyazaki.jp/soshiki/3/3742.html">都城市 公式サイト「都城のうまいものが買える『ぎょうざの丸岡』を紹介します」（記事ID3742・更新日2019年10月29日）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-kyoumin-ebino">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-kyoumin-ebino.jpg" alt="慶珉 えびの本店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-men-kyoumin-ebino_exterior.jpg" alt="慶珉 えびの本店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">35</span>慶珉 えびの本店<span class="yomi">きょうみん えびのほんてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">1978年（昭和53年）創業のラーメンと餃子の店。スープは国産の豚骨で、野菜をたっぷり合わせたあっさりとんこつ。麺は自家製の生麺で、ラーメン類は普通麺・辛子麺・野菜麺の3種類から選べる。ラーメンは常時14種類あり、慶珉らーめん・こゆ豚骨らーめん・担々麺・ちゃんぽん・角煮らーめん・レモンらーめんなどが並ぶ。辛さは初級から「いやがらせ」まで6段階。名物の野菜ぎょうざは肉を使わず国産野菜だけで包む。平日11時から15時はランチメニューがあり、らーめんと餃子3個のセットなどを用意する。席は42席、駐車場は15台。クレジットカードは利用不可。</div>
+<div class="sig"><b>一皿:</b>野菜ぎょうざ（肉を使わず国産野菜だけを包む、創業以来の名物。6個とハーフがある）／慶珉らーめん（国産豚骨の野菜入りあっさりとんこつに自家製生麺）／ピリピリらーめん（初級から特上級・いやがらせまで辛さを選ぶ一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>昼 11:00〜14:30、夜 17:00〜ラストオーダー20:30</td></tr>
+<tr><th>定休日</th><td class="off">火曜日</td></tr>
+<tr><th>住所</th><td>宮崎県えびの市大字向江943</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の受付の記載なし。問い合わせは電話（0984-37-0336） — <a href="tel:0984370336">☎ 0984-37-0336</a> ／ <a href="https://kyoumin0336.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内で9店が立たなかったため隣接のえびの市から補った1軒。肉を使わない野菜ぎょうざという、この章にほかに無い持ち味がある。営業確認1＝公式サイト（店自身の媒体）のTOPICSに2026.09.02付「シルバーウィークも休まず営業」の投稿がある（公式サイトの topix.json を curl で取得して本文と日付を確認。2026-12-06）。②-1＝WebSearch「慶珉 えびの本店 閉店 慶珉閉店 移転 リニューアル ラーメン 餃子」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://kyoumin0336.com/ と /menu/ /topics/ を curl で取得し、閉店・移転の告知が無いことを確認（2026-12-06）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%85%B6%E7%8F%89%20%E3%81%88%E3%81%B3%E3%81%AE%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E3%81%88%E3%81%B3%E3%81%AE%E5%B8%82%E5%A4%A7%E5%AD%97%E5%90%91%E6%B1%9F943">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（kyoumin0336.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://kyoumin0336.com/">公式サイト トップ。創業・スープと自家製生麺・野菜ぎょうざの説明、住所・電話・営業時間・定休日・駐車場・席数・平均予算 2026-12-06 取得</a> / <a href="https://kyoumin0336.com/topics/">公式サイト お知らせ（TOPICS）。2026.09.02「シルバーウィークも休まず営業」2026-12-06 取得</a> / <a href="https://kyoumin0336.com/menu/">公式サイト メニュー一覧。麺類14種・辛さの段階・野菜餃子・ランチメニュー 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-men-mirai-kobayashi">
+<img class="hero" src="img/miyakonojo/miyakonojo-men-mirai-kobayashi.jpg" alt="中華ラーメン 味来 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#2a78d6;">36</span>中華ラーメン 味来<span class="yomi">ちゅうからーめん みらい</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">中華料理の技法でつくるラーメンの店。人気1位の「ぷりぷり海老の塩ラーメン」は、海老と野菜をたっぷり入れたあっさり塩味に、仕上げの特製ネギ油で香りを立てる。「五目醤油ラーメン」は豚ロース・海老・イカ・ほうれん草を醤油ベースのあんで絡めた創業当時からの味。「ピリ辛ごまラーメン」は特製ごまペーストで豚ロースとニンニクの芽、たけのこを炒めてのせる。麺類は150円の追加で大盛りにできる。あんかけ焼きそば、スーラータン麺、ジャージャー麺のほか、麻婆豆腐や酢豚などの単品は300円の追加で定食にもできる（白飯・スープ・小鉢・サラダ・漬物・デザート付き）。予算に応じたコース料理と貸切の相談にも応じる。</div>
+<div class="sig"><b>一皿:</b>ぷりぷり海老の塩ラーメン（海老と野菜が入ったあっさり塩味に特製ネギ油。当店人気1位）／五目醤油ラーメン（豚ロース・海老・イカ・ほうれん草を醤油あんで絡める創業当時からの味）／あんかけ焼きそば（外は香ばしく中はふんわり焼いた中華麺に具だくさんのあん。卓上の酢をかけて食べる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:30〜14:30（ラストオーダー14:00）／18:00〜20:30（ラストオーダー20:00）</td></tr>
+<tr><th>定休日</th><td class="off">水曜日・木曜日（急に休む場合もあるため、遠方からは問い合わせを推奨と公式サイトに記載）</td></tr>
+<tr><th>住所</th><td>宮崎県小林市水流迫648-12</td></tr>
+<tr><th>予約</th><td>コース料理と貸切は相談可（公式サイト）。問い合わせは電話（0984-22-8527） — <a href="tel:0984228527">☎ 0984-22-8527</a> ／ <a href="https://mirai-ramen.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城市内で9店が立たなかったため隣接の小林市から補った1軒。品目ごとの価格を公式サイトで公開しているので、本に載せる値を推測せずに写せる。営業確認1＝公式サイト（店自身の媒体）の「味来からのお知らせ」に2025.04.02付「ホームページのアドレスを https://mirai-ramen.com/ に変更しました。」の告知がある（2026-12-06 取得）。②-1＝WebSearch「中華ラーメン 味来 小林市 閉店 味来閉店 移転 リニューアル」（2026-12-06）で閉店・移転の情報なし。②-2＝公式サイト https://mirai-ramen.com/ を curl で取得し、閉店・移転の告知が無いこと、営業時間・定休日が掲載されていることを確認（2026-12-06）。外観写真は公式サイトの掲載が長辺231ピクセル以下で基準に満たないため空にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E8%8F%AF%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E5%91%B3%E6%9D%A5%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E5%B0%8F%E6%9E%97%E5%B8%82%E6%B0%B4%E6%B5%81%E8%BF%AB648-12">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（mirai-ramen.com）より引用 / 外観: 写真なし / 参照元: <a href="https://mirai-ramen.com/">公式サイト トップ。お知らせ2025.04.02・2025.02.01、メニューの税込価格、住所・電話・営業時間・定休日 2026-12-06 取得</a></div>
+</div></div>
+<h2 id="s-cafe" class="c-yellow">喫茶・カフェ・洋食・甘味</h2>
+<div class="card" id="c-miyakonojo-cafe-fukumoto">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-fukumoto.jpg" alt="福元洋食店 都城本店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">37</span>福元洋食店 都城本店<span class="yomi">ふくもとようしょくてん みやこのじょうほんてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">オーナーシェフの福元氏が東京とニューヨークのフランス料理店で修業したのち地元で開いた洋食店。都城市の河中農園「よかもよか卵」を使ったオムライス、九州産の食材を焼き上げるハンバーグ、宮崎牛のビーフシチューが柱で、セットにはスープ・サラダ・前菜3種・ドリンクが付く。毎月14日は都城産の椎茸を餡に混ぜた「都城メンチ」の日。総席数40席で、奥にバーカウンターを備えたテーブル中心の造り。昼は11時から15時、夜は18時から21時の通し2部制で、定休日はなし。クレジットカード（VISA・マスター・アメックス・DINERS・JCB・Discover）が使え、全席禁煙。ネット予約にも対応する。</div>
+<div class="sig"><b>一皿:</b>オムビーフシチュー（とろとろのオムライスに宮崎牛のビーフシチューをかけた人気一番の品）、宮崎牛ビーフシチューハンバーグ（九州産食材のハンバーグに宮崎牛のビーフシチューを合わせた品）、都城メンチ（店主の兄が栽培する椎茸を餡に混ぜて揚げた都城本店限定のメンチカツ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月～日 11:00～15:00（料理L.O.14:00／ドリンクL.O.14:00）、18:00～21:00（料理L.O.20:00／ドリンクL.O.20:00）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市広原町4343</td></tr>
+<tr><th>予約</th><td>電話とネット予約（ホットペッパーグルメ）で可。コースは7種類あり、ディナーのコースは予約が確実。 — <a href="tel:0986775278">☎ 0986-77-5278</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>この章の柱になる洋食店。営業確認1＝ホットペッパーグルメの店舗ページが2026/10/13更新、さらに同ページの「公式SNS写真」に店のInstagram投稿が2026/11/30・2026/12/02の日付つきで並ぶ（2026-12-02投稿の本文は年末年始オードブルの完売告知）。②-1＝WebSearch「福元洋食店 都城 福元洋食店閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝ホットペッパーグルメの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSはInstagram（アカウント名はホットペッパー掲載の埋め込みからは読み取れず、アカウント名は未確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E5%85%83%E6%B4%8B%E9%A3%9F%E5%BA%97%20%E9%83%BD%E5%9F%8E%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BA%83%E5%8E%9F%E7%94%BA4343">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ003341335/">店舗情報・営業時間・席数・住所・電話（2026/10/13更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003341335/food/">料理メニューと価格、公式Instagram投稿の日付（2026/10/13更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003341335/photo/">掲載写真の一覧（料理・店内）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-bluebird">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-bluebird.jpg" alt="Blue Bird dining 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-cafe-bluebird_exterior.jpg" alt="Blue Bird dining 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">38</span>Blue Bird dining<span class="yomi">ぶるーばーどだいにんぐ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">関之尾公園の中に建つ、朝食から夕食まで通す食堂兼カフェ。土日祝は朝7時に開き、焼き立てパンとフェアトレードの有機栽培コーヒー、都城産の和紅茶や緑茶が選べるモーニングを出す。昼は観音池ポークの厚切りステーキ、日向鶏のダッチオーブン焼き、都城市庄内産のそば粉を使ったガレットなど。前菜プレートと焼き立てパン（おかわり自由）が付き、土日はサラダバーが60分食べ放題になる。15時から17時はスイーツの時間で、北欧の菓子とドリップコーヒーのセットがある。総席数34席、全席禁煙、駐車場あり、英語メニューあり。テラス席のみペット同伴可。</div>
+<div class="sig"><b>一皿:</b>都城産そば粉のガレットプレート（庄内産そば粉のサラダガレットに観音池ポークの生ハムと温泉卵をのせた一皿）、窯出しクロワッサンと焼き立てパン（店内ドリンクの注文で店内飲食可、テイクアウトも可）、リハプッラ（北欧風ミートボールにブラウンソースとリンゴンベリージャム、ザワークラウトを添えた品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木・金 09:00～17:00、土・日 07:00～21:00、祝日 07:00～17:00（モーニング7:00～10:00、ランチ11:00～15:00 L.O.14:30、スイーツ15:00～17:00、ディナーは金・土のみ17:00～21:00 L.O.20:30）</td></tr>
+<tr><th>定休日</th><td class="off">水</td></tr>
+<tr><th>住所</th><td>宮崎県都城市関之尾町6615番地2</td></tr>
+<tr><th>予約</th><td>電話とネット予約（ホットペッパーグルメ）で可。ディナーは土曜・日曜の完全予約制。 — <a href="tel:0986775733">☎ 0986-77-5733</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>関之尾滝の観光と組み合わせられる、都城で数少ない朝からのカフェ。営業確認1＝ホットペッパーグルメの店舗ページが2026/06/17更新（料理ページも同日更新）。②-1＝WebSearch「Blue Bird dining 都城 閉店 ブルーバードダイニング閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件（米国カンザスシティの同名店の閉店記事が混ざるが別店）。②-2＝ホットペッパーグルメの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは対象なし（当方が確認した範囲では見つからず。これは閉店の証拠ではない）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Blue%20Bird%20dining%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E9%96%A2%E4%B9%8B%E5%B0%BE%E7%94%BA6615%E7%95%AA%E5%9C%B02">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003850089/">店舗情報・営業時間・席数・住所・電話（2026/06/17更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003850089/food/">料理メニューと価格、モーニング・ランチ・スイーツの時間帯（2026/06/17更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ003850089/photo/">掲載写真の一覧（料理・店内・外観）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-nakamachi">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-nakamachi.jpg" alt="中町フードホール 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-cafe-nakamachi_exterior.jpg" alt="中町フードホール 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">39</span>中町フードホール<span class="yomi">なかまちふーどほーる</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">都城の中心市街地、図書館Mallmallの向かいにある大箱の洋食堂。同じ会社が市内で営んでいた「王様のレストラン」と鉄板ステーキの店を1つにまとめた造りで、デミグラスソースのオムライスやハンバーグ、パスタ、ピザ、北米産肩ロースを焼くゴールドステーキまでを1つのメニューで扱う。総席数は約83席、座敷もあり、貸切は74人まで。昼は11時から15時30分、夜は水曜から日曜の18時から21時で、定休日はなし。クレジットカード（VISA・マスター・アメックス・DINERS・JCB）が使え、全席禁煙。注文は携帯電話から行う方式。2026年7月28日にメニューを見直し、クレープの提供は終了している。</div>
+<div class="sig"><b>一皿:</b>オムライス（デミグラスソースをかけた定番。お子様ランチにも入る）、王様のチキン南蛮（宮崎県産鶏もも肉に野菜入りの南蛮酢と手づくりタルタルソースを合わせた前身の店からの看板）、ゴールドステーキ（北米産の特選牛肩ロースを鉄板で焼く150g～の品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火 11:00～15:30（L.O.15:00）、水～日 11:00～15:30（L.O.15:00）と18:00～21:00（L.O.20:00）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町17-9 シネポートビル1階</td></tr>
+<tr><th>予約</th><td>電話とネット予約（ホットペッパーグルメ）で可。昼の予約席あり。 — <a href="tel:0986365256">☎ 0986-36-5256</a> ／ <a href="https://c-c2013.com/foodhall/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>中心市街地で昼夜とも洋食が食べられる数少ない店。営業確認1＝店の公式サイトのお知らせが2026年7月28日付（「一部メニュー変更のお知らせ」。2026年2月1日・2025年12月26日の告知も並ぶ）、あわせてホットペッパーグルメの店舗ページが2026/08/04更新。②-1＝WebSearch「中町フードホール 都城 閉店 中町フードホール閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝店の公式サイト https://c-c2013.com/foodhall/ をcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、電話番号0986-36-5256と住所が一致することを確認（2026-12-06）。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E7%94%BA%E3%83%95%E3%83%BC%E3%83%89%E3%83%9B%E3%83%BC%E3%83%AB%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA17-9%20%E3%82%B7%E3%83%8D%E3%83%9D%E3%83%BC%E3%83%88%E3%83%93%E3%83%AB1%E9%9A%8E">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://c-c2013.com/foodhall/">公式サイト。お知らせ2026年7月28日、住所・電話・営業時間（2026-07-28）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004576007/">店舗情報・席数・支払い方法（2026/08/04更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004576007/food/">料理メニューと価格（2026/08/04更新）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-felice">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-felice.jpg" alt="Felice（フェリーチェ） 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">40</span>Felice（フェリーチェ）<span class="yomi">ふぇりーちぇ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">都城の中心市街地、中町の東側の通りにあるパンケーキ中心のカフェ。生地は注文を受けてから一枚ずつ焼き、ミニソフトクリームが付く。トッピングはメープルシロップ、高千穂生クリーム、濃厚ショコラソースなどを単品で足せる。パンケーキのほかにチキン南蛮や唐揚げ、タコライス、和風ロコモコ丼といった食事メニューとパフェもあり、昼のカフェ利用からランチまで使える。総席数24席、全席禁煙、駐車場30台。昼は11時から17時（料理L.O.15:30）、夜は18時から22時の2部制で、祝日・祝前日は昼のみ。90分飲み放題付きのコースも用意する。</div>
+<div class="sig"><b>一皿:</b>モンブランパンケーキ（栗ペーストをしぼり、冷たいアイスを添えた一皿）、クレームブリュレパンケーキ（1,400円）、パンケーキ《ミニソフトクリーム付》（1,050円からの定番）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・水～日 11:00～17:00（料理L.O.15:30／ドリンクL.O.16:30）、18:00～22:00（料理L.O.21:00／ドリンクL.O.21:30）。祝日・祝前日 11:00～17:00（料理L.O.16:00／ドリンクL.O.16:30）</td></tr>
+<tr><th>定休日</th><td class="off">火</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町12-25 タックルセブンビル1F</td></tr>
+<tr><th>予約</th><td>電話とネット予約（ホットペッパーグルメ）で可。コースは要予約。 — <a href="tel:0986806162">☎ 0986-80-6162</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城の中心部で甘味を食べられる店。営業確認1＝ホットペッパーグルメの店舗ページが2026/11/07更新（料理欄も同日、ほかに2026/09/07・2026/07/07の更新履歴）。②-1＝WebSearch「Felice フェリーチェ 都城 閉店 フェリーチェ閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝ホットペッパーグルメの店舗ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、2026年11月下旬の来店口コミが並ぶことを確認（2026-12-06）。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Felice%EF%BC%88%E3%83%95%E3%82%A7%E3%83%AA%E3%83%BC%E3%83%81%E3%82%A7%EF%BC%89%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA12-25%20%E3%82%BF%E3%83%83%E3%82%AF%E3%83%AB%E3%82%BB%E3%83%96%E3%83%B3%E3%83%93%E3%83%AB1F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ004577334/">店舗情報・営業時間・席数・住所・電話（2026/11/07更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004577334/food/">料理メニューと価格（2026/11/07更新）2026-12-06 取得</a> / <a href="https://www.hotpepper.jp/strJ004577334/photo/">掲載写真の一覧（料理・店内）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-kurohige">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-kurohige.jpg" alt="黒髭珈琲 マルヨコブリッジ店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-cafe-kurohige_exterior.jpg" alt="黒髭珈琲 マルヨコブリッジ店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">41</span>黒髭珈琲 マルヨコブリッジ店<span class="yomi">くろひげこーひー まるよこぶりっじてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">都城市立図書館Mallmallの隣のビル1階にある喫茶店。バリスタの抽出を再現するドリップマシンでブレンドコーヒーを淹れ、泡立てたアイスコーヒーも専用サーバーから注ぐ。自家製の「大人のプリン」は新鮮な卵と牛乳、北海道産の生クリームを使い瓶入りで出す。シフォンケーキは卵の風味を生かして余計なものを入れず、ホール・1カット・クリームサンドの3通り。ほかにフラッペ、パフェ、ソフトクリーム、トーストやパスタなどの軽食もある。30席（テラス席・カウンター席あり）で完全禁煙、テイクアウト可。支払いは現金、クレジットカード、PayPayなどのQR決済に対応。</div>
+<div class="sig"><b>一皿:</b>大人のプリン（北海道産生クリームを使い瓶に詰めたなめらかなプリン。日により白ぷりん、かぼちゃプリン、大人のティラミスなども出る）、黒髭珈琲オリジナルのシフォンケーキ（ホール／1カット／クリームサンドの3通り。1日の数に限りあり）、アイスブリュードコーヒー（専用サーバーから注ぐ泡立てたアイスコーヒー）</div>
+<table class="info">
+<tr><th>営業時間</th><td>12:00～18:00（カフェスペースも同じ）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市中町16-22 マルヨコブリッジビル1F</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の案内は無い。席の予約は電話で問い合わせる。 — <a href="tel:0986212190">☎ 0986-21-2190</a> ／ <a href="https://c-c2013.com/kurohige/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>自家ブレンドの珈琲と自家製の甘味を席で食べられる喫茶店で、図書館と合わせて歩ける立地。営業確認1＝店の公式サイトのお知らせが2026年5月29日付（「メニュー価格改定のお知らせ」）。②-1＝WebSearch「黒髭珈琲 都城 閉店 黒髭珈琲閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝店の公式サイト https://c-c2013.com/kurohige/ と店舗案内ページをcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、住所・電話・営業時間・席数の記載を確認（2026-12-06）。公式SNSはInstagram @kurohige_coffee、Facebook kurohigemaruyoko（いずれも公式サイトからの導線で確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%BB%92%E9%AB%AD%E7%8F%88%E7%90%B2%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E4%B8%AD%E7%94%BA16-22%20%E3%83%9E%E3%83%AB%E3%83%A8%E3%82%B3%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8%E3%83%93%E3%83%AB1F">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（c-c2013.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://c-c2013.com/kurohige/">公式サイト。お知らせ2026年5月29日「メニュー価格改定のお知らせ」（2026-05-29）2026-12-06 取得</a> / <a href="https://c-c2013.com/kurohige/info.html">店舗案内。住所・電話・営業時間・定休日・席数・支払い方法 2026-12-06 取得</a> / <a href="https://c-c2013.com/kurohige/mame.html">コーヒー豆の価格（100g 980円／250g 1,980円）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-hyugajikan">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-hyugajikan.jpg" alt="日本茶専門店 shop&amp;cafe 日向時間 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">42</span>日本茶専門店 shop&amp;cafe 日向時間<span class="yomi">にほんちゃせんもんてん しょっぷあんどかふぇ ひゅうがじかん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">平成26年創業の日本茶専門店で、茶や茶器、雑貨を売るショップにカフェを併設する。店主は茶問屋として20年以上の経験があり、宮崎県内最大の栽培面積と260年以上の歴史を持つ都城茶を中心に、産地問屋の立場で選んだ茶葉を扱う。カフェでは常時数種類から茶を選べ、1杯目はスタッフが客の目の前で淹れながら、淹れ方の勧めを説明する。茶に合わせる甘味は、都城の和菓子店・洋菓子店がこの店のために考案して作る上生菓子と洋菓子で、旬の素材を使うため内容は季節で変わる。2025年8月からは都城島津邸の石蔵にも支店を出している。</div>
+<div class="sig"><b>一皿:</b>お茶とお菓子のセット（その日の菓子から1つ選び、茶が付く）、季節のプレート菓子（季節で変わる上生菓子の盛り合わせに茶が付く。3種盛と5種盛）、ぜんざいのセット（内容は季節で変わり、茶が付く）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:00～18:00</td></tr>
+<tr><th>定休日</th><td class="off">火曜日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市南鷹尾町3-4</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の案内は無い。1杯目を目の前で淹れるため混み合うと待つことがあり、人数が多いときは電話で問い合わせる。 — <a href="tel:0986776943">☎ 0986-77-6943</a> ／ <a href="https://hyugajikan.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>都城が県内最大の茶産地であることを店で体験できる、この章でただ一つの日本茶の甘味処。営業確認1＝店の公式サイトのお知らせが2026年5月12日付（「2026年新茶ができました！」。ほかに2026年4月6日、2026年2月9日、2026年1月28日の記事）。②-1＝WebSearch「日向時間 都城 閉店 日向時間閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝店の公式サイト https://hyugajikan.com/ と「日向時間について」「日向時間のカフェ」をcurlで取得して本文を読み、閉店・休業・移転の告知が無いこと、住所・電話・営業時間・定休日の記載を確認（2026-12-06）。電話番号は一般社団法人都城観光協会のR8年度会員名簿（PDF）の記載とも一致。公式SNSはFacebookとInstagramへの導線が公式サイトにあるが、アカウント名はcurlでは読み取れず未確認。なお「日向時間 島津邸石蔵カフェ店」（都城市早鈴町18-5 都城島津邸内、070-8462-5269、10:00～16:30、月曜定休）は同じ屋号の支店のため、本書では1店に絞ってこの本店のみを採った。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E8%8C%B6%E5%B0%82%E9%96%80%E5%BA%97%20shop%26cafe%20%E6%97%A5%E5%90%91%E6%99%82%E9%96%93%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%8D%97%E9%B7%B9%E5%B0%BE%E7%94%BA3-4">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（hyugajikan.com）より引用 / 外観: 写真なし / 参照元: <a href="https://hyugajikan.com/">公式サイト。お知らせ2026年5月12日「2026年新茶ができました！」（2026-05-12）2026-12-06 取得</a> / <a href="https://hyugajikan.com/about/">日向時間について。創業・所在地・電話・営業時間・定休日・アクセス 2026-12-06 取得</a> / <a href="https://hyugajikan.com/cafe/">日向時間のカフェ。提供のしかたと甘味の説明 2026-12-06 取得</a> / <a href="https://hyugajikan.com/price202506/">価格改定のお知らせ（2025-06-14）。抹茶の価格 2026-12-06 取得</a> / <a href="https://hyugajikan.com/shimazucafe/">島津邸石蔵カフェ店の店舗情報（2025年8月開店）2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-kirinokura">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-kirinokura.jpg" alt="霧の蔵ベーカリー 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-cafe-kirinokura_exterior.jpg" alt="霧の蔵ベーカリー 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">43</span>霧の蔵ベーカリー<span class="yomi">きりのくらべーかりー</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">霧島酒造が運営する「焼酎の里 霧島ファクトリーガーデン」の中のベーカリー。焼酎を蒸留したあとに出る副産物「焼酎モロミ」を生地に使い、香ばしい風味とやわらかい食感が続くパンを焼く（アルコールは含まない）。人気は塩パン、フランスパン生地の籠パン、全粒粉と麹のりんごパイなど。石窯で焼くピッツァは注文を受けてから作るため時間がかかり、提供は10時から13時30分まで、売り切れ次第終了する。電話で受け取り時間を相談した予約も受け付ける。店内にはカフェスペースがあり、営業は9時30分から16時。パンが無くなり次第閉店する。</div>
+<div class="sig"><b>一皿:</b>塩パン（店の一番人気）、全粒粉と麹のりんごパイ（サクサクした食感で子どもにも人気）、焼酎モロミの食パン（焼酎造りで出るモロミを使い、冷凍保存してトースターで焼き戻す食べ方を店が勧めている）</div>
+<table class="info">
+<tr><th>営業時間</th><td>ベーカリー 9:30～16:00（パンが無くなり次第閉店）。カフェスペースも9:30～16:00。ピッツァの提供は10:00～13:30（売り切れ次第終了、平日はハーフサイズの焼き立てもあり）</td></tr>
+<tr><th>定休日</th><td class="off">火曜日</td></tr>
+<tr><th>住所</th><td>宮崎県都城市志比田町5480番地（焼酎の里 霧島ファクトリーガーデン内）</td></tr>
+<tr><th>予約</th><td>席の予約は不可。ピッツァは電話（0986-22-8989、受付9:30～16:00）で内容と受け取り時間を相談した予約ができる。 — <a href="tel:0986228989">☎ 0986-22-8989</a> ／ <a href="https://www.kirishima-fg.jp/bakery/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>焼酎の町・都城ならではのパンとピッツァを、施設の見学と合わせて食べられる。営業確認1＝運営元の公式サイトの新着情報に2026年9月7日付「霧の蔵ベーカリー 価格改定のお知らせ」があり、同欄の最新は2026年12月4日。さらにベーカリーのピッツァメニュー（PDF）が2026.10版で、そこに住所・電話・営業時間・定休日が刷られている。②-1＝WebSearch「霧の蔵ベーカリー 都城 閉店 霧の蔵ベーカリー閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝公式サイト https://www.kirishima-fg.jp/bakery/ と新着情報一覧をcurlで取得して本文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%9C%A7%E3%81%AE%E8%94%B5%E3%83%99%E3%83%BC%E3%82%AB%E3%83%AA%E3%83%BC%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%BF%97%E6%AF%94%E7%94%B0%E7%94%BA5480%E7%95%AA%E5%9C%B0%EF%BC%88%E7%84%BC%E9%85%8E%E3%81%AE%E9%87%8C%20%E9%9C%A7%E5%B3%B6%E3%83%95%E3%82%A1%E3%82%AF%E3%83%88%E3%83%AA%E3%83%BC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E5%86%85%EF%BC%89">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.kirishima-fg.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.kirishima-fg.jp/bakery/">公式サイトのベーカリー案内。営業時間・定休日・電話・カフェスペース 2026-12-06 取得</a> / <a href="https://www.kirishima-fg.jp/news/">新着情報一覧。2026年9月7日「霧の蔵ベーカリー 価格改定のお知らせ」ほか（最新2026年12月4日）2026-12-06 取得</a> / <a href="https://www.kirishima-fg.jp/wp/wp-content/themes/kirishima-fg3/pdf/bakery/pizzamenu_202610.pdf">ピッツァメニュー（2026.10）。品名と価格、住所・営業時間・電話 2026-12-06 取得</a> / <a href="https://www.kirishima-fg.jp/access/">アクセス。住所と施設の位置関係・駐車場 2026-12-06 取得</a></div>
+</div></div>
+<div class="card" id="c-miyakonojo-cafe-jokiya">
+<img class="hero" src="img/miyakonojo/miyakonojo-cafe-jokiya.jpg" alt="菓匠蒸氣屋 都城鷹尾店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/miyakonojo/miyakonojo-cafe-jokiya_exterior.jpg" alt="菓匠蒸氣屋 都城鷹尾店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">44</span>菓匠蒸氣屋 都城鷹尾店<span class="yomi">かしょうじょうきや みやこのじょうたかおてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">鹿児島の菓子店・薩摩蒸氣屋が平成20年6月に都城へ出した店。2階建てで、1階が和菓子と洋生菓子の売り場、2階が喫茶の茶房になっており、カスタードパフェや珈琲を席で食べられる。1階には、かすたどん、かるかん饅頭、蒸氣屋焼どうなつ、銅鑼殿（どらどん）といった同社の定番に加え、勾玉最中、はにわサブレなど宮崎方面の店だけに置く品が並ぶ。鷹尾は都城市街の南東側で、同じ南鷹尾町にある日本茶専門店の日向時間とも近い。都城市内にはもう1店、都城川東店（国道10号沿い）がある。</div>
+<div class="sig"><b>一皿:</b>カスタードパフェ（2階の茶房で出す）、かすたどん（スポンジでカスタードクリームを包んだ蒸氣屋の看板菓子）、勾玉最中・はにわサブレ（宮崎方面の店だけに置く品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>1階 9:00～18:00、2階 茶房 11:00～17:00（16:30ラストオーダー）</td></tr>
+<tr><th>定休日</th><td class="off"></td></tr>
+<tr><th>住所</th><td>宮崎県都城市南鷹尾町47-13</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の案内は無い。 — <a href="tel:0986461316">☎ 0986-46-1316</a> ／ <a href="https://www.jokiya.co.jp/shops/016.html">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>席で甘味を食べられる和洋菓子店として採った（物販だけの店ではなく、2階が喫茶）。営業確認1＝運営する薩摩蒸氣屋の公式サイトのお知らせが2026年01月20日付（西新店の開店告知）で、同じ公式サイトの店舗案内に都城鷹尾店が営業中として掲載され、営業時間・住所・電話・駐車場台数が載っている。ただしこの日付つきの告知は会社全体のもので、都城鷹尾店について個別に日付の入った情報は見つけられなかった。②-1＝WebSearch「菓匠蒸氣屋 都城鷹尾店 閉店 蒸氣屋鷹尾店閉店 移転 リニューアル」を2026-12-06に1回実行し、閉店・移転・リニューアルの情報は0件。②-2＝公式サイトの店舗案内ページ https://www.jokiya.co.jp/shops/016.html とお知らせ一覧をcurlで取得して本文を読み、閉店・休業・移転の告知が無いことを確認（2026-12-06）。公式SNSは対象なし（公式サイトのシェアボタンのみで、店のアカウントは確認できず）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E8%8F%93%E5%8C%A0%E8%92%B8%E6%B0%A3%E5%B1%8B%20%E9%83%BD%E5%9F%8E%E9%B7%B9%E5%B0%BE%E5%BA%97%20%E5%AE%AE%E5%B4%8E%E7%9C%8C%E9%83%BD%E5%9F%8E%E5%B8%82%E5%8D%97%E9%B7%B9%E5%B0%BE%E7%94%BA47-13">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.jokiya.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.jokiya.co.jp/shops/016.html">公式サイトの店舗案内（都城鷹尾店）。営業時間・住所・電話・駐車場・2階茶房の説明 2026-12-06 取得</a> / <a href="https://www.jokiya.co.jp/news/">公式サイトのお知らせ一覧。最新は2026年01月20日（2026-01-20）2026-12-06 取得</a> / <a href="https://www.jokiya.co.jp/products/">公式サイトの商品一覧（かすたどん・かるかん饅頭・焼どうなつ・銅鑼殿ほか）2026-12-06 取得</a></div>
+</div></div>
+
+<p class="tiny" style="margin-top:4mm;">本ガイドは個人利用目的で作成。掲載情報は2026年12月時点の調査に基づく。写真出典: 各店の公式サイト・公式SNS、および公的機関の観光ポータル・ホットペッパーグルメ等の掲載写真（著作権は各サイト・各撮影者に帰属）。引用元は店ごとにカード内へ明記。</p>
+<script>
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+</body>
+</html>
