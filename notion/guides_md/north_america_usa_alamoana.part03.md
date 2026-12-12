@@ -1,6 +1,44 @@
+### 28. Udon Yonpachi（うどん・よんぱち）
+
+@@IMG:north_america/usa/img/alamoana/udon_yonpachi.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/udon_yonpachi_exterior.jpg@@
+
+`ブログ推薦` `地元密着`
+
+2025年8月、居酒屋トラエトラエ跡にできた小さなうどん専門店。サンヌードル経由で日本から取り寄せた小麦粉を専用機で打つ、コシの強いもちもちの麺が売り。看板は埼玉発祥のつけうどん(冷たい麺を熱い肉汁やきのこ汁に浸けて食べる)で、最後まで麺の食感が変わらない。かけうどんやカレーうどん、ランチセット(うどんに小鉢とご飯)もあり、夜はたこ焼きや炙りサバなど居酒屋料理も。昼はカウンターのみで木〜土限定なので注意。
+
+- **一皿**: 肉汁つけうどん(冷たい自家製うどんを、豚肉と出汁の熱いつけ汁に浸けて食べる)
+- **営業時間**: 月・水・木・日 11:00〜14:00, 17:00〜21:30 ／ 金・土 11:00〜14:00, 17:00〜22:00
+- **定休日**: 火曜
+- **住所**: 1111 McCully St Ste B-3, Honolulu, HI 96826
+- **予約**: 不要 — ☎ (808) 949-5959 ／ [公式サイト](https://yonpachihawaii.com/)
+- **選定理由**: Honolulu Magazine が2025年10月に「ホノルルのうどん店の新星」として特集。Aloha State Daily(2025年8月)も開店を報道。在住者ブログ Hawaii Mom Blog(2025年12月)が推薦
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Udon%20Yonpachi%201111%20McCully%20St%20Ste%20B-3%2C%20Honolulu%2C%20HI%2096826)
+- **参照元**: 外観写真: 個人ブログ Hawaii Mom Blog / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine](https://www.honolulumagazine.com/udon-yonpachi/) / [Aloha State Daily](https://alohastatedaily.com/2025/08/22/new-udon-spot-open-in-mccully/) / [Hawaii Mom Blog](https://www.hawaiimomblog.com/2025/12/udon-yonpachi.html)
+
+### 29. Rinka（リンカ）
+
+@@IMG:north_america/usa/img/alamoana/rinka.jpg@@
+
+`ブログ推薦` `地元密着` `子連れ歓迎`
+
+2013年にアラモアナで開業し、2019年にワードビレッジの高層コンドミニアム「アエオ」1階へ移転した本格和食店。高い天井とオープンキッチンの明るい空間で、日本人駐在員にも地元家族にも人気。名物は黒豚とんかつ、鍋焼きうどん、海鮮ちらしなどのランチセットで、茶碗蒸し・ご飯・味噌汁・漬物と小鉢2品が付く充実ぶりを地元誌が「町いちばんのお得」と評した。夜は寿司や刺身、天ぷらをアラカルトで。ホールフーズ駐車場の指定区画が無料で使える。
+
+- **一皿**: 黒豚とんかつランチセット(厚切りの黒豚カツに茶碗蒸し・ご飯・味噌汁・小鉢が付く定食)
+- **営業時間**: 月・火・水・木・日 11:00〜15:00, 17:00〜21:00 ／ 金・土 11:00〜15:00, 17:00〜22:00
+- **定休日**: なし(要最終確認)
+- **住所**: 1001 Queen St #105, Honolulu, HI 96814
+- **予約**: 推奨 — ☎ (808) 773-8235 ／ [公式サイト](https://rinkahawaii.com/)
+- **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2025 でベスト和食ファイナリスト(2021年も)。同誌が2023年に「ランチセットは町いちばんのお得」と特集。ワードビレッジ公式ディレクトリ掲載
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Rinka%201001%20Queen%20St%20%23105%2C%20Honolulu%2C%20HI%2096814)
+- **参照元**: [公式サイト](https://rinkahawaii.com/) / [Honolulu Magazine(ランチセット特集)](https://www.honolulumagazine.com/rinkas-lunch-sets-are-one-of-the-best-deals-in-town/) / [Ward Village 公式](https://www.wardvillage.com/dining/restaurants-bars/rinka/)
+
 ### 30. Yakiniku Like（焼肉ライク）
 
 @@IMG:north_america/usa/img/alamoana/yakiniku_like.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/yakiniku_like_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -13,11 +51,13 @@
 - **予約**: 不要 — ☎ (808) 597-9004 ／ [公式サイト](https://www.instagram.com/yakinikulike_hi?igsh=MWU3b2RiNTlmMHM3NA==)
 - **選定理由**: Honolulu Magazine が2025年4月に「Why I Like Keʻeaumoku's New Yakiniku Like」で特集(「おいしい・速い・お得」と評価)。同誌「4 New Korean Restaurants」(2025年4月)にも掲載。在住者ブログ NateEatsHawaii 推薦
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Yakiniku%20Like%201108%20Ke%E2%80%99eaumoku%20St%20Unit%20101%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/yakiniku-like/) / [Honolulu Magazine(新店まとめ)](https://www.honolulumagazine.com/4-new-korean-restaurants-opened-honolulu-12-days/) / [NateEatsHawaii](https://nateeatshawaii.com/best-japanese-restaurants-honolulu)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/yakiniku-like/) / [Honolulu Magazine(新店まとめ)](https://www.honolulumagazine.com/4-new-korean-restaurants-opened-honolulu-12-days/) / [NateEatsHawaii](https://nateeatshawaii.com/best-japanese-restaurants-honolulu)
 
 ### 31. Don Quijote Honolulu (Kaheka)（ドン・キホーテ・カヘカ店）
 
 @@IMG:north_america/usa/img/alamoana/don_quijote_kaheka.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/don_quijote_kaheka_exterior.jpg@@
 
 `地元密着` `口コミ突出` `子連れ歓迎`
 
@@ -30,13 +70,15 @@
 - **予約**: 不要 — ☎ (808) 973-4800 ／ [公式サイト](http://donquijotehawaii.com/)
 - **選定理由**: 公式サイトで24時間営業と館内飲食店を確認。Honolulu Magazine がフードコートの和牛串(2022年)を特集、同館内の「らーめん山頭火」は2018年 Hale ʻAina 日本麺部門ファイナリスト。日本語メディア(hawaiinisumu ほか)で日系食材の定番店として紹介
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Don%20Quijote%20Honolulu%20%28Kaheka%29%20801%20Kaheka%20St%20%23A7%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト(店舗情報)](https://www.donquijotehawaii.com/store-locations) / [Honolulu Magazine(フードコート特集)](https://www.honolulumagazine.com/wagyu-skewers-are-a-tasty-new-add-at-don-quijote-kahekas-food-court/) / [Honolulu Magazine 店舗リスト(らーめん山頭火)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/hokkaido-ramen-santouka-on-kaheka/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗情報)](https://www.donquijotehawaii.com/store-locations) / [Honolulu Magazine(フードコート特集)](https://www.honolulumagazine.com/wagyu-skewers-are-a-tasty-new-add-at-don-quijote-kahekas-food-court/) / [Honolulu Magazine 店舗リスト(らーめん山頭火)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/hokkaido-ramen-santouka-on-kaheka/)
 
 ## 世界の料理(イタリアン・メキシカン・中華・韓国・ベトナム・タイ)
 
 ### 32. Okdongsik（オクトンシク）
 
 @@IMG:north_america/usa/img/alamoana/okdongsik.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/okdongsik_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -49,7 +91,7 @@
 - **予約**: 不要 — ☎ (808) 861-3069 ／ [公式サイト](https://www.okdongsik.net/honolulu)
 - **選定理由**: Honolulu Magazine(2025年7月)が「Michelin 認定の韓国店が復活」として特集。Hawaii News Now・Aloha State Daily(2025年7月)が開店報道。ソウル・NY店は Michelin Bib Gourmand 掲載(同誌記載)
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Okdongsik%201388%20Kapiolani%20Blvd%20%233%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine](https://www.honolulumagazine.com/okdongsik/) / [Hawaii News Now](https://www.hawaiinewsnow.com/2025/07/27/whats-cooking-korean-comfort-food-arrives-honolulu/) / [Aloha State Daily](https://alohastatedaily.com/2025/07/28/this-new-korean-restaurant-specializes-in-savory-pork-broth/)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine](https://www.honolulumagazine.com/okdongsik/) / [Hawaii News Now](https://www.hawaiinewsnow.com/2025/07/27/whats-cooking-korean-comfort-food-arrives-honolulu/) / [Aloha State Daily](https://alohastatedaily.com/2025/07/28/this-new-korean-restaurant-specializes-in-savory-pork-broth/)
 
 ### 33. Korea Garden（コリア・ガーデン）
 
@@ -72,6 +114,8 @@
 
 @@IMG:north_america/usa/img/alamoana/onkee_korean_grill_house.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/onkee_korean_grill_house_exterior.jpg@@
+
 `ブログ推薦`
 
 2024年8月にワードビレッジのコンドミニアム「コウラ」2階に開いた、現在のソウルを映すモダンな韓国焼肉店。オーナーは「ハワイの韓国料理は20年変わっていない」と感じ、乾燥熟成させた牛肉とミシュラン経験のある料理人、韓国の素材を使った端正な内装で勝負する。タレは出さず、ハーブ塩と塩だけで肉の味を引き出すのが特徴で、パンチャン(小皿のおかず)も洗練された少量。2人用コンボからで価格は高めだが、Hale ʻAina Awards 2026 で韓国焼肉部門シルバー・韓国料理総合ブロンズと評価は高い。
@@ -83,11 +127,13 @@
 - **予約**: 推奨 — ☎ (808) 312-3758 ／ [公式サイト](https://onkeehi.com/)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2026 でベスト韓国焼肉シルバー・ベスト韓国料理ブロンズ。同誌が2024年9月に「モダン韓国焼肉の新たな到達点」と評した特集記事
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Onkee%20Korean%20Grill%20House%201000%20Auahi%20St%20Unit%20220%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/onkee-korean-grill-house/) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/onkee-korean-grill-house/) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
 
 ### 35. Jade Dynasty Seafood Restaurant（ジェイド・ダイナスティ・シーフード・レストラン）
 
 @@IMG:north_america/usa/img/alamoana/jade_dynasty.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/jade_dynasty_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `地元密着` `子連れ歓迎`
 
@@ -100,11 +146,13 @@
 - **予約**: 可 — ☎ (808) 947-8818 ／ [公式サイト](http://www.jadedynastyhawaii.com/) ／ [予約サイト](https://jadedynastyhawaii.com/)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2026 でベスト点心ゴールドとベスト中華ゴールド、2025年ベスト中華ゴールド。同誌が2022年に厨房の点心作りを特集。Hawaiʻi Magazine の点心8選に掲載
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Jade%20Dynasty%20Seafood%20Restaurant%201450%20Ala%20Moana%20Blvd%20%234220%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://jadedynastyhawaii.com/) / [Honolulu Magazine(点心の裏側特集)](https://www.honolulumagazine.com/the-secrets-of-making-dim-sum-at-jade-dynasty-and-tim-ho-wan/) / [Hawaiʻi Magazine 点心8選](https://www.hawaiimagazine.com/8-places-to-get-your-dim-sum-fix-in-honolulu/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://jadedynastyhawaii.com/) / [Honolulu Magazine(点心の裏側特集)](https://www.honolulumagazine.com/the-secrets-of-making-dim-sum-at-jade-dynasty-and-tim-ho-wan/) / [Hawaiʻi Magazine 点心8選](https://www.hawaiimagazine.com/8-places-to-get-your-dim-sum-fix-in-honolulu/)
 
 ### 36. Kapiolani Seafood Restaurant（カピオラニ・シーフード・レストラン）
 
 @@IMG:north_america/usa/img/alamoana/kapiolani_seafood_restaurant.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/kapiolani_seafood_restaurant_exterior.jpg@@
 
 `ブログ推薦` `地元密着` `子連れ歓迎`
 
@@ -117,7 +165,7 @@
 - **予約**: 可 — ☎ (808) 946-8688
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2026 でベスト点心ファイナリスト。同誌が2023年10月に「Good-Time Dim Sum」として特集。Yelp のアラモアナ点心ランキング上位(2026年更新)
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kapiolani%20Seafood%20Restaurant%20747%20Amana%20St%20C102%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/kapiolani-seafood-restaurant/) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/kapiolani-seafood-restaurant/) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
 
 ### 37. Pho 777 McCully（フォー・トリプルセブン・マッカリー）
 
@@ -157,6 +205,8 @@
 
 @@IMG:north_america/usa/img/alamoana/istanbul_hawaii.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/istanbul_hawaii_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 トルコ出身のシェフ、アフ・ヘテマが母ニリとともに営む女性主導の店で、ホールフーズ向かいの高層コンドミニアム1階にある。看板はマンティ(仔羊と牛のひき肉を包んだ小さなトルコ餃子にヨーグルトとウルファ唐辛子のソースをかけたもの)で、有機赤レンズ豆のスープ、ハルーミチーズを焼いて蜂蜜を添えたサガナキ、ハワイ産の蜂蜜を使ったピスタチオのバクラヴァ(薄い生地を重ねた甘い焼き菓子)も評判。野菜料理が多く菜食の人も満足でき、屋外席もある。地中海部門で2025・2026年と連続ゴールド。
@@ -168,11 +218,13 @@
 - **予約**: 推奨 — ☎ (808) 772-4440 ／ [公式サイト](http://www.istanbulhawaii.com/) ／ [予約サイト](https://www.opentable.com/r/istanbul-hawaii-honolulu)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2025・2026 でベスト地中海料理ゴールド(2年連続)。同誌が開店時(2020年)に特集。Yelp 口コミ1700件超で高評価
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Istanbul%20Hawaii%201108%20Auahi%20St%20Ste%20152%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/taste-flavors-from-turkey-at-the-new-istanbul-restaurant-in-kakaako/) / [OpenTable(営業時間・予約)](https://www.opentable.com/r/istanbul-hawaii-honolulu) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(特集記事)](https://www.honolulumagazine.com/taste-flavors-from-turkey-at-the-new-istanbul-restaurant-in-kakaako/) / [OpenTable(営業時間・予約)](https://www.opentable.com/r/istanbul-hawaii-honolulu) / [Honolulu Magazine Hale ʻAina 2026 受賞一覧](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
 
 ### 40. Thyda's Tacos（サイダズ・タコス）
 
 @@IMG:north_america/usa/img/alamoana/thydas_tacos.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/thydas_tacos_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `地元密着`
 
@@ -185,13 +237,15 @@
 - **予約**: 不可 — ☎ (808) 459-1664 ／ [公式サイト](https://www.facebook.com/Thydastacos/)
 - **選定理由**: Honolulu Magazine の「Oʻahu の良いタコスを探す」(2025年8月)でカカアコ代表として掲載、同誌2021年の特集で牛タンを「島でいちばん」と評価。Yelp 口コミ540件超
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Thyda%27s%20Tacos%201034%20Queen%20St%20%234116%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine(2025年タコス特集)](https://www.honolulumagazine.com/top-tacos-oahu/) / [Honolulu Magazine(2021年特集)](https://www.honolulumagazine.com/roll-with-it-thydas-tacos-proves-that-if-its-tasty-they-will-come/) / [Yelp](https://www.yelp.com/biz/thydas-tacos-honolulu)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(2025年タコス特集)](https://www.honolulumagazine.com/top-tacos-oahu/) / [Honolulu Magazine(2021年特集)](https://www.honolulumagazine.com/roll-with-it-thydas-tacos-proves-that-if-its-tasty-they-will-come/) / [Yelp](https://www.yelp.com/biz/thydas-tacos-honolulu)
 
 ## バー・ブルワリー・ライブミュージック
 
 ### 41. Aloha Beer Co.（アロハ・ビール・カンパニー）
 
 @@IMG:north_america/usa/img/alamoana/aloha_beer_co.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/aloha_beer_co_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -204,55 +258,4 @@
 - **予約**: 不要 — ☎ (808) 544-1605 ／ [公式サイト](http://alohabeer.com/)
 - **選定理由**: Honolulu Magazine「Best of HONOLULU 2025」ブルワリー部門ファイナリスト、同誌のカカアコ醸造所巡り記事でも中核。Hawaii News Nowが2025年3月に8周年と拡張を報道。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Aloha%20Beer%20Co.%20700%20Queen%20St%2C%20Honolulu%2C%20HI%2096813)
-- **参照元**: [公式サイト(店舗情報)](https://alohabeer.com/pages/locations) / [Hawaii News Now](https://www.hawaiinewsnow.com/2025/03/30/hawaii-craft-brewery-aloha-beer-co-shares-whats-brewing/) / [Honolulu Magazine(Best of 2025)](https://www.honolulumagazine.com/best-of-honolulu-2025-food-drinks/) / [Honolulu Magazine(醸造所ニュース2024)](https://www.honolulumagazine.com/aloha-beer-and-waikiki-brewing-trade-places-honolulu-beerworks-is-moving-and-more-local-beer-news/)
-
-### 42. Hana Koa Brewing Co.（ハナ・コア・ブルーイング）
-
-@@IMG:north_america/usa/img/alamoana/hana_koa_brewing.jpg@@
-
-`ブログ推薦` `口コミ突出` `子連れ歓迎`
-
-カハラ育ちのジョシュ・コップ夫妻がカリフォルニアの醸造業から戻り、2020年1月に旧コカ・コーラ工場を改装して開いたカカアコ最大級のタップルーム。常時15種前後を45本のタップで注ぎ、毎週金曜に新作を出す。2階にはカクテルラウンジもある。料理はトンコツラーメン、韓国風ショートリブ、燻製ブリスケット、バーガーなど本格的で、子ども用メニューもある。2025年のワールド・ビア・カップでは米ラガー「Ricebreaker」が銅、ヘイジーIPA「How to Make Friends」が銀を獲得した。
-
-- **一皿**: Ricebreaker(米を使った軽い口当たりのラガー)と燻製ブリスケット(牛胸肉を長時間燻したプレート)
-- **営業時間**: 火・水・木 12:00〜22:00 ／ 金・土 11:00〜23:00 ／ 日 10:00〜21:00
-- **定休日**: 月曜
-- **住所**: 962 Kawaiaha‘o St, Honolulu, HI 96814
-- **予約**: 可 — ☎ (808) 591-2337 ／ [公式サイト](https://www.hanakoabrewing.com/) ／ [予約サイト](https://www.opentable.com/r/hana-koa-brewing-co-honolulu)
-- **選定理由**: Honolulu Magazine「Best of HONOLULU 2025」ブルワリー部門受賞、2025年ワールド・ビア・カップでハワイ勢7年ぶりのメダル(銀・銅)。Hale 'Aina Awards 2022でラベルデザイン賞。KAUKAUのカカアコ特集でも紹介。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hana%20Koa%20Brewing%20Co.%20962%20Kawaiaha%E2%80%98o%20St%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://www.hanakoabrewing.com/) / [Honolulu Magazine(Best of 2025)](https://www.honolulumagazine.com/best-of-honolulu-2025-food-drinks/) / [Honolulu Magazine(World Beer Cup 2025)](https://www.honolulumagazine.com/hana-koa-brewing-co-bronze-silver-2025-world-beer-cup/) / [Honolulu Magazine(First Look)](https://www.honolulumagazine.com/first-look-hana-koa-brewing-co-kakaakos-newest-brewery-and-largest-taproom/)
-
-### 43. Pint + Jigger（パイント・アンド・ジガー）
-
-@@IMG:north_america/usa/img/alamoana/pint_and_jigger.jpg@@
-
-`ブログ推薦` `口コミ突出` `地元密着`
-
-2012年にモイリイリのキング通りで開業したハワイのクラフトカクテル文化の草分けで、2022年9月にアラモアナホテル1階へ移転再開した。2階分の棚に180本超のウイスキーを並べ、地元ブルワリー中心の21タップ、真空低温調理や樽熟成のカクテルで知られる。料理は英国パブ風で、名物のスコッチエッグ(半熟卵を豚肉のリエットで包んで衣をつけて揚げたもの)、骨髄のロースト、フライドピクルス、スタウトビール入りチーズをかけたバーガーが定番。深夜まで厨房が開き、ホテル泊やショッピング後の一杯に使いやすい。
-
-- **一皿**: スコッチエッグ(半熟卵を豚肉のリエットで包み、衣をつけて揚げたパブ料理)
-- **営業時間**: 月・火・水・木・日 16:30〜0:00 ／ 金・土 16:30〜2:00
-- **定休日**: なし(要最終確認)
-- **住所**: 410 Atkinson Dr, Honolulu, HI 96814
-- **予約**: 推奨 — ☎ (808) 744-9593 ／ [公式サイト](http://www.pintandjigger.com/) ／ [予約サイト](https://www.opentable.com/r/pint-and-jigger-honolulu)
-- **選定理由**: 創業者デイブ・ニューマンが2025年ジェームズ・ビアード賞(優秀バー部門)最終候補。Honolulu Magazineが2012年の開業から2026年1月の創業者退任まで継続的に報道し、退任後も年商300万ドル超で営業継続と明記。Yelp口コミ295件で4.5前後。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Pint%20%2B%20Jigger%20410%20Atkinson%20Dr%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://pintandjigger.com/) / [Honolulu Magazine(再開記事2022)](https://www.honolulumagazine.com/welcome-back-pint-jigger-is-finally-open-again/) / [Honolulu Magazine(James Beard 2025)](https://www.honolulumagazine.com/pint-jigger-dave-newman-2025-james-beard-awards/) / [Honolulu Magazine(2026年1月)](https://www.honolulumagazine.com/dave-newman-left-pint-jigger/)
-
-### 44. Mai Tai's Ala Moana（マイタイズ・アラモアナ）
-
-@@IMG:north_america/usa/img/alamoana/mai_tais_ala_moana.jpg@@
-
-`ブログ推薦` `口コミ突出` `地元密着`
-
-1999年にアラモアナセンター4階の屋外テラスに開いた、ホノルルで最も知られた「パウハナ」(仕事終わりの一杯)の店。毎日午後と夜の2回、地元ミュージシャンのハワイアンやアイランドレゲエのライブがあり、買い物客と仕事帰りのロコが同じ席で夕暮れを眺める。15〜19時のハッピーアワーはプープー(ハワイ式おつまみ)が半額で、スマッシュバーガーのスライダー、ポップコーンシュリンプ、海老のセビーチェなどをつまみながらマイタイ(ラムにライムとオレンジキュラソーを合わせたカクテル)を飲むのが定番。
-
-- **一皿**: マイタイ(ラムベースにライムとオレンジキュラソーを合わせたトロピカルカクテル)とスマッシュバーガー・スライダー(薄く押し焼いた小さなハンバーガー)
-- **営業時間**: 月・火・水・木・金・土・日 11:00〜1:00
-- **定休日**: なし(要最終確認)
-- **住所**: 1450 Ala Moana Blvd Ste 3247, Honolulu, HI 96814
-- **予約**: 不要 — ☎ (808) 941-4400 ／ [公式サイト](https://www.maitaishawaii.com/)
-- **選定理由**: MidWeekが「Hawaii's Best」でパウハナ・ハッピーアワー部門8年連続受賞と報道、ライブ音楽・バー料理部門でも受賞歴。KHONが2025年に「ライブとハッピーアワーの店」として特集。ロコタビの在住者おすすめ夜遊び19選にも掲載。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Mai%20Tai%27s%20Ala%20Moana%201450%20Ala%20Moana%20Blvd%20Ste%203247%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト(ハッピーアワー)](https://www.maitaishawaii.com/happy-hour/) / [KHON2](https://www.khon2.com/wake-up-2day/food-2go/mai-tais-has-live-music-happy-hours-and-fun-vibes/) / [MidWeek](https://archives.midweek.com/content/story/midweek_coverstory/mai_tai_bar/) / [ロコタビ](https://locotabi.jp/oahu/recommends/nightlife)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗情報)](https://alohabeer.com/pages/locations) / [Hawaii News Now](https://www.hawaiinewsnow.com/2025/03/30/hawaii-craft-brewery-aloha-beer-co-shares-whats-brewing/) / [Honolulu Magazine(Best of 2025)](https://www.honolulumagazine.com/best-of-honolulu-2025-food-drinks/) / [Honolulu Magazine(醸造所ニュース2024)](https://www.honolulumagazine.com/aloha-beer-and-waikiki-brewing-trade-places-honolulu-beerworks-is-moving-and-more-local-beer-news/)

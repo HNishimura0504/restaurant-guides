@@ -1,3 +1,22 @@
+### 14. Waiola Shave Ice（ワイオラ・シェイブアイス）
+
+@@IMG:north_america/usa/img/alamoana/waiola_shave_ice.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/waiola_shave_ice_exterior.jpg@@
+
+`ブログ推薦` `口コミ突出` `老舗・歴史` `地元密着`
+
+1940年に小出家が開いた食料品店が起源で、1970年代の道路拡幅で近隣のかき氷店が消えた際に店先へ窓口を設けたのが始まり。ハワイの老舗シェイブアイス(氷を薄く削り、シロップを染み込ませたかき氷)の代表格で、住宅街の窓口に地元客が並ぶ。氷はきめ細かく、リヒンムイ(干し梅風味)・リリコイ(パッションフルーツ)・POG(パッション・オレンジ・グアバ)など約40種のシロップから2種を選び、練乳の「スノーキャップ」や自家製モチをのせるのが定番。小豆と練乳とモチを合わせたアズキボウルも人気。
+
+- **一皿**: アズキボウル(かき氷に練乳シロップ、甘く煮た小豆、モチ、練乳がけを合わせたもの)
+- **営業時間**: 月・火・水・木・金・土・日 11:00〜18:00
+- **定休日**: なし(要最終確認)
+- **住所**: 2135 Waiola St, Honolulu, HI 96826
+- **予約**: 不要 — ☎ (808) 949-2269 ／ [公式サイト](https://www.waiolashaveice.co/)
+- **選定理由**: Honolulu Magazine読者投票「Top 5 Shave Ice on O'ahu」(2024年)で2位、編集部も「チームのお気に入り」と明記。Yelp口コミ3,300件超で4.5。在住者ブログOnolicious Hawaiiが注文の仕方まで解説。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Waiola%20Shave%20Ice%202135%20Waiola%20St%2C%20Honolulu%2C%20HI%2096826)
+- **参照元**: 外観写真: Onolicious Hawaiʻi / 写真: Google Maps投稿写真 / 参照元: [公式サイト(営業時間)](https://www.waiolashaveice.co/hours-and-locations) / [Honolulu Magazine(読者投票)](https://www.honolulumagazine.com/you-voted-top-5-shave-ice-oahu/) / [Onolicious Hawaii](https://onolicioushawaii.com/waiola-shave-ice/)
+
 ### 15. Liliha Bakery Ala Moana（リリハ・ベーカリー・アラモアナ）
 
 @@IMG:north_america/usa/img/alamoana/liliha_bakery_ala_moana.jpg@@
@@ -36,6 +55,8 @@
 
 @@IMG:north_america/usa/img/alamoana/bluetree_cafe_kakaako.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/bluetree_cafe_kakaako_exterior.jpg@@
+
 `ブログ推薦`
 
 2013年にカピオラニ通りで始まった健康志向カフェの2号店で、DJスティーブ・アオキの弟ケビン・アオキが率いる地元グループが運営。SALTの向かいにあり、レトロな内装の1階と落ち着いた2階席がある。看板はアサイーボウル(アサイーの実とバナナ、ブルーベリーをアーモンドミルクで攪拌し、グラノーラと果物、蜂蜜を載せた冷たいボウル)で、コールドプレスジュースや自家製コンブチャ、エスプレッソも揃う。朝はトーストやエッグサンド、午後は$5のグラスワインも出すので、朝食から一休みまで幅広く使える。
@@ -47,7 +68,7 @@
 - **予約**: 不要 — ☎ (808) 536-2222 ／ [公式サイト](http://bluetreejuice.com/)
 - **選定理由**: Honolulu Magazineが2013年の開業時から追い、2020年にはカカアコ店の$5ワインを紹介。Yelp口コミは本店445件・カカアコ店97件でともに4.0台。KAUKAU等の日本語媒体でもSALT周辺の朝カフェとして定番。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Bluetree%20Cafe%20Kaka%27ako%20600%20Ala%20Moana%20Blvd%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://bluetreejuice.com/kakaako/) / [Honolulu Magazine](https://www.honolulumagazine.com/kakaakos-bluetree-cafe-now-serves-5-glasses-of-wine/) / [Yelp](https://www.yelp.com/biz/bluetree-cafe-kakaako-honolulu)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://bluetreejuice.com/kakaako/) / [Honolulu Magazine](https://www.honolulumagazine.com/kakaakos-bluetree-cafe-now-serves-5-glasses-of-wine/) / [Yelp](https://www.yelp.com/biz/bluetree-cafe-kakaako-honolulu)
 
 ## ステーキ・シーフード・ファインダイニング
 
@@ -72,6 +93,8 @@
 
 @@IMG:north_america/usa/img/alamoana/merrimans_honolulu.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/merrimans_honolulu_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 1988年からハワイ産食材にこだわり「ハワイ・リージョナル・キュイジーヌ」を立ち上げた一人、ピーター・メリマンのオアフ島店。ワードビレッジのコンドミニアム1階にあり、街の食堂の気軽さと古きハワイの装いを合わせた空間で、月〜木の夕方にはライブ演奏もある。名物はテーブルで仕上げるポケ(角切りマグロの和え物)、カルアピッグ(蒸し焼き豚)のケサディーヤ、マカダミアナッツの衣を付けて焼いた本日の魚、ロブスターのポットパイ。ワードビレッジの駐車場は無料。15〜17時半のハッピーアワーも人気。
@@ -83,7 +106,7 @@
 - **予約**: 推奨 — ☎ (808) 215-0022 ／ [公式サイト](https://www.merrimanshawaii.com/honolulu/) ／ [予約サイト](https://www.opentable.com/r/merrimans-honolulu)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2026 で Best Local Chain 部門 Gold・Best Business Lunch 部門 Gold(2025 は Business Lunch Bronze)。アロハストリートに公式紹介ページがあり日本語で予約可。Yelp口コミ約1,500件
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Merriman%27s%20Honolulu%201108%20Auahi%20St%20%23170%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト(ホノルル店)](https://www.merrimanshawaii.com/location/honolulu/) / [Honolulu Magazine 2026 Hale ʻAina Awards](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [アロハストリート(店舗ページ)](https://www.aloha-street.com/shop/3862/service/) / [OpenTable](https://www.opentable.com/r/merrimans-honolulu)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(ホノルル店)](https://www.merrimanshawaii.com/location/honolulu/) / [Honolulu Magazine 2026 Hale ʻAina Awards](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [アロハストリート(店舗ページ)](https://www.aloha-street.com/shop/3862/service/) / [OpenTable](https://www.opentable.com/r/merrimans-honolulu)
 
 ### 20. MW Restaurant（エムダブリュー・レストラン）
 
@@ -106,6 +129,8 @@
 
 @@IMG:north_america/usa/img/alamoana/fifty_three_by_the_sea.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/fifty_three_by_the_sea_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 2012年開業、カカアコの海辺に建つ結婚式場併設のレストランで、窓の外にワイキキとダイヤモンドヘッド、目の前で砕ける波が広がる。ハワイと日本の要素を取り入れたシーフード中心の小皿コースが主体で、生牡蠣、ハワイ産の魚、ロブスターなどを季節替わりで出す。土日はランチと14〜16時半のハッピーアワーもあり、昼の景色を安く楽しめる。金曜夜はヒルトンの花火が見えるため特に早く埋まる。日本語メニューあり。
@@ -117,11 +142,13 @@
 - **予約**: 推奨 — ☎ (808) 536-5353 ／ [公式サイト](https://53bythesea.com/) ／ [予約サイト](https://www.opentable.com/r/53-by-the-sea)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2026 で Most Romantic 部門 Gold・Best Seafood 部門 Bronze。LaniLani・LeaLea Web など日本語媒体が「絶景レストラン」として紹介。Tripadvisor 口コミ多数で4.3
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=53%20By%20The%20Sea%2053%20Ahui%20St%2C%20Honolulu%2C%20HI%2096813)
-- **参照元**: [公式サイト](https://www.53bythesea.com/) / [Honolulu Magazine 2026 Hale ʻAina Awards](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [LaniLani](https://www.lanilanihawaii.com/gourmet/53-by-the-sea.html) / [OpenTable](https://www.opentable.com/r/53-by-the-sea)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.53bythesea.com/) / [Honolulu Magazine 2026 Hale ʻAina Awards](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [LaniLani](https://www.lanilanihawaii.com/gourmet/53-by-the-sea.html) / [OpenTable](https://www.opentable.com/r/53-by-the-sea)
 
 ### 22. Chef Chai（シェフ・チャイ）
 
 @@IMG:north_america/usa/img/alamoana/chef_chai.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/chef_chai_exterior.jpg@@
 
 `口コミ突出`
 
@@ -134,11 +161,13 @@
 - **予約**: 推奨 — ☎ (808) 585-0011 ／ [公式サイト](http://www.chefchai.com/) ／ [予約サイト](https://www.opentable.com/r/chef-chai-honolulu)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards で Best Restaurant That Caters 部門 2025 Gold・2026 Silver。OpenTable で「ハワイを代表するHRCシェフ」として紹介。Yelp口コミ約1,000件
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Chef%20Chai%201009%20Kapiolani%20Blvd%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://chefchai.com/) / [公式メニュー](https://chefchai.com/menu/) / [Honolulu Magazine 2025 Hale ʻAina Awards](https://www.honolulumagazine.com/2025-hale-aina-award-winners/) / [OpenTable](https://www.opentable.com/r/chef-chai-honolulu)
+- **参照元**: 外観写真: hawaiifoody magazine / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://chefchai.com/) / [公式メニュー](https://chefchai.com/menu/) / [Honolulu Magazine 2025 Hale ʻAina Awards](https://www.honolulumagazine.com/2025-hale-aina-award-winners/) / [OpenTable](https://www.opentable.com/r/chef-chai-honolulu)
 
 ### 23. Moku Kitchen（モク・キッチン）
 
 @@IMG:north_america/usa/img/alamoana/moku_kitchen.jpg@@
+
+@@IMG:north_america/usa/img/alamoana/moku_kitchen_exterior.jpg@@
 
 `口コミ突出` `地元密着`
 
@@ -151,7 +180,7 @@
 - **予約**: 可 — ☎ (808) 591-6658 ／ [公式サイト](http://www.mokukitchen.com/) ／ [予約サイト](https://www.opentable.com/r/moku-kitchen-honolulu-2)
 - **選定理由**: Honolulu Magazine が開店時からファーストルックで特集、HI Now(Hawaii News Now)が2025年9月に紹介。Yelp口コミ2,600件超でカカアコ随一の集客。姉妹店 Merriman's は Hale ʻAina 2026 Best Local Chain Gold
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Moku%20Kitchen%20660%20Ala%20Moana%20Blvd%2C%20Honolulu%2C%20HI%2096813)
-- **参照元**: [公式サイト](https://www.mokukitchen.com/templates/visit.html) / [Honolulu Magazine First Look](https://www.honolulumagazine.com/first-look-moku-kitchen-in-kakaako/) / [HI Now (Hawaii News Now) 2025](https://www.hinowdaily.com/2025/09/09/moku-kitchen-brings-upcountry-flavors-salt-our-kakaako/) / [Yelp](https://www.yelp.com/biz/moku-kitchen-honolulu)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.mokukitchen.com/templates/visit.html) / [Honolulu Magazine First Look](https://www.honolulumagazine.com/first-look-moku-kitchen-in-kakaako/) / [HI Now (Hawaii News Now) 2025](https://www.hinowdaily.com/2025/09/09/moku-kitchen-brings-upcountry-flavors-salt-our-kakaako/) / [Yelp](https://www.yelp.com/biz/moku-kitchen-honolulu)
 
 ### 24. Steak & Fish Company（ステーキ&フィッシュ・カンパニー）
 
@@ -210,6 +239,8 @@
 
 @@IMG:north_america/usa/img/alamoana/sushi_izakaya_gaku.jpg@@
 
+@@IMG:north_america/usa/img/alamoana/sushi_izakaya_gaku_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出` `地元密着`
 
 ホノルルで「本格居酒屋」といえば真っ先に名前が挙がる店。Hale ʻAina Awards のベスト居酒屋部門で2016〜2018年、2021年とゴールドを重ね、2022年には James Beard Award の準決勝にも進んだ。魚の質が高く、大トロや北海道産ウニの握り、サーモンハラスの炙り、豚肉で包んだ豆腐の焼き物など、カウンター越しに職人と話しながら少しずつ頼むのが楽しい。人気で予約は必須に近く、電話は仕込み中の午後3時頃がつながりやすいと言われる。
@@ -221,38 +252,4 @@
 - **予約**: 推奨 — ☎ (808) 589-1329 ／ [公式サイト](https://m.facebook.com/pages/Sushi-Izakaya-Gaku/120501924631924) ／ [予約サイト](https://www.opentable.com/r/sushi-izakaya-gaku-honolulu)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards ベスト居酒屋ゴールド(2016・2017・2018・2021)、2022年 James Beard Award 準決勝進出(同誌報道)。Yelp 口コミ1000件超・OpenTable 高評価
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Sushi%20Izakaya%20Gaku%201329%20S%20King%20St%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [Honolulu Magazine 店舗リスト](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/sushi-izakaya-gaku/) / [OpenTable](https://www.opentable.com/r/sushi-izakaya-gaku-honolulu) / [店舗情報ページ(営業時間・メニュー)](https://sushi-izakaya-gaku.hey-restaurants.com/)
-
-### 28. Udon Yonpachi（うどん・よんぱち）
-
-@@IMG:north_america/usa/img/alamoana/udon_yonpachi.jpg@@
-
-`ブログ推薦` `地元密着`
-
-2025年8月、居酒屋トラエトラエ跡にできた小さなうどん専門店。サンヌードル経由で日本から取り寄せた小麦粉を専用機で打つ、コシの強いもちもちの麺が売り。看板は埼玉発祥のつけうどん(冷たい麺を熱い肉汁やきのこ汁に浸けて食べる)で、最後まで麺の食感が変わらない。かけうどんやカレーうどん、ランチセット(うどんに小鉢とご飯)もあり、夜はたこ焼きや炙りサバなど居酒屋料理も。昼はカウンターのみで木〜土限定なので注意。
-
-- **一皿**: 肉汁つけうどん(冷たい自家製うどんを、豚肉と出汁の熱いつけ汁に浸けて食べる)
-- **営業時間**: 月・水・木・日 11:00〜14:00, 17:00〜21:30 ／ 金・土 11:00〜14:00, 17:00〜22:00
-- **定休日**: 火曜
-- **住所**: 1111 McCully St Ste B-3, Honolulu, HI 96826
-- **予約**: 不要 — ☎ (808) 949-5959 ／ [公式サイト](https://yonpachihawaii.com/)
-- **選定理由**: Honolulu Magazine が2025年10月に「ホノルルのうどん店の新星」として特集。Aloha State Daily(2025年8月)も開店を報道。在住者ブログ Hawaii Mom Blog(2025年12月)が推薦
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Udon%20Yonpachi%201111%20McCully%20St%20Ste%20B-3%2C%20Honolulu%2C%20HI%2096826)
-- **参照元**: [Honolulu Magazine](https://www.honolulumagazine.com/udon-yonpachi/) / [Aloha State Daily](https://alohastatedaily.com/2025/08/22/new-udon-spot-open-in-mccully/) / [Hawaii Mom Blog](https://www.hawaiimomblog.com/2025/12/udon-yonpachi.html)
-
-### 29. Rinka（リンカ）
-
-@@IMG:north_america/usa/img/alamoana/rinka.jpg@@
-
-`ブログ推薦` `地元密着` `子連れ歓迎`
-
-2013年にアラモアナで開業し、2019年にワードビレッジの高層コンドミニアム「アエオ」1階へ移転した本格和食店。高い天井とオープンキッチンの明るい空間で、日本人駐在員にも地元家族にも人気。名物は黒豚とんかつ、鍋焼きうどん、海鮮ちらしなどのランチセットで、茶碗蒸し・ご飯・味噌汁・漬物と小鉢2品が付く充実ぶりを地元誌が「町いちばんのお得」と評した。夜は寿司や刺身、天ぷらをアラカルトで。ホールフーズ駐車場の指定区画が無料で使える。
-
-- **一皿**: 黒豚とんかつランチセット(厚切りの黒豚カツに茶碗蒸し・ご飯・味噌汁・小鉢が付く定食)
-- **営業時間**: 月・火・水・木・日 11:00〜15:00, 17:00〜21:00 ／ 金・土 11:00〜15:00, 17:00〜22:00
-- **定休日**: なし(要最終確認)
-- **住所**: 1001 Queen St #105, Honolulu, HI 96814
-- **予約**: 推奨 — ☎ (808) 773-8235 ／ [公式サイト](https://rinkahawaii.com/)
-- **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2025 でベスト和食ファイナリスト(2021年も)。同誌が2023年に「ランチセットは町いちばんのお得」と特集。ワードビレッジ公式ディレクトリ掲載
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Rinka%201001%20Queen%20St%20%23105%2C%20Honolulu%2C%20HI%2096814)
-- **参照元**: [公式サイト](https://rinkahawaii.com/) / [Honolulu Magazine(ランチセット特集)](https://www.honolulumagazine.com/rinkas-lunch-sets-are-one-of-the-best-deals-in-town/) / [Ward Village 公式](https://www.wardvillage.com/dining/restaurants-bars/rinka/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine 店舗リスト](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/sushi-izakaya-gaku/) / [OpenTable](https://www.opentable.com/r/sushi-izakaya-gaku-honolulu) / [店舗情報ページ(営業時間・メニュー)](https://sushi-izakaya-gaku.hey-restaurants.com/)
