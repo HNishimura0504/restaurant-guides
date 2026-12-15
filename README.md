@@ -120,8 +120,10 @@
 | 大分県 | 別府市 | 46 | [japan/oita/](japan/oita/) |
 | 宮崎県 | 宮崎市 | 51 | [japan/miyazaki/](japan/miyazaki/) |
 | 宮崎県 | 都城市 | 44 | [japan/miyazaki/](japan/miyazaki/) |
+| 鹿児島県 | 鹿児島市 | 72 | [japan/kagoshima/](japan/kagoshima/) |
+| 鹿児島県 | 霧島市 | 45 | [japan/kagoshima/](japan/kagoshima/) |
 
-小計 92冊 / 5099店
+小計 94冊 / 5216店
 
 ## 欧州
 

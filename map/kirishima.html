@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霧島 の食べ歩き地図</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root { color-scheme: light; --ink:#16150f; --ink2:#52514e; --line:#dcdbd4; --bg:#fcfcfb; --acc:#8a2b16; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--acc)}
+  .bar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .bar h1{font-size:15px;margin:0;font-weight:600}
+  .bar .n{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+  .bar nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;color:inherit}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);background:#fff}
+  /* `touch-action:manipulation` ＝ **ダブルタップでページが拡大するのを止める**。
+     付けないと、2回目のタップがブラウザの拡大に食われて絞り込みが働かない端末がある。 */
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;
+        border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation}
+  .chip[aria-pressed="false"]{opacity:.35}
+  .chip b{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sw{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  .vleg{margin:0;padding:5px 12px;font-size:12px;color:#52514e;display:flex;flex-wrap:wrap;gap:3px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .vleg b{font-weight:600;margin-left:2px}
+  #map,#list{position:absolute;inset:0}
+  #list{overflow:auto;display:none;background:var(--bg)}
+  .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+       box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.35);font-size:14px}
+  .leaflet-popup-content{margin:10px 12px;width:250px!important}
+  .pop h3{margin:0 0 2px;font-size:15px}
+  .pop .cat{font-size:12px;color:var(--ink2);margin:0 0 6px}
+  .pop .dish{margin:0 0 8px}
+  .pop figure{margin:0}
+  .pop .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .pop img{width:100%;height:132px;object-fit:cover;border-radius:8px;display:block;background:#eee}
+  .pop figcaption{font-size:11px;color:var(--ink2);margin-top:2px}
+  .pop .links{margin:0}
+  .pop .links a{margin-right:10px;font-size:12px}
+  .lhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;z-index:2}
+  .lhead input{font:inherit;width:100%;max-width:420px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .toc{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px}
+  .toc a{color:var(--ink2);text-decoration:none;white-space:nowrap}
+  .toc a:hover{text-decoration:underline}
+  .toc b{font-weight:400;color:#8b8a85;font-variant-numeric:tabular-nums}
+  .grp{padding:0 12px}
+  .grp h2{font-size:13px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line);
+          display:flex;align-items:center;gap:6px;scroll-margin-top:64px}
+  .grp h2 b{font-weight:400;color:var(--ink2);font-size:12px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}
+  td.nm{font-weight:600;white-space:nowrap}
+  td.ac{white-space:nowrap;text-align:right}
+  td.ac a,td.ac button{font-size:12px;margin-left:8px}
+  .empty{padding:24px 12px;color:var(--ink2)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+  .wrap h2{font-size:15px;margin:26px 0 2px;padding-top:12px;border-top:2px solid var(--line);scroll-margin-top:56px}
+  .wrap h3{font-size:13px;color:var(--ink2);margin:14px 0 2px;font-weight:600}
+  .lead{color:var(--ink2);margin:6px 0 0}
+  .foot{color:var(--ink2);font-size:12px;margin-top:32px}
+  ul.cities{list-style:none;margin:2px 0 0;padding:0}
+  ul.cities li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line)}
+  ul.cities .cn{font-weight:600;min-width:9em}
+  ul.cities .cc{color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;min-width:5em}
+  ul.cities .cl{margin-left:auto;white-space:nowrap;font-size:12px}
+  ul.cities .cl a{margin-left:10px}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+  .bar{align-items:center}
+@media screen and (max-width:640px){
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html:not(.vm-pc) .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html:not(.vm-pc) .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:not(.vm-pc) .bar .n{margin-left:4px}
+  html:not(.vm-pc) .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html:not(.vm-pc) .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:not(.vm-pc) .chip{flex:0 0 auto}
+  html:not(.vm-pc) .leaflet-popup-content{width:min(74vw,250px)!important}
+  html:not(.vm-pc) .pop img{height:104px}
+  html:not(.vm-pc) .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html:not(.vm-pc) .grp table,html:not(.vm-pc) .grp tbody,html:not(.vm-pc) .grp tr,html:not(.vm-pc) .grp td{display:block;width:auto}
+  html:not(.vm-pc) .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html:not(.vm-pc) .grp td{border:0;padding:2px 0}
+  html:not(.vm-pc) .grp td.nm{white-space:normal;font-size:14px}
+  html:not(.vm-pc) .grp td.ac{text-align:left;margin-top:4px}
+  html:not(.vm-pc) .grp td.ac a,html:not(.vm-pc) .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html:not(.vm-pc) ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html:not(.vm-pc) ul.cities .cn{min-width:0}
+  html:not(.vm-pc) ul.cities .cl{margin-left:auto}
+  html:not(.vm-pc) .wrap{padding:12px 12px 40px}
+
+}
+@media screen{
+
+  /* --- スマホ（画面幅 640px 以下、または「スマホ表示」に固定したとき） --------------
+     狙いは3つ。①ヘッダと絞り込みが画面を食いすぎないようにする
+     （実測＝390x844 の端末でヘッダ105px＋チップ134px＝239px＝画面の28%を占めていた）
+     ②吹き出しの決め打ちの幅 250px を画面幅に追従させる
+     ③一覧の4列の表を、1店1枚のカードに積み替える（列が窮屈で、指でも押しにくいため） */
+  html.vm-phone .bar{padding:6px 10px;gap:6px;flex-wrap:nowrap}
+  /* ☰ と見出しと（地図/一覧）を**1行に収める**。2026-09-19 の版は
+     `h1{width:100%}` + `nav{width:100%}` で3行になり、ヘッダだけで画面の2割を食っていた
+     （390x844 の実測）。見出しは足りなければ省略記号で詰める。 */
+  html.vm-phone .bar h1{font-size:14px;width:auto;flex:1 1 auto;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.vm-phone .bar .n{margin-left:4px}
+  html.vm-phone .bar nav{margin-left:auto;width:auto;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+  html.vm-phone .chips{padding:6px 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.vm-phone .chip{flex:0 0 auto}
+  html.vm-phone .leaflet-popup-content{width:min(74vw,250px)!important}
+  html.vm-phone .pop img{height:104px}
+  html.vm-phone .lhead input{max-width:none}
+
+  /* 表 → カード。td を横に並べるのをやめ、1行ぶんを1枚の箱にする。 */
+  html.vm-phone .grp table,html.vm-phone .grp tbody,html.vm-phone .grp tr,html.vm-phone .grp td{display:block;width:auto}
+  html.vm-phone .grp tr{border:1px solid var(--line);border-radius:10px;background:#fff;
+             padding:8px 10px;margin:0 0 8px}
+  html.vm-phone .grp td{border:0;padding:2px 0}
+  html.vm-phone .grp td.nm{white-space:normal;font-size:14px}
+  html.vm-phone .grp td.ac{text-align:left;margin-top:4px}
+  html.vm-phone .grp td.ac a,html.vm-phone .grp td.ac button{margin:0 12px 0 0}
+
+  /* 都市一覧は、都市名・店数・リンクが折り返せるように積む。 */
+  html.vm-phone ul.cities li{flex-wrap:wrap;gap:2px 10px}
+  html.vm-phone ul.cities .cn{min-width:0}
+  html.vm-phone ul.cities .cl{margin-left:auto}
+  html.vm-phone .wrap{padding:12px 12px 40px}
+
+}
+</style>
+<body style="display:flex;flex-direction:column">
+<header class="bar">
+  <button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button>
+  <h1>霧島 の食べ歩き地図<span class="n">45店</span></h1>
+  <nav>
+    <button id="b-map" class="on">地図</button>
+    <button id="b-list">一覧</button>
+  </nav>
+</header>
+<div class="snavm" role="dialog" aria-label="霧島 の地図 メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">霧島 の地図 メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この都市</div><a href="../japan/kagoshima/kirishima.html"><span class="sn-e">📄</span>霧島のガイド記事</a><div class="sn-s">ほかの都市</div><a href="index.html"><span class="sn-e">📖</span>都市の一覧（123都市）</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<div class="chips" id="chips"></div>
+<p id="vleg" class="vleg"></p>
+<main>
+  <div id="map"></div>
+  <div id="list"></div>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script>
+const COLOR={"麺類": "#2a78d6", "和食": "#eb6834", "洋食・アジア": "#1baf7a", "カフェ・酒場": "#4a3aa7"}, CAT={"麺類": ["麺類"], "郷土料理": ["和食"], "和食": ["和食"], "寿司・海鮮": ["和食"], "ご当地名物": ["和食"], "洋食・各国料理": ["洋食・アジア"], "アジア・エスニック": ["洋食・アジア"], "カフェ・パン・スイーツ": ["カフェ・酒場"], "居酒屋・焼肉": ["カフェ・酒場"], "ビール・バー": ["カフェ・酒場"], "屋台・食べ歩き": ["カフェ・酒場"], "市場・食材店": ["カフェ・酒場"]}, VENUE={"レストラン": "🍴", "カフェ": "☕", "バー・居酒屋・パブ": "🍺", "食材の店": "🥩", "ベーカリー・パティスリー": "🥐", "食べ歩き": "🍢"}, DATA=[{"i": 0, "n": "海船ぶた丸 国分店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.73984, "lng": 130.766006, "d": "豚肉6種盛り合わせ（鹿児島県産豚の部位を6種そろえた焼肉の盛り合わせ）／黒豚キムチ鉄板（卵入り）（黒豚とキムチを鉄板で焼き、卵を落としたもの）／豚足焼き（豚足を焼いたもの）", "a": "鹿児島県霧島市国分中央3丁目7-22 1F", "m": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E8%88%B9%E3%81%B6%E3%81%9F%E4%B8%B8%20%E5%9B%BD%E5%88%86%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE7-22%201F", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-butamaru-kokubu", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-butamaru-kokubu.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-niku-butamaru-kokubu_exterior.jpg"}, {"i": 1, "n": "炭火もも焼き炎摩", "c": ["居酒屋・焼肉"], "v": "食べ歩き", "lat": 31.736917, "lng": 130.765747, "d": "骨付き（鶏のもも肉を骨付きのまま炭火で焼く）／ばらし（骨を外して食べやすくしたもも焼き。味は4種）／たたき（2〜3人前の鶏のたたき）", "a": "鹿児島県霧島市国分中央3丁目25-3", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E3%82%82%E3%82%82%E7%84%BC%E3%81%8D%E7%82%8E%E6%91%A9%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE25-3", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-enma", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-enma.jpg", "ext": ""}, {"i": 2, "n": "炭火焼肉×牡蠣・海鮮食べ放題 牡蠣よし", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.737158, "lng": 130.764923, "d": "名物！ねぎ牛タン（刻んだねぎをのせた牛タン）／霜降り和牛カルビ（霜降りのカルビ）／牡蠣のガンガン焼き（産地直送の牡蠣を缶ごと蒸し焼きにする食べ放題）", "a": "鹿児島県霧島市国分中央3-29-6 とどろきビル2F", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%E8%82%89%C3%97%E7%89%A1%E8%A0%A3%E3%83%BB%E6%B5%B7%E9%AE%AE%E9%A3%9F%E3%81%B9%E6%94%BE%E9%A1%8C%20%E7%89%A1%E8%A0%A3%E3%82%88%E3%81%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3-29-6%20%E3%81%A8%E3%81%A9%E3%82%8D%E3%81%8D%E3%83%93%E3%83%AB2F", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-kakiyoshi", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-kakiyoshi.jpg", "ext": ""}, {"i": 3, "n": "地鶏炭火焼 古里庵 霧島店", "c": ["居酒屋・焼肉"], "v": "食材の店", "lat": 31.8726133, "lng": 130.8715264, "d": "地鶏のもも焼き（卓上の七輪で炭火焼きにする）／鳥刺し（鹿児島で日常的に食べられる鶏の刺身）／黒豚のほう葉焼き（朴葉の上で黒豚と味噌を焼く）", "a": "鹿児島県霧島市霧島田口字霧島山2594-63", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9C%B0%E9%B6%8F%E7%82%AD%E7%81%AB%E7%84%BC%20%E5%8F%A4%E9%87%8C%E5%BA%B5%20%E9%9C%A7%E5%B3%B6%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E7%94%B0%E5%8F%A3%E5%AD%97%E9%9C%A7%E5%B3%B6%E5%B1%B12594-63", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-korian-kirishima", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-korian-kirishima.jpg", "ext": ""}, {"i": 4, "n": "肉の名門 黒毛和牛焼肉 黒桜", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.737783, "lng": 130.766449, "d": "炙り和牛ユッケ（表面を炙った和牛のユッケ。卵黄をのせる）／黒桜 厳選5種盛り 2人前（赤身と霜降りを組み合わせた盛り合わせ）／シャトーブリアン 100g（ヒレの中心部位）", "a": "鹿児島県霧島市国分中央3丁目24-3 21ビル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E8%82%89%E3%81%AE%E5%90%8D%E9%96%80%20%E9%BB%92%E6%AF%9B%E5%92%8C%E7%89%9B%E7%84%BC%E8%82%89%20%E9%BB%92%E6%A1%9C%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE24-3%2021%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-kurozakura", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-kurozakura.jpg", "ext": ""}, {"i": 5, "n": "炭火焼肉 楠風", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.666473, "lng": 130.849365, "d": "黒毛和牛特選盛合せ（要予約。希少部位を含む盛り合わせ）／厚切りタン塩（厚く切った牛タンの塩焼き）／特選ロースの焼きすき（ロースを割下で焼いて卵につける品）", "a": "鹿児島県霧島市福山町福山5343", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%E8%82%89%20%E6%A5%A0%E9%A2%A8%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%A6%8F%E5%B1%B1%E7%94%BA%E7%A6%8F%E5%B1%B15343", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-nanpu", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-nanpu.jpg", "ext": ""}, {"i": 6, "n": "かごしま焼肉ホルモンすだく 霧島本店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.738325, "lng": 130.761215, "d": "厳選黒毛和牛上カルビ（創業以来の看板。1人前約80g）／名物藁焼きカルビ（藁で香りをつけて焼き上げるカルビ）／赤身肉寿司（かごしま黒牛の赤身を県産米の寿司飯にのせた一貫）", "a": "鹿児島県霧島市国分中央3丁目38番25号", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%94%E3%81%97%E3%81%BE%E7%84%BC%E8%82%89%E3%83%9B%E3%83%AB%E3%83%A2%E3%83%B3%E3%81%99%E3%81%A0%E3%81%8F%20%E9%9C%A7%E5%B3%B6%E6%9C%AC%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE38%E7%95%AA25%E5%8F%B7", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-sudaku-kirishima", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-sudaku-kirishima.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-niku-sudaku-kirishima_exterior.jpg"}, {"i": 7, "n": "溶岩焼 鳥金", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.738691, "lng": 130.748917, "d": "鳥金七種盛り（鶏の部位を七種そろえた盛り合わせ）／地鶏刺し（鹿児島の鳥刺し）／鳥金の塩唐揚げ（塩味の鶏の唐揚げ）", "a": "鹿児島県霧島市国分野口北4-5", "m": "https://www.google.com/maps/search/?api=1&query=%E6%BA%B6%E5%B2%A9%E7%84%BC%20%E9%B3%A5%E9%87%91%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E9%87%8E%E5%8F%A3%E5%8C%974-5", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-torikin", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-torikin.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-niku-torikin_exterior.jpg"}, {"i": 8, "n": "焼肉厨房 わきもと", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.89209, "lng": 130.822113, "d": "黒豚しゃぶしゃぶ（霧島黒豚のロースかバラを180g。うどんか出汁茶漬けで締める）／尾崎牛焼肉 特選セット（宮崎の尾崎牛の塩タン・特選カルビ・特選ロース）／石焼き黒豚ひつまぶし（黒豚を石焼きの器で出すご飯もの）", "a": "鹿児島県霧島市牧園町高千穂3885-73", "m": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E5%8E%A8%E6%88%BF%20%E3%82%8F%E3%81%8D%E3%82%82%E3%81%A8%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%89%A7%E5%9C%92%E7%94%BA%E9%AB%98%E5%8D%83%E7%A9%823885-73", "u": "../japan/kagoshima/kirishima.html#c-kirishima-niku-wakimoto", "food": "../japan/kagoshima/img/kirishima/kirishima-niku-wakimoto.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-niku-wakimoto_exterior.jpg"}, {"i": 9, "n": "お魚パーラー CENTRO", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 31.737391, "lng": 130.76593, "d": "刺身の原価盛り（その日に入った魚をまとめて盛る刺身の盛り合わせ）／名物シラスぶっかけペペロンチーノ（にんにくと唐辛子のオイルパスタにシラスを山盛りにする）／カキとホタテのMIXアヒージョ（牡蠣とホタテをスキレットで煮込む）", "a": "鹿児島県霧島市国分中央3丁目24-26", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E9%AD%9A%E3%83%91%E3%83%BC%E3%83%A9%E3%83%BC%20CENTRO%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE24-26", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-centro", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-centro.jpg", "ext": ""}, {"i": 10, "n": "道の駅霧島 ほっと霧島館", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 31.8632932, "lng": 130.8512298, "d": "西郷どん御膳（霧島黒豚の軟骨みそ煮込・自家製のさつま揚げ・霧島豆腐の揚げ出し・鰻小椀・薩摩汁・小鉢・山川漬・手づくり羊羹。1日10食限定）／黒豚しゃぶ鍋定食（黒豚しゃぶしゃぶに薩摩揚・小鉢・酢の物・味噌汁が付く）／自家製さつま揚げ（単品600円。店で作る鹿児島のさつま揚げ）", "a": "鹿児島県霧島市霧島田口2583-22", "m": "https://www.google.com/maps/search/?api=1&query=%E9%81%93%E3%81%AE%E9%A7%85%E9%9C%A7%E5%B3%B6%20%E3%81%BB%E3%81%A3%E3%81%A8%E9%9C%A7%E5%B3%B6%E9%A4%A8%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E7%94%B0%E5%8F%A32583-22", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-hotto-kirishimakan", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-hotto-kirishimakan.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-hotto-kirishimakan_exterior.jpg"}, {"i": 11, "n": "妙見石原荘 食菜石蔵", "c": ["和食"], "v": "レストラン", "lat": 31.8143183, "lng": 130.7565465, "d": "ランチ懐石（鹿児島の旬の素材を春夏秋冬で替える昼の懐石。温泉の入浴料込みで12,000円）／本懐石（22,000円からの上の献立）／御祝膳（婚礼・結納・各種の祝いのための膳。30,000円）", "a": "鹿児島県霧島市隼人町嘉例川4376", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A6%99%E8%A6%8B%E7%9F%B3%E5%8E%9F%E8%8D%98%20%E9%A3%9F%E8%8F%9C%E7%9F%B3%E8%94%B5%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9A%BC%E4%BA%BA%E7%94%BA%E5%98%89%E4%BE%8B%E5%B7%9D4376", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-ishikura", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-ishikura.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-ishikura_exterior.jpg"}, {"i": 12, "n": "黒酢の郷 桷志田", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 31.6484832, "lng": 130.8227233, "d": "黒酢ランチコース（食前酢・前菜・サラダ・小鉢・スープ・黒酢スイーツが付き、黒豚の黒酢酢豚や黒酢海老チリソースなどからメインを選ぶ）／黒豚の黒酢酢豚（長期熟成黒酢を使い、鹿児島県産黒豚を中華料理「天外天」中川優氏直伝のレシピで仕上げる）／祝い膳・法事膳「錦」（食前酢・オードブル・小鉢・魚料理・肉料理・サラダ・ご飯・スープ・デザート・コーヒー）", "a": "鹿児島県霧島市福山町福山字大田311-2", "m": "https://www.google.com/maps/search/?api=1&query=%E9%BB%92%E9%85%A2%E3%81%AE%E9%83%B7%20%E6%A1%B7%E5%BF%97%E7%94%B0%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%A6%8F%E5%B1%B1%E7%94%BA%E7%A6%8F%E5%B1%B1%E5%AD%97%E5%A4%A7%E7%94%B0311-2", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-kakuida", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-kakuida.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-kakuida_exterior.jpg"}, {"i": 13, "n": "和創 こころ", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 31.732843, "lng": 130.762314, "d": "刺し盛（職人が仕入れた旬の鮮魚を盛り合わせる。1人前3種盛から）／鱚（きす）の天ぷら・トマトとアボカド天（野菜と魚を揚げ分ける天ぷら）／なんこつ（豚の軟骨を時間をかけて炊き上げた煮込み）", "a": "鹿児島県霧島市国分福島3-1-33", "m": "https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E5%89%B5%20%E3%81%93%E3%81%93%E3%82%8D%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E7%A6%8F%E5%B3%B63-1-33", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-kokoro", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-kokoro.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-kokoro_exterior.jpg"}, {"i": 14, "n": "薩摩の味処 喰宴", "c": ["寿司・海鮮"], "v": "レストラン", "lat": 31.745434, "lng": 130.763641, "d": "黒豚しゃぶしゃぶ（鹿児島県産黒豚を出汁にくぐらせる。一人前から注文できる）／鶏刺し（さつま鶏の刺身。4種盛と2種盛がある）／鮮魚盛り（錦江湾ほかの地魚の盛り合わせ）", "a": "鹿児島県霧島市国分府中町34-20-4", "m": "https://www.google.com/maps/search/?api=1&query=%E8%96%A9%E6%91%A9%E3%81%AE%E5%91%B3%E5%87%A6%20%E5%96%B0%E5%AE%B4%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E5%BA%9C%E4%B8%AD%E7%94%BA34-20-4", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-kuuen", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-kuuen.jpg", "ext": ""}, {"i": 15, "n": "寿し お食事 大鳥居", "c": ["郷土料理", "寿司・海鮮", "和食"], "v": "レストラン", "lat": 31.8536459, "lng": 130.8696548, "d": "郷土寿し「霧島たべた」（黒豚・鹿肉・地鶏・きびなご・地たこ・豆腐・もろみ・緑茶いなり・地玉子焼き・こんにゃくを握った10種の寿司。季節で種が替わる）／郷土ランチ（郷土にぎり7品に茶碗蒸し・サラダ・汁が付く昼の膳）／黒豚かつ定食（霧島産の純粋黒豚のかつに茶碗蒸し・酢の物・味噌汁が付く）", "a": "鹿児島県霧島市霧島田口2459-95", "m": "https://www.google.com/maps/search/?api=1&query=%E5%AF%BF%E3%81%97%20%E3%81%8A%E9%A3%9F%E4%BA%8B%20%E5%A4%A7%E9%B3%A5%E5%B1%85%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E7%94%B0%E5%8F%A32459-95", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-otorii", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-otorii.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-otorii_exterior.jpg"}, {"i": 16, "n": "黒酢ガーデン壺畑 SHOP＆RESTAURANT", "c": ["和食"], "v": "レストラン", "lat": 31.679756, "lng": 130.8181, "d": "「壺畑」ランチ くろず酢豚（食前酢と前菜から始まる、黒酢餡をからめた鹿児島うんまか豚のコース仕立てランチ）／酸辣湯麺（鹿児島県産若鶏の丸鶏から炊いたスープに黒酢の酸味と辛味を合わせた麺）／黒酢ソフトクリーム（ショップのテイクアウト。黒酢を使ったヨーグルトのような味わい）", "a": "鹿児島県霧島市福山町福山3075", "m": "https://www.google.com/maps/search/?api=1&query=%E9%BB%92%E9%85%A2%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E5%A3%BA%E7%95%91%20SHOP%EF%BC%86RESTAURANT%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%A6%8F%E5%B1%B1%E7%94%BA%E7%A6%8F%E5%B1%B13075", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-tsubobatake", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-tsubobatake.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-tsubobatake_exterior.jpg"}, {"i": 17, "n": "四季の宴 和くうかん", "c": ["寿司・海鮮", "和食"], "v": "レストラン", "lat": 31.737066, "lng": 130.75439, "d": "御膳（花月膳・華膳・風月膳・彩膳・遊食膳。ご飯を海鮮ご飯・まぐろご飯・いくらご飯に替えられる）／刺身膳（市場や地元の漁師から仕入れた魚を造りで出す昼の膳）／おせち会席（1月1日だけの特別営業で出す重。数の子・黒豆・伊勢海老黄金焼き・煮あわび、鯛の薄造り、薩摩雑煮など）", "a": "鹿児島県霧島市国分野口東1101", "m": "https://www.google.com/maps/search/?api=1&query=%E5%9B%9B%E5%AD%A3%E3%81%AE%E5%AE%B4%20%E5%92%8C%E3%81%8F%E3%81%86%E3%81%8B%E3%82%93%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E9%87%8E%E5%8F%A3%E6%9D%B11101", "u": "../japan/kagoshima/kirishima.html#c-kirishima-washoku-wakuukan", "food": "../japan/kagoshima/img/kirishima/kirishima-washoku-wakuukan.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-washoku-wakuukan_exterior.jpg"}, {"i": 18, "n": "原始焼 漁り火", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.738352, "lng": 130.767014, "d": "鮎の原始焼き（串に刺して炉のまわりに立て、炭火でじっくり焼く）／大海老の原始焼き／岩牡蠣（生・焼・蒸の3通りから選ぶ）", "a": "鹿児島県霧島市国分中央3丁目9-10 エコービル1階", "m": "https://www.google.com/maps/search/?api=1&query=%E5%8E%9F%E5%A7%8B%E7%84%BC%20%E6%BC%81%E3%82%8A%E7%81%AB%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE9-10%20%E3%82%A8%E3%82%B3%E3%83%BC%E3%83%93%E3%83%AB1%E9%9A%8E", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-isaribi", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-isaribi.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-isaribi_exterior.jpg"}, {"i": 19, "n": "彌榮 IYASAKA", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.737181, "lng": 130.765091, "d": "「ガチ」な麻婆豆腐（1,300円・税込。小は1,000円。専用の卵ネギ炒飯800円にのせて食べる）／白切鶏（ばいじえじー。茹でた骨付き鶏にネギ生姜ソースを絡める広東料理。1,400円・税込）／ねぎ豚の炙り 北京ダック風（1,600円・税込）", "a": "鹿児島県霧島市国分中央3-28-17", "m": "https://www.google.com/maps/search/?api=1&query=%E5%BD%8C%E6%A6%AE%20IYASAKA%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3-28-17", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-iyasaka", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-iyasaka.jpg", "ext": ""}, {"i": 20, "n": "炭火焼居酒屋 霧家", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.740517, "lng": 130.767181, "d": "コロコロ焼き（鶏のモモとハネを一口大に切り分けて炭火で焼いたもの）／鶏のお刺身盛り（部位違いの鶏刺しの盛り合わせ。炭火タタキもある）／大エビの炭火焼（海鮮も炭火で出す）", "a": "鹿児島県霧島市国分中央3丁目6-7", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%81%AB%E7%84%BC%E5%B1%85%E9%85%92%E5%B1%8B%20%E9%9C%A7%E5%AE%B6%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE6-7", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-kiriya", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kiriya.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kiriya_exterior.jpg"}, {"i": 21, "n": "炭焼き炉端きりぜん", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.844576, "lng": 130.756912, "d": "伊勢海老の炭火焼き（活きた伊勢海老を丸ごと炭火で焼く。各セットに組み込まれる）／厳選肉と旬野菜の炉端焼き盛り合わせ／地鶏の炭火焼き（炭火の遠赤外線で焼く）", "a": "鹿児島県霧島市牧園町宿窪田1954", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E7%84%BC%E3%81%8D%E7%82%89%E7%AB%AF%E3%81%8D%E3%82%8A%E3%81%9C%E3%82%93%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%89%A7%E5%9C%92%E7%94%BA%E5%AE%BF%E7%AA%AA%E7%94%B01954", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-kirizen", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kirizen.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kirizen_exterior.jpg"}, {"i": 22, "n": "IZAKAYA 熊七", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.737986, "lng": 130.751465, "d": "溶岩焼3点盛（桜島の溶岩プレートで焼く3種の盛り合わせ）／薩摩地鶏の刺身（860円・税込）／黒豚しゃぶしゃぶ（1,300円・税込）", "a": "鹿児島県霧島市国分野口町3-32", "m": "https://www.google.com/maps/search/?api=1&query=IZAKAYA%20%E7%86%8A%E4%B8%83%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E9%87%8E%E5%8F%A3%E7%94%BA3-32", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-kumashichi", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kumashichi.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kumashichi_exterior.jpg"}, {"i": 23, "n": "串揚げ 侍", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.73947, "lng": 130.766602, "d": "串揚げ各種（海老180円・キス180円・豚ヒレ170円・カマンベール250円 ほか、1本80～400円・税込）／キャベツお通し食べ放題（300円・税込）／かつおのたたき（880円・税込）", "a": "鹿児島県霧島市国分中央3-10-22 中村タクシービル2階", "m": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B2%E6%8F%9A%E3%81%92%20%E4%BE%8D%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3-10-22%20%E4%B8%AD%E6%9D%91%E3%82%BF%E3%82%AF%E3%82%B7%E3%83%BC%E3%83%93%E3%83%AB2%E9%9A%8E", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-kushiage-samurai", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-kushiage-samurai.jpg", "ext": ""}, {"i": 24, "n": "炭膳つらぬき", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.739479, "lng": 130.764694, "d": "串焼き各種（皮・はつ・せせりの定番から黒豚あご肉・黒豚タンまで。209円・税込～）／野菜巻き各種（黒豚で生野菜を巻いて炭火で焼く。242円・税込～）／黒毛和牛もつ鍋（1,510円・税込）", "a": "鹿児島県霧島市国分中央3-806-5", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%AD%E8%86%B3%E3%81%A4%E3%82%89%E3%81%AC%E3%81%8D%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3-806-5", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-sumizen-tsuranuki", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-sumizen-tsuranuki.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-sumizen-tsuranuki_exterior.jpg"}, {"i": 25, "n": "おでんと炉端原始焼きの居酒屋 笑い笑い 姶良", "c": ["居酒屋・焼肉"], "v": "バー・居酒屋・パブ", "lat": 31.727442, "lng": 130.628723, "d": "おでん各種（店主の特製出汁で炊く。大根・玉子・じゃがいもが各200円・税込、なんこつ250円・税込）／炉端の原始焼き（さけの一夜干し550円、いわし焼き650円、大エビ焼き1,480円。いずれも税込）／地鶏のわら炙りタタキ（980円・税込）", "a": "鹿児島県姶良市宮島町27-4", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E3%81%A7%E3%82%93%E3%81%A8%E7%82%89%E7%AB%AF%E5%8E%9F%E5%A7%8B%E7%84%BC%E3%81%8D%E3%81%AE%E5%B1%85%E9%85%92%E5%B1%8B%20%E7%AC%91%E3%81%84%E7%AC%91%E3%81%84%20%E5%A7%B6%E8%89%AF%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E5%A7%B6%E8%89%AF%E5%B8%82%E5%AE%AE%E5%B3%B6%E7%94%BA27-4", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-waraiwarai-aira", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-waraiwarai-aira.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-waraiwarai-aira_exterior.jpg"}, {"i": 26, "n": "大衆酒場 やがて商店", "c": ["居酒屋・焼肉"], "v": "レストラン", "lat": 31.73984, "lng": 130.766006, "d": "やがての刺身盛り（500円・税込）／鶏刺し・鶏のハツ刺し・鶏のレバ刺し（各400～420円・税込）／串天ぷら5本盛り合わせ（1日20セット限定・500円・税込）", "a": "鹿児島県霧島市国分中央3-7-24 1F", "m": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E8%A1%86%E9%85%92%E5%A0%B4%20%E3%82%84%E3%81%8C%E3%81%A6%E5%95%86%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3-7-24%201F", "u": "../japan/kagoshima/kirishima.html#c-kirishima-izakaya-yagate-shoten", "food": "../japan/kagoshima/img/kirishima/kirishima-izakaya-yagate-shoten.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-izakaya-yagate-shoten_exterior.jpg"}, {"i": 27, "n": "竹川峡", "c": ["麺類"], "v": "レストラン", "lat": 31.8638255, "lng": 130.6407057, "d": "回るそうめん流し（テーブルの上で回転する器でそうめんを食べる鹿児島の形式）／そうめんB定食（そうめん、鯉のあらい、ニジマスの塩焼き、おにぎり、鯉こく、香の物）／合鴨そば（霧島産そば粉の手打ちそばに合鴨。10月〜4月の季節限定）", "a": "鹿児島県霧島市溝辺町竹子1427-1", "m": "https://www.google.com/maps/search/?api=1&query=%E7%AB%B9%E5%B7%9D%E5%B3%A1%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E6%BA%9D%E8%BE%BA%E7%94%BA%E7%AB%B9%E5%AD%901427-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-chikusenkyo", "food": "../japan/kagoshima/img/kirishima/kirishima-men-chikusenkyo.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-men-chikusenkyo_exterior.jpg"}, {"i": 28, "n": "ラーメン一本槍", "c": ["麺類"], "v": "レストラン", "lat": 31.813665, "lng": 130.822271, "d": "なんこつラーメン（豚のあばらのなんこつを甘辛いタレで長時間煮込んでのせる）／ラーメン（豚骨ベースのあっさりめのスープに縮れ麺）／手作り餃子", "a": "鹿児島県霧島市霧島大窪177-1", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E4%B8%80%E6%9C%AC%E6%A7%8D%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E5%A4%A7%E7%AA%AA177-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-ipponyari", "food": "../japan/kagoshima/img/kirishima/kirishima-men-ipponyari.jpg", "ext": ""}, {"i": 29, "n": "霧島神宮前茶屋", "c": ["麺類"], "v": "レストラン", "lat": 31.8548486, "lng": 130.8713486, "d": "山かけ山菜そば（とろろと山菜をのせたそば。780円）／そば定食（きりなび掲載写真の定食。900円）／チャンポン（野菜をたっぷり入れたもの）", "a": "鹿児島県霧島市霧島田口2454", "m": "https://www.google.com/maps/search/?api=1&query=%E9%9C%A7%E5%B3%B6%E7%A5%9E%E5%AE%AE%E5%89%8D%E8%8C%B6%E5%B1%8B%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E7%94%B0%E5%8F%A32454", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-jingumae-chaya", "food": "../japan/kagoshima/img/kirishima/kirishima-men-jingumae-chaya.jpg", "ext": ""}, {"i": 30, "n": "お食事処 神宮亭", "c": ["麺類"], "v": "レストラン", "lat": 31.8546007, "lng": 130.8694928, "d": "霧島そば定食（霧島の名水と枕崎産のカツオ節のダシで食べるそばの定食。840円）／そば（単品）／うどん", "a": "鹿児島県霧島市霧島田口2458", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%8A%E9%A3%9F%E4%BA%8B%E5%87%A6%20%E7%A5%9E%E5%AE%AE%E4%BA%AD%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9C%A7%E5%B3%B6%E7%94%B0%E5%8F%A32458", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-jingutei", "food": "../japan/kagoshima/img/kirishima/kirishima-men-jingutei.jpg", "ext": ""}, {"i": 31, "n": "まるおか桜苑", "c": ["麺類"], "v": "レストラン", "lat": 31.892651, "lng": 130.676178, "d": "丸岡びっくりそば（純手打ちのそばに大きなエビの天ぷら）／とんこつラーメン（2026年9月開始。毎週水曜・木曜のみ1日10食限定、麺1.5玉にチャーシュー・タマゴ・野菜）／サラダそば（季節限定）", "a": "鹿児島県霧島市横川町上ノ3201", "m": "https://www.google.com/maps/search/?api=1&query=%E3%81%BE%E3%82%8B%E3%81%8A%E3%81%8B%E6%A1%9C%E8%8B%91%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E6%A8%AA%E5%B7%9D%E7%94%BA%E4%B8%8A%E3%83%8E3201", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-maruoka-sakuraen", "food": "../japan/kagoshima/img/kirishima/kirishima-men-maruoka-sakuraen.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-men-maruoka-sakuraen_exterior.jpg"}, {"i": 32, "n": "鹿児島ラーメン みよし家 本店", "c": ["麺類"], "v": "レストラン", "lat": 31.671064, "lng": 130.848251, "d": "ラーメン（豚骨スープに自家製チャーシュー・きくらげ・もやし・ねぎ）／黒豚豚骨ラーメン（黒豚を使った濃いめの一杯）／自家製餃子（単品400円）", "a": "鹿児島県霧島市福山町福山4707", "m": "https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E3%81%BF%E3%82%88%E3%81%97%E5%AE%B6%20%E6%9C%AC%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%A6%8F%E5%B1%B1%E7%94%BA%E7%A6%8F%E5%B1%B14707", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-miyoshiya-honten", "food": "../japan/kagoshima/img/kirishima/kirishima-men-miyoshiya-honten.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-men-miyoshiya-honten_exterior.jpg"}, {"i": 33, "n": "炙りいりこ出汁 さん吉うどん", "c": ["麺類"], "v": "レストラン", "lat": 31.723677, "lng": 131.010162, "d": "肉うどん（牛すじ肉を使い、口の中でほろほろほどける。店の一番人気）／野菜天ぷらうどん（季節で中身が変わる天ぷら）／肉ごぼう天うどん（牛肉とごぼう天をのせたもの。780円）", "a": "鹿児島県曽於市財部町下財部1556-2", "m": "https://www.google.com/maps/search/?api=1&query=%E7%82%99%E3%82%8A%E3%81%84%E3%82%8A%E3%81%93%E5%87%BA%E6%B1%81%20%E3%81%95%E3%82%93%E5%90%89%E3%81%86%E3%81%A9%E3%82%93%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E6%9B%BD%E6%96%BC%E5%B8%82%E8%B2%A1%E9%83%A8%E7%94%BA%E4%B8%8B%E8%B2%A1%E9%83%A81556-2", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-sankichi-udon", "food": "../japan/kagoshima/img/kirishima/kirishima-men-sankichi-udon.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-men-sankichi-udon_exterior.jpg"}, {"i": 34, "n": "らーめん 天天有", "c": ["麺類"], "v": "レストラン", "lat": 31.735855, "lng": 130.666199, "d": "らーめん【中】（豚頭の豚骨スープ、チャーシュー3枚・もやし・ねぎ）／らーめん【大】（中と同じ具で麺が3割増し）／めし（らーめんに合わせる白飯。大・中・小の3サイズ）", "a": "鹿児島県姶良市加治木町本町48", "m": "https://www.google.com/maps/search/?api=1&query=%E3%82%89%E3%83%BC%E3%82%81%E3%82%93%20%E5%A4%A9%E5%A4%A9%E6%9C%89%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E5%A7%B6%E8%89%AF%E5%B8%82%E5%8A%A0%E6%B2%BB%E6%9C%A8%E7%94%BA%E6%9C%AC%E7%94%BA48", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-tentenyuu", "food": "../japan/kagoshima/img/kirishima/kirishima-men-tentenyuu.jpg", "ext": ""}, {"i": 35, "n": "霧島ごはん ゆらり～な", "c": ["麺類"], "v": "レストラン", "lat": 31.8282448, "lng": 130.7485407, "d": "特製スープのちゃんぽん霧島（鹿児島県産の豚骨と鶏ガラ、香味野菜、枕崎産の鰹節と鯖節を合わせた濃厚スープ）／ちゃんぽん「桜島」（自家製の食べるラー油を使った旨辛のちゃんぽん）／ゆらりーな御膳（南州農場の黒豚ときりしま森林どりが両方味わえる御膳）", "a": "鹿児島県霧島市隼人町嘉例川3780-1", "m": "https://www.google.com/maps/search/?api=1&query=%E9%9C%A7%E5%B3%B6%E3%81%94%E3%81%AF%E3%82%93%20%E3%82%86%E3%82%89%E3%82%8A%EF%BD%9E%E3%81%AA%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9A%BC%E4%BA%BA%E7%94%BA%E5%98%89%E4%BE%8B%E5%B7%9D3780-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-men-yurariina", "food": "../japan/kagoshima/img/kirishima/kirishima-men-yurariina.jpg", "ext": ""}, {"i": 36, "n": "bakery hacos 姶良本店", "c": ["カフェ・パン・スイーツ"], "v": "ベーカリー・パティスリー", "lat": 31.717258, "lng": 130.61058, "d": "定番のハードパン（年間を通して並ぶ約60種の中心。ハードパン祭りの対象）／デニッシュ（デニッシュ祭を開くほどの品ぞろえ）／クリスマスのパンと菓子（毎年11月下旬から公式サイトで予約を告知する）", "a": "鹿児島県姶良市永池町28-1", "m": "https://www.google.com/maps/search/?api=1&query=bakery%20hacos%20%E5%A7%B6%E8%89%AF%E6%9C%AC%E5%BA%97%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E5%A7%B6%E8%89%AF%E5%B8%82%E6%B0%B8%E6%B1%A0%E7%94%BA28-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-bakery-hacos", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-bakery-hacos.jpg", "ext": ""}, {"i": 37, "n": "山の麓のレストラン ふれんず", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 31.854284, "lng": 130.754913, "d": "スペシャルワンプレートランチ（小鉢・前菜・魚料理・肉料理・グラタンを一皿に盛り、デザートと飲み物まで付く）／黒毛和牛と黒豚のハンバーグ（鉄板で出す看板の鉄板料理）／ふんわりたまごのオムライス（半熟卵をのせたオムライス）", "a": "鹿児島県霧島市牧園町宿窪田2738-13", "m": "https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E3%81%AE%E9%BA%93%E3%81%AE%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3%20%E3%81%B5%E3%82%8C%E3%82%93%E3%81%9A%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%89%A7%E5%9C%92%E7%94%BA%E5%AE%BF%E7%AA%AA%E7%94%B02738-13", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-friends", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-friends.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-cafe-friends_exterior.jpg"}, {"i": 38, "n": "Patisserie HIMITSUKICHI", "c": ["カフェ・パン・スイーツ"], "v": "レストラン", "lat": 31.770681, "lng": 130.757996, "d": "石窯ロール 黒渦（くろうず／国産竹炭と霧島産の卵で焼いた黒いロールケーキ）／フィにゃんシェ（猫の形のフィナンシェ・全7種）／マカロン（店頭のショーケースに数種類）", "a": "鹿児島県霧島市隼人町姫城3丁目259-1", "m": "https://www.google.com/maps/search/?api=1&query=Patisserie%20HIMITSUKICHI%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E9%9A%BC%E4%BA%BA%E7%94%BA%E5%A7%AB%E5%9F%8E3%E4%B8%81%E7%9B%AE259-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-himitsukichi", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-himitsukichi.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-cafe-himitsukichi_exterior.jpg"}, {"i": 39, "n": "Cafeほっぷっ", "c": ["カフェ・パン・スイーツ"], "v": "食べ歩き", "lat": 31.740147, "lng": 130.76712, "d": "濃厚ティラミス（エスプレッソを含ませたスポンジにマスカルポーネのクリームを重ねた看板の品）／霧島茶ティラミス（霧島産の茶葉を使い、甘みを抑えた和の一品）／瓶詰めティラミス（持ち帰り・冷凍発送もできる瓶入り）", "a": "鹿児島県霧島市国分中央3丁目11-21 国分令和ビル201", "m": "https://www.google.com/maps/search/?api=1&query=Cafe%E3%81%BB%E3%81%A3%E3%81%B7%E3%81%A3%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE11-21%20%E5%9B%BD%E5%88%86%E4%BB%A4%E5%92%8C%E3%83%93%E3%83%AB201", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-hoppu", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-hoppu.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-cafe-hoppu_exterior.jpg"}, {"i": 40, "n": "PANYA.くらぶ", "c": ["カフェ・パン・スイーツ"], "v": "カフェ", "lat": 31.854284, "lng": 130.754913, "d": "角型食パン（1日20本限定の一番人気。予約がすすめられている）／黒糖パン（喜界島の粗糖を使った懐かしい風味。3個入り）／霧島抹茶あんパン（濃厚な抹茶あんを生地で包んだもの）", "a": "鹿児島県霧島市牧園町宿窪田2738-46", "m": "https://www.google.com/maps/search/?api=1&query=PANYA.%E3%81%8F%E3%82%89%E3%81%B6%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E7%89%A7%E5%9C%92%E7%94%BA%E5%AE%BF%E7%AA%AA%E7%94%B02738-46", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-panya-club", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-panya-club.jpg", "ext": ""}, {"i": 41, "n": "バレル・バレー プラハ＆GEN（霧島こうじ蔵GEN）", "c": ["洋食・各国料理"], "v": "レストラン", "lat": 31.797241, "lng": 130.713547, "d": "ハンバーグプレート（自社牧場の麹豚を使い、デミグラスソースをかけた看板の皿）／麹シュークリーム（1日限定55個の麹を使ったシュークリーム）／できたての地ビール（敷地内のビール工場から直送されるチェコ風のピルスナー）", "a": "鹿児島県霧島市溝辺町麓876-15", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%90%E3%83%AC%E3%83%AB%E3%83%BB%E3%83%90%E3%83%AC%E3%83%BC%20%E3%83%97%E3%83%A9%E3%83%8F%EF%BC%86GEN%EF%BC%88%E9%9C%A7%E5%B3%B6%E3%81%93%E3%81%86%E3%81%98%E8%94%B5GEN%EF%BC%89%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E6%BA%9D%E8%BE%BA%E7%94%BA%E9%BA%93876-15", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-praha-gen", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-praha-gen.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-cafe-praha-gen_exterior.jpg"}, {"i": 42, "n": "石窯パン工房 シーゲル", "c": ["カフェ・パン・スイーツ", "洋食・各国料理"], "v": "レストラン", "lat": 31.724531, "lng": 130.627167, "d": "牛肉ゴロゴロカレーパン（温泉水で煮込んだ牛肉と野菜を包み、石窯で焼いたカレーパン）／ふわトロクリームパン（石窯で焼いた生地にとろりとしたクリームを入れたもの）／昔ながらのあんぱん（自家製の粒あんをたっぷり入れた定番）", "a": "鹿児島県姶良市東餅田2346-2", "m": "https://www.google.com/maps/search/?api=1&query=%E7%9F%B3%E7%AA%AF%E3%83%91%E3%83%B3%E5%B7%A5%E6%88%BF%20%E3%82%B7%E3%83%BC%E3%82%B2%E3%83%AB%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E5%A7%B6%E8%89%AF%E5%B8%82%E6%9D%B1%E9%A4%85%E7%94%B02346-2", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-siegel", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-siegel.jpg", "ext": ""}, {"i": 43, "n": "徳重製菓とらや 霧や櫻や", "c": ["カフェ・パン・スイーツ"], "v": "食材の店", "lat": 31.741975, "lng": 130.747051, "d": "創作生かるかん（自然薯のかるかん生地であんを包んだ代表銘菓）／丸十[生]サブレ（しっとりした食感の焼き菓子。霧島茶チョコレート味などがある）／栗黒丸（栗をまるごと使った黒糖の饅頭）", "a": "鹿児島県霧島市国分野口西456-1", "m": "https://www.google.com/maps/search/?api=1&query=%E5%BE%B3%E9%87%8D%E8%A3%BD%E8%8F%93%E3%81%A8%E3%82%89%E3%82%84%20%E9%9C%A7%E3%82%84%E6%AB%BB%E3%82%84%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E9%87%8E%E5%8F%A3%E8%A5%BF456-1", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-toraya-kiriyasakuraya", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-toraya-kiriyasakuraya.jpg", "ext": ""}, {"i": 44, "n": "フルーツ工房Uma果", "c": ["カフェ・パン・スイーツ"], "v": "食材の店", "lat": 31.752739, "lng": 130.764709, "d": "ミックスソフトパフェ（旬の果物をのせ、底にグラノーラを敷いたソフトクリームのパフェ）／Uma果特製カスタードブリュレ（自家製カスタードを表面であぶったクレープ）／フルーツサンド（その日の果物を生クリームで挟んだ持ち帰りの定番）", "a": "鹿児島県霧島市国分新町2丁目409-2", "m": "https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%AB%E3%83%BC%E3%83%84%E5%B7%A5%E6%88%BFUma%E6%9E%9C%20%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C%E9%9C%A7%E5%B3%B6%E5%B8%82%E5%9B%BD%E5%88%86%E6%96%B0%E7%94%BA2%E4%B8%81%E7%9B%AE409-2", "u": "../japan/kagoshima/kirishima.html#c-kirishima-cafe-umaka", "food": "../japan/kagoshima/img/kirishima/kirishima-cafe-umaka.jpg", "ext": "../japan/kagoshima/img/kirishima/kirishima-cafe-umaka_exterior.jpg"}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- カテゴリの絞り込み（既定は全部オン） ---------------------------------
+   1店が複数カテゴリを持つ（例: ご当地名物かつビール・バー）。
+   **どちらのカテゴリで絞っても出る**ように、積ではなく和で判定する。 */
+const CATS=[];
+for(const k in CAT){ if(DATA.some(r=>r.c.includes(k))) CATS.push(k); }
+const on=new Set(CATS);
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(k=>{
+  const n=DATA.filter(r=>r.c.includes(k)).length;
+  return `<button class="chip" data-cat="${esc(k)}" aria-pressed="true" `+
+         `title="1回で切り替え / 2回続けて押すとこのカテゴリだけ">`+
+         `<span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>${esc(k)} <b>${n}</b></button>`;
+}).join('')+'<button class="chip" id="c-all" aria-pressed="true">すべて</button>';
+/* ---- 業態の凡例（ピンの絵文字。2026-09-26 ユーザー指示の6種・強い順） ---- */
+const vleg=document.getElementById('vleg');
+if(vleg) vleg.innerHTML=Object.keys(VENUE).map(v=>`<span>${VENUE[v]} ${esc(v)} <b>${DATA.filter(r=>r.v===v).length}</b></span>`).join('');
+
+/* ---- 地図 ---------------------------------------------------------------- */
+const pts=DATA.filter(r=>r.lat!=null);
+const map=L.map('map',{zoomControl:true}).setView([31.769079,130.770347],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const marks={};
+for(const r of pts){
+  const fam=CAT[r.c[0]]?CAT[r.c[0]][0]:'カフェ・酒場', gly=VENUE[r.v]||'🍴';
+  const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-14],
+    html:`<div class="pin" style="background:${COLOR[fam]}">${gly}</div>`});
+  let h=`<div class="pop"><h3>${esc(r.n)}</h3><p class="cat">${gly} ${esc(r.v||'')} ・ ${esc(r.c.join(' / '))}</p>`;
+  if(r.d) h+=`<p class="dish">${esc(r.d)}</p>`;
+  if(r.food||r.ext){
+    h+='<div class="imgs">';
+    if(r.food) h+=`<figure><img loading="lazy" src="${esc(r.food)}" alt="${esc(r.n)}の料理"><figcaption>料理</figcaption></figure>`;
+    if(r.ext) h+=`<figure><img loading="lazy" src="${esc(r.ext)}" alt="${esc(r.n)}の外観"><figcaption>外観</figcaption></figure>`;
+    h+='</div>';
+  }
+  h+=`<p class="links"><a href="${esc(r.u)}">記事で読む</a>`+
+     (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">Googleマップ</a>`:'')+'</p></div>';
+  const mk=L.marker([r.lat,r.lng],{icon:icon,title:r.n}).bindPopup(h);
+  marks[r.i]=mk;
+}
+if(pts.length) map.fitBounds(L.featureGroup(Object.values(marks)).getBounds().pad(0.05));
+
+/* ---- 一覧（カテゴリごと・目次つき・検索つき） ------------------------------- */
+const list=document.getElementById('list');
+list.innerHTML='<div class="lhead"><input id="q" type="search" placeholder="店名・一皿・住所で探す" '+
+  'autocomplete="off"><div class="toc" id="toc"></div></div><div id="grps"></div>';
+const q=document.getElementById('q'), toc=document.getElementById('toc'), grps=document.getElementById('grps');
+
+function shown(){
+  const t=q.value.trim().toLowerCase();
+  return DATA.filter(r=>{
+    if(!r.c.some(c=>on.has(c))) return false;
+    if(!t) return true;
+    return (r.n+' '+r.d+' '+r.a+' '+r.c.join(' ')).toLowerCase().includes(t);
+  });
+}
+function render(){
+  const rs=shown();
+  /* 複数カテゴリの店は**そのすべての見出しに出す**（利用者はどちらからも探すため） */
+  const parts=[], tocp=[];
+  for(const k of CATS){
+    if(!on.has(k)) continue;
+    const rows=rs.filter(r=>r.c.includes(k));
+    if(!rows.length) continue;
+    const id='g-'+CATS.indexOf(k);
+    tocp.push(`<a href="#${id}">${esc(k)} <b>${rows.length}</b></a>`);
+    parts.push(`<section class="grp"><h2 id="${id}"><span class="sw" style="background:${COLOR[CAT[k][0]]}"></span>`+
+      `${esc(k)} <b>${rows.length}店</b></h2><table><tbody>`+
+      rows.map(r=>`<tr><td class="nm">${VENUE[r.v]||''} ${esc(r.n)}</td><td>${esc(r.d)}</td><td class="ac">`+
+        (r.lat!=null?`<button data-go="${r.i}">地図</button>`:'<span style="color:#9a9995;font-size:12px">座標なし</span>')+
+        `<a href="${esc(r.u)}">記事</a>`+
+        (r.m?`<a href="${esc(r.m)}" target="_blank" rel="noopener">MAP</a>`:'')+
+        `</td></tr>`).join('')+'</tbody></table></section>');
+  }
+  toc.innerHTML=tocp.join('');
+  grps.innerHTML=parts.length?parts.join(''):'<p class="empty">条件に合う店がありません。</p>';
+}
+
+/* ---- 表示の切り替えと配線 -------------------------------------------------- */
+const bMap=document.getElementById('b-map'), bList=document.getElementById('b-list');
+function view(v){
+  const m=v==='map';
+  document.getElementById('map').style.display=m?'block':'none';
+  list.style.display=m?'none':'block';
+  bMap.classList.toggle('on',m); bList.classList.toggle('on',!m);
+  if(m) map.invalidateSize();
+}
+bMap.onclick=()=>view('map'); bList.onclick=()=>view('list');
+
+function refresh(){
+  for(const r of pts){
+    const has=r.c.some(c=>on.has(c)), mk=marks[r.i];
+    if(has && !map.hasLayer(mk)) mk.addTo(map);
+    if(!has && map.hasLayer(mk)) map.removeLayer(mk);
+  }
+  render();
+}
+/* ---- 絞り込みチップの操作 --------------------------------------------------
+   1回＝そのカテゴリを足す/外す。**2回続けて押す＝そのカテゴリだけにする**
+   （ユーザー依頼 2026-09-20「地図ページのフィルタダブルタップでそれだけ選択
+   他選択解除できるようにしてくれ」）。すでにそれ1つだけなら、もう一度の
+   ダブルタップで全部に戻す（単独にした人が元へ戻る道を持てるように）。
+
+   **1回目の切り替えを打ち消してから単独にする**のが要点。打ち消さずに足し引きで
+   組み立てると、「1回目で消える → 2回目で自分だけ」の順になり、
+   **指の速さで結果が変わる**（押した順は同じなのに、間隔が空くと単に消える）。
+   `on.clear()` から組み直せば、2回目の時点の状態は間隔によらず1つに定まる。
+
+   `dblclick` を使わない理由: スマホの Safari は要素によって `dblclick` を出さず、
+   出しても `click` 2回の**後**に来るので、上の「打ち消し」が1手遅れる。
+   時刻の差（400ms）で自前に判定するほうが、PCでも端末でも同じ道を通る。 */
+let lastK=null, lastT=0, before=null;
+chips.onclick=e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  const k=b.dataset.cat, t=Date.now();
+  const dbl=(k && k===lastK && t-lastT<400);
+  /* **2回で1組として数え直す**。`lastT=t` のままにすると3回目・4回目が前の組と鎖に
+     なり、同じ押し方でも間隔しだいで結果が変わる（実測＝3回目が「単独→全部戻す」を
+     引き継いで1種になった）。組が成立したら時計を捨てる。 */
+  lastK=k||null; lastT=dbl?0:t;
+  if(!dbl) before=new Set(on);   /* 組が始まる前の状態を控える（下で使う） */
+  if(dbl){
+    /* 「すでにこれ1つだけか」は、**組が始まる前**の状態で判定する。
+       いまの `on` は1回目のタップで既に動いており（単独状態なら空になっている）、
+       それを見ると「1つだけ」を取り逃す（実測＝戻す操作が効かなかった）。 */
+    const solo=(before.size===1 && before.has(k));
+    on.clear();
+    if(solo) CATS.forEach(c=>on.add(c)); else on.add(k);
+  }else if(b.id==='c-all'){
+    const all=on.size===CATS.length;
+    on.clear(); if(!all) CATS.forEach(c=>on.add(c));
+  }else{
+    on.has(k)?on.delete(k):on.add(k);
+  }
+  for(const el of chips.querySelectorAll('.chip[data-cat]'))
+    el.setAttribute('aria-pressed', on.has(el.dataset.cat)?'true':'false');
+  document.getElementById('c-all').setAttribute('aria-pressed', on.size?'true':'false');
+  refresh();
+};
+q.oninput=render;
+grps.onclick=e=>{
+  const b=e.target.closest('button[data-go]'); if(!b) return;
+  const mk=marks[b.dataset.go]; if(!mk) return;
+  view('map'); map.setView(mk.getLatLng(),17); mk.openPopup();
+};
+refresh(); view('map');
+
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+/* この都市を「直前に見た地図」として覚える（都市一覧の先頭ボタンがここへ戻る）。 */
+window.__snRemember('kirishima', "霧島");
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+
+</script>
