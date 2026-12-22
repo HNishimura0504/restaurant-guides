@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沖縄市美食ガイド(スマホ版)</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --ink3:#8a8880;
+    --blue:#2a78d6; --blue-d:#1c5cab; --blue-ll:#eaf3fd;
+    --aqua:#1baf7a; --aqua-d:#0d6647; --aqua-ll:#e9f7f1;
+    --yellow:#eda100; --yellow-d:#8a5d00; --yellow-ll:#fdf6e7;
+    --violet:#4a3aa7; --violet-ll:#efedfa;
+    --beer:#0d366b; --red:#e34948; --line:#e4e2dc;
+    /* 2026-10-10 追加: 政令指定都市は章が6つに収まらない（岡山市=8章）。
+       既存6色と彩度・明度の系統をそろえた2色を足す。既存の冊には影響しない。 */
+    --brown:#8a5a2b; --green:#3f7d20;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  @page{size:120mm 240mm; margin:7mm 7mm 8mm;}
+  html,body{background:var(--surface); color:var(--ink);
+    font-family:"IPAPGothic","IPAGothic",sans-serif; font-size:10.5pt; line-height:1.55;}
+  h1{font-size:17pt; line-height:1.4;}
+  /* break-after だけだと「見出しの中で」改ページされる。カテゴリ名が長くて2行に
+     なった見出しがページ境界に当たると、1行目とベタ塗りの背景だけが前ページに残り、
+     2行目が次ページに落ちて丸1ページが色板になる（2026-08-25 富山で発生）。
+     見出し自体を分割禁止にして、収まらなければ丸ごと次ページへ送る。 */
+  h2{font-size:13.5pt; margin:6mm 0 3mm; padding:1.6mm 3mm; border-radius:2mm; color:#fff;
+     background:var(--blue); break-after:avoid; break-inside:avoid;}
+  h2.c-aqua{background:var(--aqua);}
+  h2.c-yellow{background:var(--yellow);}
+  h2.c-violet{background:var(--violet);}
+  h2.c-beer{background:var(--beer);}
+  h2.c-red{background:var(--red);}
+  h2.c-brown{background:var(--brown);}
+  h2.c-green{background:var(--green);}
+  p{margin-bottom:2mm;}
+  .small{font-size:8.5pt; color:var(--ink2);}
+  .tiny{font-size:7.5pt; color:var(--ink3);}
+  .cover{background:linear-gradient(150deg,#0d366b,#2a78d6); color:#fff;
+    border-radius:4mm; padding:7mm 6mm; margin-bottom:4mm;}
+  .cover .sub{font-size:9.5pt; opacity:.92; margin-top:2.5mm; line-height:1.6;}
+  .cover .meta{margin-top:3.5mm; font-size:8.5pt; opacity:.85;}
+  .card{border:1px solid var(--line); border-radius:3mm; background:#fff;
+    overflow:hidden; margin-bottom:3.5mm; break-inside:avoid;}
+  .hero{display:block; width:100%; height:68mm; object-fit:cover;}
+  /* 外観写真（2026-10-19・外観写真の欠落3度目）: 料理・店内の hero の下に、店構えを1枚添える。
+     地図のポップアップと Notion 記事は <sid>_exterior.jpg を別に拾うので、ここは PDF・ガイド本文で見せるための行。 */
+  .extfig{position:relative; margin:0;}
+  /* 【2026-11-16 ユーザー指示・恒久】外観写真は切り取らず、元の縦横比のまま貼る。
+     原文「外観写真は勝手にトリミングしないで元画像を元の縦横比のまま貼り付けてよ？」。
+     以前は height:40mm + object-fit:cover で、**縦長の写真は上下が、横長は左右が切れていた**。
+     height:auto にすると比率が保たれる。max-height は縦長の1枚でカードが伸びすぎるのを抑える
+     だけの上限で、**切り取りではない**（幅が比率どおりに縮み、object-fit:contain が念押し）。 */
+  .extfig img{display:block; width:100%; height:auto; max-height:88mm; object-fit:contain;
+    margin:0 auto; border-top:2px solid #fff;}
+  .extfig figcaption{position:absolute; left:2mm; bottom:1.5mm; background:rgba(0,0,0,.55); color:#fff; font-size:7pt; padding:.3mm 1.6mm; border-radius:1mm;}
+  .hero-pending{display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:40mm; background:repeating-linear-gradient(45deg,#f2f1ec,#f2f1ec 6px,#eceae3 6px,#eceae3 12px); color:var(--ink3); font-size:9pt; text-align:center; padding:2mm;}
+  .hero-pending span{font-size:7.3pt; margin-top:1mm; max-width:78%;}
+  .body{padding:3mm 4mm 3.5mm;}
+  .nm{font-size:12pt; font-weight:bold; line-height:1.35;}
+  .yomi{font-size:8pt; color:var(--ink3); margin-left:1mm; font-weight:normal;}
+  .chips{margin:1.2mm 0 1.5mm;}
+  .chip{display:inline-block; font-size:7.5pt; border-radius:99px; padding:.3mm 2.6mm; margin:0 1mm .8mm 0; color:#fff; background:var(--ink3);}
+  .chip.blog{background:var(--blue);}
+  .chip.pop{background:var(--red);}
+  .chip.hist{background:var(--violet);}
+  .chip.local{background:var(--aqua);}
+  .chip.neighbor{background:var(--ink3);}
+  .chip.kids{background:#d06aa0;}
+  .desc{font-size:9.5pt; margin:1mm 0 2mm;}
+  .info{width:100%; border-collapse:collapse; margin:1mm 0 2mm; font-size:8.7pt;}
+  .info th{background:var(--blue-ll); color:var(--ink2); text-align:left; white-space:nowrap;
+    width:20mm; padding:1mm 2mm; border:1px solid var(--line); font-weight:bold; vertical-align:top;}
+  .info td{padding:1mm 2mm; border:1px solid var(--line); vertical-align:top;}
+  .info .off{color:var(--red);}
+  .reason{font-size:9pt; background:var(--yellow-ll); border-radius:2mm; padding:1.8mm 2.5mm; margin-bottom:2mm;}
+  .reason b{color:var(--yellow-d);}
+  .sig{font-size:8.6pt; color:var(--aqua-d); margin-bottom:2mm;}
+  /* 味の証拠（2026-09-24 追加・B-573「星や件数は味の証拠ではない」）: 第三者が味そのものに
+     言及した引用を1件、出典つきで置く。選定理由の直後。 */
+  .taste{font-size:8.4pt; color:var(--ink2); border-left:2.5px solid var(--aqua); padding:1mm 2.5mm; margin-bottom:2mm; background:var(--aqua-ll);}
+  .taste b{color:var(--aqua-d);}
+  .chip.warn{background:#d97706;}
+  .note.screen{border-left-color:#d97706; background:#fff4e5;}
+  .sig b{color:var(--aqua-d);}
+  /* 2026-09-24 追加（ベルギー2冊・B-573 の「味の証拠」）: 料理名つきで味を述べた第三者の引用を1つ添える行。 */
+  .taste{font-size:8.4pt; color:var(--ink2); background:var(--aqua-ll); border-radius:2mm; padding:1.6mm 2.5mm; margin-bottom:2mm;}
+  .taste b{color:var(--aqua-d);}
+  .taste a{color:var(--ink3);}
+  a.map{display:block; text-align:center; background:var(--blue); color:#fff;
+    text-decoration:none; font-size:10pt; padding:2.2mm 0; border-radius:2mm; font-weight:bold;}
+  a.map::before{content:"📍 ";}
+  .src{font-size:7.5pt; color:var(--ink3); margin-top:1.5mm; word-break:break-all;}
+  .src a{color:var(--ink3);}
+  .legend{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3mm 4mm; margin-bottom:3mm; font-size:8.5pt; color:var(--ink2);}
+  .legend .chip{vertical-align:1px;}
+  .toc{border:1px solid var(--line); border-radius:3mm; background:#fff; padding:3.5mm 4mm 2.5mm; margin-bottom:3mm;}
+  .toc .th{font-size:11pt; font-weight:bold; margin-bottom:1.5mm;}
+  .toc .sec{font-size:8.6pt; font-weight:bold; margin:1.8mm 0 .8mm; padding-left:2mm; border-left:3px solid var(--ink3);}
+  .toc .sec.blue{border-color:var(--blue); color:var(--blue-d);}
+  .toc .sec.aqua{border-color:var(--aqua); color:var(--aqua-d);}
+  .toc .sec.yellow{border-color:var(--yellow); color:var(--yellow-d);}
+  .toc .sec.violet{border-color:var(--violet); color:var(--violet);}
+  .toc .sec.beer{border-color:var(--beer); color:var(--beer);}
+  .toc .sec.red{border-color:var(--red); color:var(--red);}
+  .toc .links{display:grid; grid-template-columns:1fr 1fr; gap:.6mm 3mm; break-inside:avoid; page-break-inside:avoid;}
+  /* 【2026-12-01 追加・大分県】目次の行がページの境で割れると、割れた側のタップ範囲が
+     0.8〜2.4pt になり audit_pdfs.py の「小さすぎ（3mm 未満）」に当たる。行を割らせない。 */
+  .toc a{break-inside:avoid; page-break-inside:avoid; display:block; font-size:9pt; color:var(--ink); text-decoration:none;
+    padding:1.1mm 1mm 1.1mm 2mm; border-bottom:1px dotted var(--line);}
+  .toc a::after{content:" ›"; color:var(--ink3);}
+  .toc a .tn{display:inline-block; min-width:4.6mm; text-align:center; color:#fff;
+    border-radius:99px; font-size:7.2pt; padding:.1mm 1mm; margin-right:1.2mm;
+    vertical-align:1px; font-weight:bold;}
+  .note{border-left:3.5px solid var(--red); background:#fdeeee; padding:2.2mm 3mm;
+    border-radius:0 2mm 2mm 0; margin:2mm 0 3mm; font-size:8.8pt; break-inside:avoid;}
+  .mapsec{break-inside:avoid; margin-bottom:3mm;}
+  .mapttl{font-size:10.5pt; font-weight:bold; margin:1mm 0 1.5mm;}
+  /* overflow:hidden にすると地図の縁に立つピンのタップ範囲が切られて 3mm を割るため、
+     画像側を角丸にして wrapper は overflow:visible のままにする。 */
+  /* 地図が1ページに収まらないと、ページ境界をまたいだピンのタップ範囲が
+     縦に切られて 3mm を割る（2026-08-25 白山で発生。縦長の合併市で顕在化）。
+     地図は必ず1ページに収める＝分割禁止にし、幅は下の map_w_mm 側で縮める。 */
+  .mapwrap{position:relative; border:1px solid var(--line); border-radius:2mm;
+           break-inside:avoid; margin-left:auto; margin-right:auto;}
+  .mapwrap img{display:block; width:100%; border-radius:2mm;}
+  .mapwrap a{position:absolute; display:block; transform:translate(-50%,-50%);
+    min-width:4.6mm; min-height:4.6mm;}
+  .mapnote{font-size:7.5pt; color:var(--ink3); margin-top:1mm;}
+  .pinno{display:inline-block; min-width:5.5mm; text-align:center; color:#fff; border-radius:99px;
+    font-size:8pt; padding:.2mm 1.4mm; margin-right:1.5mm; vertical-align:1.5px; font-weight:bold;}
+</style>
+<style id="rwd">
+@media screen and (max-width:640px){
+
+html:not(.vm-pc) body{font-size:11.5pt}
+html:not(.vm-pc) .cover{padding:5mm 4.5mm}
+html:not(.vm-pc) .cover h1{font-size:15pt}
+html:not(.vm-pc) .legend{font-size:10pt;padding:3mm}
+html:not(.vm-pc) .toc .links{grid-template-columns:1fr}
+html:not(.vm-pc) .toc .sec{font-size:10pt}
+html:not(.vm-pc) .toc .links > *{font-size:10pt;padding:.8mm 0}
+html:not(.vm-pc) .desc{font-size:11pt}
+html:not(.vm-pc) .reason,html:not(.vm-pc) .src{font-size:9.5pt}
+html:not(.vm-pc) .chip{font-size:9pt;padding:.6mm 3mm}
+html:not(.vm-pc) .info th{width:auto;white-space:normal}
+html:not(.vm-pc) .snav{font-size:12.5px}
+html:not(.vm-pc) .snav .sn-t{min-width:0}
+
+}
+@media screen{
+
+html.vm-phone body{font-size:11.5pt}
+html.vm-phone .cover{padding:5mm 4.5mm}
+html.vm-phone .cover h1{font-size:15pt}
+html.vm-phone .legend{font-size:10pt;padding:3mm}
+html.vm-phone .toc .links{grid-template-columns:1fr}
+html.vm-phone .toc .sec{font-size:10pt}
+html.vm-phone .toc .links > *{font-size:10pt;padding:.8mm 0}
+html.vm-phone .desc{font-size:11pt}
+html.vm-phone .reason,html.vm-phone .src{font-size:9.5pt}
+html.vm-phone .chip{font-size:9pt;padding:.6mm 3mm}
+html.vm-phone .info th{width:auto;white-space:normal}
+html.vm-phone .snav{font-size:12.5px}
+html.vm-phone .snav .sn-t{min-width:0}
+
+}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+</head>
+<body>
+<style>
+.snav{position:sticky;top:0;z-index:1100;display:flex;align-items:center;gap:8px;
+      padding:6px 10px;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);
+      border-bottom:1px solid #e4e2dc;color:#52514e;
+      font:13px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snav .sn-t{font-weight:600;color:#2f2e2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav .sn-n{color:#8a8880;font-weight:400;font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.snav .sn-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sn-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;
+        border:1px solid #dcdbd4;background:#fff;color:#8a2b16;border-radius:999px;
+        padding:4px 12px;min-height:30px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.sn-btn:hover{border-color:#8a2b16}
+.sn-bg{display:inline-flex;flex-direction:column;justify-content:center;gap:3.5px;
+       width:36px;height:30px;padding:0 9px;flex:0 0 auto;
+       border:1px solid #dcdbd4;background:#fff;border-radius:8px;cursor:pointer}
+.sn-bg i{display:block;height:2px;background:#52514e;border-radius:1px}
+.sn-bg:hover{border-color:#8a8880}
+/* Leaflet の操作部品（ズームの＋−）は z-index 800、吹き出しは 700。
+   メニューを 70 に置くと**地図ページで＋−が引き出しの上に描かれる**（実測）ので、
+   バーと引き出しは Leaflet より上の段に置く。 */
+.snavm{position:fixed;inset:0;z-index:1200;display:none}
+.snavm.on{display:block}
+.snavm .sn-ov{position:absolute;inset:0;background:rgba(20,18,14,.3)}
+.snavm .sn-p{position:absolute;top:0;left:0;width:min(80vw,310px);height:100%;overflow:auto;
+             background:#fffdf8;box-shadow:2px 0 18px rgba(0,0,0,.2);
+             padding:8px 0 24px;
+             font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.snavm .sn-h{display:flex;align-items:center;padding:6px 14px 10px;border-bottom:1px solid #e4e2dc;
+             color:#8a8880;font-size:12px}
+.snavm .sn-x{margin-left:auto;border:0;background:none;font:inherit;font-size:20px;
+             line-height:1;color:#8a8880;cursor:pointer;padding:0 4px}
+.snavm a,.snavm .sn-i{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+             padding:12px 16px;border:0;background:none;text-align:left;font:inherit;
+             color:#2f2e2b;text-decoration:none;cursor:pointer}
+.snavm a:hover,.snavm .sn-i:hover{background:#f3efe6}
+.snavm .sn-e{width:1.4em;text-align:center;flex:0 0 auto}
+.snavm .sn-s{padding:14px 16px 4px;color:#8a8880;font-size:11.5px;letter-spacing:.04em}
+/* 表示切替は「行」ではなく**ボタンそのもの**を押させる。行側に pointer-events:none を
+   置くと、`TOGGLE_JS` の `e.target.closest('.vmsw')` が null になり**押しても何も
+   起きない**（ヘッドレスの実機テストで踏んだ）。行の代わりにボタンを幅いっぱいにする。 */
+.snavm .sn-i{padding:8px 16px}
+.snavm .sn-i .vmsw{width:100%;justify-content:center;padding:9px 12px;border-radius:8px}
+/* 見出しや店カードへ飛んだとき、**貼りつくバーの下に隠れない**ようにする。
+   `scroll-margin-top` は錨（#…）へ飛ぶときだけ効くので、他の見た目には触らない。
+   バーの高さは実測 43px なので、少し余らせて 54px にする。 */
+[id]{scroll-margin-top:54px}
+@media print{.snav,.snavm{display:none!important}}
+
+.vmsw{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px;
+      border:1px solid #dcdbd4;background:#fff;color:#52514e;border-radius:999px;
+      padding:2px 10px;cursor:pointer;line-height:1.6;white-space:nowrap}
+.vmsw:hover{border-color:#8a8880}
+@media print{.vmsw{display:none}}
+</style>
+<div class="snav"><button type="button" class="sn-bg" aria-label="メニュー" aria-expanded="false"><i></i><i></i><i></i></button><span class="sn-t">沖縄市美食ガイド<span class="sn-n">45店</span></span><span class="sn-r"><a class="sn-btn" href="../../map/okinawacity.html">🗺️ 地図</a><a class="sn-btn" href="../../index.html">📖 一覧</a></span></div><div class="snavm" role="dialog" aria-label="沖縄市ガイド メニュー"><div class="sn-ov"></div><nav class="sn-p"><div class="sn-h">沖縄市ガイド メニュー<button type="button" class="sn-x" aria-label="閉じる">&times;</button></div><div class="sn-s">この記事</div><a href="../../map/okinawacity.html"><span class="sn-e">🗺️</span>沖縄市の地図で見る</a><a href="#"><span class="sn-e">⬆</span>記事の先頭へ</a><div class="sn-s">章へ移動</div><a href="#s-soba"><span class="sn-e">・</span>沖縄そば・麺</a><a href="#s-niku"><span class="sn-e">・</span>あぐー豚・県産牛・ステーキ・焼肉</a><a href="#s-izakaya"><span class="sn-e">・</span>居酒屋・泡盛と肴・沖縄料理</a><a href="#s-amerika"><span class="sn-e">・</span>コザのアメリカン（タコス・バーガー）</a><a href="#s-cafe"><span class="sn-e">・</span>喫茶・カフェ・ぜんざい・洋食</a><div class="sn-s">ほかの都市</div><a href="../../index.html"><span class="sn-e">📖</span>全125都市の一覧</a><a href="../../map/index.html"><span class="sn-e">🗺️</span>全125都市の地図</a><div class="sn-s">表示</div><div class="sn-i"><button type="button" class="vmsw">表示: 自動</button></div></nav></div>
+<script>
+(function(){
+  var K='rg-last-map';
+  window.__snRemember=function(slug,city){
+    try{ localStorage.setItem(K, JSON.stringify({s:slug,c:city})); }catch(e){}
+  };
+  window.__snLast=function(){
+    try{ var v=JSON.parse(localStorage.getItem(K)||'null');
+         return (v&&v.s)?v:null; }catch(e){ return null; }
+  };
+  function menu(){ return document.querySelector('.snavm'); }
+  function open(v){
+    var m=menu(); if(!m) return;
+    m.classList.toggle('on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    var b=document.querySelector('.sn-bg');
+    if(b) b.setAttribute('aria-expanded', v?'true':'false');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    if(t.closest('.sn-bg')){ e.preventDefault(); open(!menu().classList.contains('on')); return; }
+    if(t.closest('.sn-ov')||t.closest('.sn-x')){ open(false); return; }
+    /* 表示切替は menu を開いたまま（切替結果をその場で見せる）。他の項目は閉じる。 */
+    if(t.closest('.snavm') && !t.closest('.vmsw')) open(false);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') open(false); });
+})();
+
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+
+
+<div class="cover">
+  <div style="font-size:8.5pt; opacity:.85;">JAPAN / OKINAWA・沖縄県沖縄市 🇯🇵</div>
+  <h1>沖縄市美食ガイド</h1>
+  <div class="sub">嘉手納基地の門前町として育ったコザの街。タコスとタコライス、ルートビア、アメリカ式のステーキ、そして沖縄そばと泡盛。厳選45スポットに営業時間・定休日・予約情報・選定理由・参照元・Googleマップリンク付き。写真は料理・店内の実写(公式サイト・公式SNS等からの引用。出典は各カードに明記)。</div>
+  <div class="meta">2026年12月調査 / 営業時間は変動あり・訪問前にマップで最終確認を</div>
+</div>
+
+<div class="legend">
+  <b>タグの意味:</b><br>
+  <span class="chip blog">ブログ推薦</span>在住者・個人ブログやローカルメディアで名店として言及<br>
+  <span class="chip pop">口コミ突出</span>同カテゴリで口コミ・行列・百名店選出が突出<br>
+  <span class="chip hist">老舗・歴史</span>地元に根ざした歴史ある店<br>
+  <span class="chip local">地元密着</span>観光客より地元客に愛される店<br>
+  <span class="chip neighbor">隣接市</span>市外(隣接市)の店 — 本文に市名を明記<br>
+  <span class="chip kids">子連れ歓迎</span>ハイチェア・ベビーカー可などが出典に明記された店<br>
+  
+  <span style="display:inline-block;margin-top:1.5mm;">📷 写真は各店の<b>料理・店内の実写</b>(公式サイト・公式SNS・掲載サイト等からの引用。出典は各カードに明記)です。<b>予約</b>は各カードの「予約」欄(電話/公式サイト)から。定休日・営業時間は必ずGoogleマップで最終確認を。</span>
+</div>
+
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 全域マップ（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map.jpg" alt="全域マップ">
+<a href="#c-okinawacity-soba-gabusoka" style="left:85.46%;top:57.74%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-komehachi" style="left:82.32%;top:55.92%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-nankuru796" style="left:58.71%;top:47.95%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-akamichi-nakanomachi" style="left:55.76%;top:49.95%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-oozakura-awase" style="left:74.88%;top:67.05%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-kamesoba-kadena" style="left:36.81%;top:26.28%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-yuyujuan" style="left:54.17%;top:91.61%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-fukuwarai" style="left:12.18%;top:87.78%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-soba-kintiti" style="left:24.46%;top:8.4%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-yakiniku-tengu" style="left:54.56%;top:51.86%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-inamineya" style="left:82.89%;top:60.05%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-gyumon" style="left:62.11%;top:49.05%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-noborien-awase" style="left:75.96%;top:59.61%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-kannichikan" style="left:91.07%;top:58.27%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-ichikoro" style="left:56.77%;top:49.51%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-shabushabu-hajimemashita" style="left:57.98%;top:47.33%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-akira-nakanomachi" style="left:55.83%;top:50.78%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-niku-ijin" style="left:75.33%;top:32.49%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-ichibanza" style="left:58.97%;top:47.32%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-kozashuraku-eb" style="left:59.25%;top:45.74%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-nakatee-koza" style="left:59.25%;top:46.87%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-yonemaru" style="left:56.54%;top:49.33%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-machinaka-sho" style="left:56.54%;top:50.46%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-morihana" style="left:65.11%;top:51.48%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-yorunokaze" style="left:71.56%;top:55.18%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-renmaro" style="left:78.16%;top:61.64%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-izakaya-hinoe" style="left:43.29%;top:52.3%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-charlie-tacos" style="left:58.0%;top:45.29%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-jef-awase" style="left:80.31%;top:58.05%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-aw-plazahouse" style="left:53.12%;top:58.37%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-shiki-sonda" style="left:55.58%;top:51.54%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-bbq-station" style="left:74.48%;top:43.71%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-rose-garden" style="left:50.89%;top:62.09%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-pizza-in-okinawa" style="left:19.45%;top:50.57%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-riders-garage" style="left:42.54%;top:78.03%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-amerika-flamingo" style="left:8.93%;top:88.37%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-dontworry" style="left:87.5%;top:58.52%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-creativefrenchtoast" style="left:85.1%;top:62.41%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-harvest" style="left:83.26%;top:62.34%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-yoshimotocoffee" style="left:68.71%;top:26.35%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-grandchariot" style="left:82.52%;top:61.34%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-cliffgaro" style="left:81.52%;top:57.02%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-tesio" style="left:57.98%;top:48.45%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-mothercoffee" style="left:42.96%;top:65.1%;width:2.3%;height:1.66%;"></a>
+<a href="#c-okinawacity-cafe-rainbowterrace" style="left:51.24%;top:67.25%;width:2.3%;height:1.66%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（45店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-gabusoka"><span class="tn" style="background:#0d366b;">1</span>ソーキそば発祥とされる店の泡瀬の支店</a>
+<a href="#c-okinawacity-soba-komehachi"><span class="tn" style="background:#0d366b;">2</span>泡瀬で昼だけ開く、売り切れ終いのそば屋</a>
+<a href="#c-okinawacity-soba-nankuru796"><span class="tn" style="background:#0d366b;">3</span>コザ一番街のアーケードで出す県産食材のそば</a>
+<a href="#c-okinawacity-soba-akamichi-nakanomachi"><span class="tn" style="background:#0d366b;">4</span>中の町で深夜から朝まで開くラーメン店</a>
+<a href="#c-okinawacity-soba-oozakura-awase"><span class="tn" style="background:#0d366b;">5</span>総合運動公園のそばで食券を買って入る豚骨</a>
+<a href="#c-okinawacity-soba-kamesoba-kadena"><span class="tn" style="background:#0d366b;">6</span>道の駅かでなで食べるあぐー出汁のそば</a>
+<a href="#c-okinawacity-soba-yuyujuan"><span class="tn" style="background:#0d366b;">7</span>木々に囲まれた古民家で食べる県産素材のそば</a>
+<a href="#c-okinawacity-soba-fukuwarai"><span class="tn" style="background:#0d366b;">8</span>白醤油の中華そばと麻婆を出す大山の食堂</a>
+<a href="#c-okinawacity-soba-kintiti"><span class="tn" style="background:#0d366b;">9</span>県産小麦の自家製生麺と8種の魚節の出汁</a>
+</div>
+<div class="sec red">あぐー豚・県産牛・ステーキ・焼肉</div>
+<div class="links">
+<a href="#c-okinawacity-niku-yakiniku-tengu"><span class="tn" style="background:#e34948;">10</span>石垣牛とあぐー豚を無煙ロースターで</a>
+<a href="#c-okinawacity-niku-inamineya"><span class="tn" style="background:#e34948;">11</span>自社牧場の県産黒毛和牛をハーフで</a>
+<a href="#c-okinawacity-niku-gyumon"><span class="tn" style="background:#e34948;">12</span>七輪で焼く内臓肉、市役所向かい</a>
+<a href="#c-okinawacity-niku-noborien-awase"><span class="tn" style="background:#e34948;">13</span>県産和牛とホルモンの炭火焼肉</a>
+<a href="#c-okinawacity-niku-kannichikan"><span class="tn" style="background:#e34948;">14</span>創業47年、手切りの厚切り肉が食べ放題</a>
+<a href="#c-okinawacity-niku-ichikoro"><span class="tn" style="background:#e34948;">15</span>中の町の17席、県産和牛の焼きしゃぶ</a>
+<a href="#c-okinawacity-niku-shabushabu-hajimemashita"><span class="tn" style="background:#e34948;">16</span>ゴヤ市場の奥、あぐー豚の一人鍋</a>
+<a href="#c-okinawacity-niku-akira-nakanomachi"><span class="tn" style="background:#e34948;">17</span>中の町交差点、七輪で深夜3時まで</a>
+<a href="#c-okinawacity-niku-ijin"><span class="tn" style="background:#e34948;">18</span>知花の七輪焼肉、ジビエも置く</a>
+</div>
+<div class="sec green">居酒屋・泡盛と肴・沖縄料理</div>
+<div class="links">
+<a href="#c-okinawacity-izakaya-ichibanza"><span class="tn" style="background:#3f7d20;">19</span>コザ一番街の原始焼き酒場</a>
+<a href="#c-okinawacity-izakaya-kozashuraku-eb"><span class="tn" style="background:#3f7d20;">20</span>エイサー尽くしの沖縄料理酒場</a>
+<a href="#c-okinawacity-izakaya-nakatee-koza"><span class="tn" style="background:#3f7d20;">21</span>昼から開く原始焼きの店</a>
+<a href="#c-okinawacity-izakaya-yonemaru"><span class="tn" style="background:#3f7d20;">22</span>中の町の路地にある串焼き店</a>
+<a href="#c-okinawacity-izakaya-machinaka-sho"><span class="tn" style="background:#3f7d20;">23</span>中の町の24席の夜の店</a>
+<a href="#c-okinawacity-izakaya-morihana"><span class="tn" style="background:#3f7d20;">24</span>胡屋で24年の掘りごたつ酒場</a>
+<a href="#c-okinawacity-izakaya-yorunokaze"><span class="tn" style="background:#3f7d20;">25</span>高原の高台で夜景を見る酒場</a>
+<a href="#c-okinawacity-izakaya-renmaro"><span class="tn" style="background:#3f7d20;">26</span>全席掘りごたつの沖縄料理店</a>
+<a href="#c-okinawacity-izakaya-hinoe"><span class="tn" style="background:#3f7d20;">27</span>自家栽培ゴーヤーを出す80席</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-charlie-tacos"><span class="tn" style="background:#4a3aa7;">28</span>1956年開業、沖縄で最初のタコス専門店</a>
+<a href="#c-okinawacity-amerika-jef-awase"><span class="tn" style="background:#4a3aa7;">29</span>ゴーヤーバーガーを生んだ沖縄発のドライブイン</a>
+<a href="#c-okinawacity-amerika-aw-plazahouse"><span class="tn" style="background:#4a3aa7;">30</span>ルートビアの店が初めて出した通し営業の食堂</a>
+<a href="#c-okinawacity-amerika-shiki-sonda"><span class="tn" style="background:#4a3aa7;">31</span>1972年開業、コザの鉄板焼きステーキ店</a>
+<a href="#c-okinawacity-amerika-bbq-station"><span class="tn" style="background:#4a3aa7;">32</span>ビル屋上で手ぶらのバーベキュー</a>
+<a href="#c-okinawacity-amerika-rose-garden"><span class="tn" style="background:#4a3aa7;">33</span>赤い三角屋根のアメリカ式の食堂</a>
+<a href="#c-okinawacity-amerika-pizza-in-okinawa"><span class="tn" style="background:#4a3aa7;">34</span>嘉手納基地第1ゲート向かいのピザ店</a>
+<a href="#c-okinawacity-amerika-riders-garage"><span class="tn" style="background:#4a3aa7;">35</span>古い車を置いたガレージ造りの食堂</a>
+<a href="#c-okinawacity-amerika-flamingo"><span class="tn" style="background:#4a3aa7;">36</span>深夜まで開くタコスとタコライスの店</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・ぜんざい・洋食</div>
+<div class="links">
+<a href="#c-okinawacity-cafe-dontworry"><span class="tn" style="background:#eda100;">37</span>泡瀬の昭和レトロな純喫茶</a>
+<a href="#c-okinawacity-cafe-creativefrenchtoast"><span class="tn" style="background:#eda100;">38</span>泡瀬の海沿いフレンチトースト専門店</a>
+<a href="#c-okinawacity-cafe-harvest"><span class="tn" style="background:#eda100;">39</span>泡瀬の海を見る洋食レストラン</a>
+<a href="#c-okinawacity-cafe-yoshimotocoffee"><span class="tn" style="background:#eda100;">40</span>1986年創業の知花の自家焙煎</a>
+<a href="#c-okinawacity-cafe-grandchariot"><span class="tn" style="background:#eda100;">41</span>泡瀬の洋食コースのビストロ</a>
+<a href="#c-okinawacity-cafe-cliffgaro"><span class="tn" style="background:#eda100;">42</span>醸造所併設の県産食材イタリアン</a>
+<a href="#c-okinawacity-cafe-tesio"><span class="tn" style="background:#eda100;">43</span>コザの手作りハム・ソーセージ店</a>
+<a href="#c-okinawacity-cafe-mothercoffee"><span class="tn" style="background:#eda100;">44</span>朝8時から開くダッチベイビーの店</a>
+<a href="#c-okinawacity-cafe-rainbowterrace"><span class="tn" style="background:#eda100;">45</span>あやかりの杜2階の眺めのカフェ</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大1 中央・上地・園田（コザの中心）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map2.jpg" alt="中心部拡大1 中央・上地・園田（コザの中心）">
+<a href="#c-okinawacity-soba-nankuru796" style="left:41.88%;top:42.51%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-soba-akamichi-nakanomachi" style="left:18.71%;top:66.53%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-niku-yakiniku-tengu" style="left:9.32%;top:89.4%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-niku-gyumon" style="left:68.59%;top:55.76%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-niku-ichikoro" style="left:26.62%;top:61.28%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-niku-shabushabu-hajimemashita" style="left:36.26%;top:40.89%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-niku-akira-nakanomachi" style="left:19.23%;top:76.42%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-ichibanza" style="left:43.89%;top:35.06%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-kozashuraku-eb" style="left:44.7%;top:23.23%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-nakatee-koza" style="left:47.56%;top:22.44%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-yonemaru" style="left:26.1%;top:66.57%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-machinaka-sho" style="left:23.62%;top:65.06%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-izakaya-morihana" style="left:92.14%;top:84.79%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-amerika-charlie-tacos" style="left:36.31%;top:10.69%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-amerika-shiki-sonda" style="left:17.28%;top:85.59%;width:2.26%;height:2.48%;"></a>
+<a href="#c-okinawacity-cafe-tesio" style="left:35.97%;top:42.79%;width:2.26%;height:2.48%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（16店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-nankuru796"><span class="tn" style="background:#0d366b;">3</span>コザ一番街のアーケードで出す県産食材のそば</a>
+<a href="#c-okinawacity-soba-akamichi-nakanomachi"><span class="tn" style="background:#0d366b;">4</span>中の町で深夜から朝まで開くラーメン店</a>
+</div>
+<div class="sec red">あぐー豚・県産牛・ステーキ・焼肉</div>
+<div class="links">
+<a href="#c-okinawacity-niku-yakiniku-tengu"><span class="tn" style="background:#e34948;">10</span>石垣牛とあぐー豚を無煙ロースターで</a>
+<a href="#c-okinawacity-niku-gyumon"><span class="tn" style="background:#e34948;">12</span>七輪で焼く内臓肉、市役所向かい</a>
+<a href="#c-okinawacity-niku-ichikoro"><span class="tn" style="background:#e34948;">15</span>中の町の17席、県産和牛の焼きしゃぶ</a>
+<a href="#c-okinawacity-niku-shabushabu-hajimemashita"><span class="tn" style="background:#e34948;">16</span>ゴヤ市場の奥、あぐー豚の一人鍋</a>
+<a href="#c-okinawacity-niku-akira-nakanomachi"><span class="tn" style="background:#e34948;">17</span>中の町交差点、七輪で深夜3時まで</a>
+</div>
+<div class="sec green">居酒屋・泡盛と肴・沖縄料理</div>
+<div class="links">
+<a href="#c-okinawacity-izakaya-ichibanza"><span class="tn" style="background:#3f7d20;">19</span>コザ一番街の原始焼き酒場</a>
+<a href="#c-okinawacity-izakaya-kozashuraku-eb"><span class="tn" style="background:#3f7d20;">20</span>エイサー尽くしの沖縄料理酒場</a>
+<a href="#c-okinawacity-izakaya-nakatee-koza"><span class="tn" style="background:#3f7d20;">21</span>昼から開く原始焼きの店</a>
+<a href="#c-okinawacity-izakaya-yonemaru"><span class="tn" style="background:#3f7d20;">22</span>中の町の路地にある串焼き店</a>
+<a href="#c-okinawacity-izakaya-machinaka-sho"><span class="tn" style="background:#3f7d20;">23</span>中の町の24席の夜の店</a>
+<a href="#c-okinawacity-izakaya-morihana"><span class="tn" style="background:#3f7d20;">24</span>胡屋で24年の掘りごたつ酒場</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-charlie-tacos"><span class="tn" style="background:#4a3aa7;">28</span>1956年開業、沖縄で最初のタコス専門店</a>
+<a href="#c-okinawacity-amerika-shiki-sonda"><span class="tn" style="background:#4a3aa7;">31</span>1972年開業、コザの鉄板焼きステーキ店</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・ぜんざい・洋食</div>
+<div class="links">
+<a href="#c-okinawacity-cafe-tesio"><span class="tn" style="background:#eda100;">43</span>コザの手作りハム・ソーセージ店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大2 泡瀬・比屋根・高原（市の東）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map3.jpg" alt="中心部拡大2 泡瀬・比屋根・高原（市の東）">
+<a href="#c-okinawacity-soba-gabusoka" style="left:69.51%;top:39.08%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-soba-komehachi" style="left:55.64%;top:18.08%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-niku-inamineya" style="left:58.18%;top:65.65%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-niku-noborien-awase" style="left:27.64%;top:60.62%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-niku-kannichikan" style="left:94.21%;top:45.18%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-izakaya-yorunokaze" style="left:8.2%;top:9.58%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-izakaya-renmaro" style="left:37.33%;top:84.04%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-amerika-jef-awase" style="left:46.8%;top:42.68%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-cafe-dontworry" style="left:78.5%;top:48.11%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-cafe-creativefrenchtoast" style="left:67.93%;top:92.92%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-cafe-harvest" style="left:59.79%;top:92.09%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-cafe-grandchariot" style="left:56.52%;top:80.53%;width:2.54%;height:4.78%;"></a>
+<a href="#c-okinawacity-cafe-cliffgaro" style="left:52.13%;top:30.79%;width:2.54%;height:4.78%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（13店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-gabusoka"><span class="tn" style="background:#0d366b;">1</span>ソーキそば発祥とされる店の泡瀬の支店</a>
+<a href="#c-okinawacity-soba-komehachi"><span class="tn" style="background:#0d366b;">2</span>泡瀬で昼だけ開く、売り切れ終いのそば屋</a>
+</div>
+<div class="sec red">あぐー豚・県産牛・ステーキ・焼肉</div>
+<div class="links">
+<a href="#c-okinawacity-niku-inamineya"><span class="tn" style="background:#e34948;">11</span>自社牧場の県産黒毛和牛をハーフで</a>
+<a href="#c-okinawacity-niku-noborien-awase"><span class="tn" style="background:#e34948;">13</span>県産和牛とホルモンの炭火焼肉</a>
+<a href="#c-okinawacity-niku-kannichikan"><span class="tn" style="background:#e34948;">14</span>創業47年、手切りの厚切り肉が食べ放題</a>
+</div>
+<div class="sec green">居酒屋・泡盛と肴・沖縄料理</div>
+<div class="links">
+<a href="#c-okinawacity-izakaya-yorunokaze"><span class="tn" style="background:#3f7d20;">25</span>高原の高台で夜景を見る酒場</a>
+<a href="#c-okinawacity-izakaya-renmaro"><span class="tn" style="background:#3f7d20;">26</span>全席掘りごたつの沖縄料理店</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-jef-awase"><span class="tn" style="background:#4a3aa7;">29</span>ゴーヤーバーガーを生んだ沖縄発のドライブイン</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・ぜんざい・洋食</div>
+<div class="links">
+<a href="#c-okinawacity-cafe-dontworry"><span class="tn" style="background:#eda100;">37</span>泡瀬の昭和レトロな純喫茶</a>
+<a href="#c-okinawacity-cafe-creativefrenchtoast"><span class="tn" style="background:#eda100;">38</span>泡瀬の海沿いフレンチトースト専門店</a>
+<a href="#c-okinawacity-cafe-harvest"><span class="tn" style="background:#eda100;">39</span>泡瀬の海を見る洋食レストラン</a>
+<a href="#c-okinawacity-cafe-grandchariot"><span class="tn" style="background:#eda100;">41</span>泡瀬の洋食コースのビストロ</a>
+<a href="#c-okinawacity-cafe-cliffgaro"><span class="tn" style="background:#eda100;">42</span>醸造所併設の県産食材イタリアン</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大3 知花・登川・美里（市の北）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map4.jpg" alt="中心部拡大3 知花・登川・美里（市の北）">
+<a href="#c-okinawacity-niku-ijin" style="left:71.49%;top:36.98%;width:3.8%;height:2.08%;"></a>
+<a href="#c-okinawacity-amerika-bbq-station" style="left:65.87%;top:93.31%;width:3.8%;height:2.08%;"></a>
+<a href="#c-okinawacity-cafe-yoshimotocoffee" style="left:27.68%;top:6.15%;width:3.8%;height:2.08%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（3店・番号はピンと同じ）</div>
+<div class="sec red">あぐー豚・県産牛・ステーキ・焼肉</div>
+<div class="links">
+<a href="#c-okinawacity-niku-ijin"><span class="tn" style="background:#e34948;">18</span>知花の七輪焼肉、ジビエも置く</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-bbq-station"><span class="tn" style="background:#4a3aa7;">32</span>ビル屋上で手ぶらのバーベキュー</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・ぜんざい・洋食</div>
+<div class="links">
+<a href="#c-okinawacity-cafe-yoshimotocoffee"><span class="tn" style="background:#eda100;">40</span>1986年創業の知花の自家焙煎</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大4 久保田・安慶田・大里・南桃原（市の南西）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map5.jpg" alt="中心部拡大4 久保田・安慶田・大里・南桃原（市の南西）">
+<a href="#c-okinawacity-soba-oozakura-awase" style="left:93.79%;top:93.24%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-niku-yakiniku-tengu" style="left:40.61%;top:3.68%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-niku-noborien-awase" style="left:96.62%;top:47.78%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-izakaya-yorunokaze" style="left:85.08%;top:20.76%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-izakaya-hinoe" style="left:11.09%;top:3.68%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-amerika-aw-plazahouse" style="left:36.82%;top:40.23%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-amerika-rose-garden" style="left:30.99%;top:62.92%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-cafe-mothercoffee" style="left:10.25%;top:81.32%;width:3.0%;height:5.06%;"></a>
+<a href="#c-okinawacity-cafe-rainbowterrace" style="left:31.91%;top:94.4%;width:3.0%;height:5.06%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（9店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-oozakura-awase"><span class="tn" style="background:#0d366b;">5</span>総合運動公園のそばで食券を買って入る豚骨</a>
+</div>
+<div class="sec red">あぐー豚・県産牛・ステーキ・焼肉</div>
+<div class="links">
+<a href="#c-okinawacity-niku-yakiniku-tengu"><span class="tn" style="background:#e34948;">10</span>石垣牛とあぐー豚を無煙ロースターで</a>
+<a href="#c-okinawacity-niku-noborien-awase"><span class="tn" style="background:#e34948;">13</span>県産和牛とホルモンの炭火焼肉</a>
+</div>
+<div class="sec green">居酒屋・泡盛と肴・沖縄料理</div>
+<div class="links">
+<a href="#c-okinawacity-izakaya-yorunokaze"><span class="tn" style="background:#3f7d20;">25</span>高原の高台で夜景を見る酒場</a>
+<a href="#c-okinawacity-izakaya-hinoe"><span class="tn" style="background:#3f7d20;">27</span>自家栽培ゴーヤーを出す80席</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-aw-plazahouse"><span class="tn" style="background:#4a3aa7;">30</span>ルートビアの店が初めて出した通し営業の食堂</a>
+<a href="#c-okinawacity-amerika-rose-garden"><span class="tn" style="background:#4a3aa7;">33</span>赤い三角屋根のアメリカ式の食堂</a>
+</div>
+<div class="sec yellow">喫茶・カフェ・ぜんざい・洋食</div>
+<div class="links">
+<a href="#c-okinawacity-cafe-mothercoffee"><span class="tn" style="background:#eda100;">44</span>朝8時から開くダッチベイビーの店</a>
+<a href="#c-okinawacity-cafe-rainbowterrace"><span class="tn" style="background:#eda100;">45</span>あやかりの杜2階の眺めのカフェ</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大5 読谷・嘉手納・北谷（北西の隣接市町村）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap" style="width:98.2mm;">
+<img src="img/okinawacity/_map6.jpg" alt="中心部拡大5 読谷・嘉手納・北谷（北西の隣接市町村）">
+<a href="#c-okinawacity-soba-kamesoba-kadena" style="left:95.28%;top:43.48%;width:3.74%;height:1.8%;"></a>
+<a href="#c-okinawacity-soba-kintiti" style="left:54.99%;top:4.83%;width:3.74%;height:1.8%;"></a>
+<a href="#c-okinawacity-amerika-pizza-in-okinawa" style="left:38.64%;top:95.99%;width:3.74%;height:1.8%;"></a>
+</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（3店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-kamesoba-kadena"><span class="tn" style="background:#0d366b;">6</span>道の駅かでなで食べるあぐー出汁のそば</a>
+<a href="#c-okinawacity-soba-kintiti"><span class="tn" style="background:#0d366b;">9</span>県産小麦の自家製生麺と8種の魚節の出汁</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-pizza-in-okinawa"><span class="tn" style="background:#4a3aa7;">34</span>嘉手納基地第1ゲート向かいのピザ店</a>
+</div>
+</div>
+<div class="mapsec">
+<div class="mapttl">🗾 店舗マップ — 中心部拡大6 宜野湾・中城（南の隣接市町村）（ピンをタップで各店のページへ）</div>
+<div class="mapwrap">
+<img src="img/okinawacity/_map7.jpg" alt="中心部拡大6 宜野湾・中城（南の隣接市町村）">
+<a href="#c-okinawacity-soba-yuyujuan" style="left:95.89%;top:88.54%;width:2.36%;height:4.98%;"></a>
+<a href="#c-okinawacity-soba-fukuwarai" style="left:9.4%;top:65.57%;width:2.36%;height:4.98%;"></a>
+<a href="#c-okinawacity-amerika-riders-garage" style="left:71.94%;top:7.17%;width:2.36%;height:4.98%;"></a>
+<a href="#c-okinawacity-amerika-flamingo" style="left:2.73%;top:69.11%;width:2.36%;height:4.98%;"></a>
+</div>
+<div class="mapnote">ピンの色はカテゴリ見出しの色に対応。番号は掲載順(各カードの番号バッジと一致)。地図: © OpenStreetMap contributors</div>
+</div>
+<div class="toc">
+<div class="th">この地図の店（4店・番号はピンと同じ）</div>
+<div class="sec beer">沖縄そば・麺</div>
+<div class="links">
+<a href="#c-okinawacity-soba-yuyujuan"><span class="tn" style="background:#0d366b;">7</span>木々に囲まれた古民家で食べる県産素材のそば</a>
+<a href="#c-okinawacity-soba-fukuwarai"><span class="tn" style="background:#0d366b;">8</span>白醤油の中華そばと麻婆を出す大山の食堂</a>
+</div>
+<div class="sec violet">コザのアメリカン（タコス・バーガー）</div>
+<div class="links">
+<a href="#c-okinawacity-amerika-riders-garage"><span class="tn" style="background:#4a3aa7;">35</span>古い車を置いたガレージ造りの食堂</a>
+<a href="#c-okinawacity-amerika-flamingo"><span class="tn" style="background:#4a3aa7;">36</span>深夜まで開くタコスとタコライスの店</a>
+</div>
+</div>
+
+
+
+<div class="note"><b>回り方のコツ:</b>沖縄市は<b>1974年に市制を施行</b>した市で（2024年12月に市制施行50周年の記念式典）、「<b>国際文化観光都市</b>」を掲げている。市の中心は旧コザ市の街で、<b>嘉手納基地の門前町として育ったので、沖縄料理とアメリカの食が並んで残っている</b>。<b>沖縄全島エイサーまつり</b>（2024年で第69回。「道じゅねー」「中日」「最終日」の3日間）が開かれる街でもある。歩くなら ①<b>中央（コザ一番街・中央パークアベニュー）</b>＝バス「中の町」「コザ」。アーケードの一番街と、かつての「センター通り」のパークアベニューに、酒場とタコスの草分けがある。 ②<b>上地（中の町）</b>＝中央の東隣。中の町交差点の周りに、深夜まで開く焼肉とホルモンの店が集まる。 ③<b>園田・胡屋</b>＝国道330号と県道20号の交点の周り。ステーキハウスと地元客の居酒屋。 ④<b>泡瀬・比屋根</b>＝市の東、中城湾に面した埋め立て地と住宅地。駐車場のある大箱と喫茶が多い。 ⑤<b>知花・美里・高原</b>＝市の北と東。沖縄アリーナと東南植物楽園の方面で、車で行く店。 ⑥<b>ゲート通り（中央・上地の一部）</b>＝嘉手納基地第2ゲートへ続く通り。英語の看板が残る。<br><br><b>沖縄市の食の成り立ち</b>＝<b>タコスとタコライス</b>（小麦粉のトルティーヤに挽き肉・レタス・チーズを挟むタコスは、米軍とともに戦後の沖縄へ入った。その具をご飯に載せたのがタコライス）、<b>ハンバーガーとルートビア</b>（A&W が沖縄に来たのは本土復帰前の<b>1963年11月1日</b>で、フィリピンから北上した2人の米国人が嘉手納の近くの屋宜原に開いたドライブインが1号店。<b>ルートビアは約14種類以上のハーブを原料にした炭酸飲料でアルコールは入っておらず、全店でおかわり無料</b>。以上はエイアンドダブリュ沖縄株式会社〈1973年12月25日設立〉の公式サイトの沿革による）、<b>ステーキハウス</b>（スープ・サラダ・ライスが付く沖縄式）、<b>ゴーヤーバーガー</b>（県内のハンバーガー店ジェフが出す、ゴーヤーの天ぷらを挟んだもの）、そして<b>沖縄そば</b>（市内には製麺所の直営食堂と我部祖河系の店がある）と<b>あぐー豚・県産和牛</b>、<b>泡盛</b>。<b>沖縄ぜんざい</b>（金時豆の上に氷を山盛りにした冷たい甘味）も喫茶店で出る。<br><br><b>本書の収録について</b>＝沖縄市は、<b>web に自分の媒体を持たない老舗が多い</b>。本書は「店が自分で出した2025〜2026年の情報」と「閉店していないことの確認」の2つを満たした店だけを載せているため、市内だけでは章が埋まらず、<b>うるま市・北谷町・北中城村・中城村・宜野湾市・読谷村・嘉手納町の店を「近隣」として加えている</b>（各カードに印がある）。載っていない名店が市内に多くあることは、基準を下げない結果なので、現地では別途お確かめください。</div>
+
+<h2 id="s-soba" class="c-beer">沖縄そば・麺</h2>
+<div class="card" id="c-okinawacity-soba-gabusoka">
+<img class="hero" src="img/okinawacity/okinawacity-soba-gabusoka.jpg" alt="我部祖河食堂　泡瀬店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">1</span>我部祖河食堂　泡瀬店<span class="yomi">がぶそかしょくどう　あわせてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1966年創業の我部祖河食堂の沖縄市内の店舗で、創業者が考案したとされる元祖ソーキそばを看板にしている。総席数は70席で、子ども連れでの来店を受け付けている。スープは大量の豚骨をブレンドしたもので、本ソーキは秘伝の甘いタレでじっくり煮込む。メニューは元祖ソーキそばのほか三枚肉そば、肉そば、中味そば、テビチそばが並び、大・中・小のサイズが選べる。店内の喫煙可否はぐるなびの店舗オフィシャルページでは「店舗へお問い合わせください」と案内されている。通信販売も行っており、公式サイトからソーキ肉やそばの発送を注文できる。</div>
+<div class="sig"><b>一皿:</b>元祖ソーキそば（甘いタレで煮込んだ豚のあばら肉をのせた一杯）、三枚肉そば（豚バラ肉の角煮をのせた一杯）、テビチそば（煮込んだ豚足をのせた一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00～21:00（ラストオーダー20:30）（ぐるなび店舗オフィシャルページ 2026-12-22 取得）。おきなわ物語の施設ページは「11:00～20:30（ラストオーダー）」と記載しており、表記が異なる。</td></tr>
+<tr><th>定休日</th><td class="off">元旦</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬1-2-29</td></tr>
+<tr><th>予約</th><td>ぐるなびのネット予約は受け付けていない。席の予約の可否は公式サイトにも掲載が無いため、電話で確認する。 — <a href="tel:0989392456">☎ 098-939-2456</a> ／ <a href="https://www.gabusokasoba.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>ソーキそば発祥の店として知られる我部祖河食堂の沖縄市内の店で、ソーキ・三枚肉・テビチという沖縄そばの代表的な具がひと通りそろう。営業の根拠は、沖縄観光コンベンションビューローが運営する「おきなわ物語」の施設ページに最終更新日 2025.12.10 と表示されていること（2026-12-22 取得）と、ぐるなびの店舗オフィシャルページおよび公式サイトを2026-12-22に読み、閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが、該当する告知・報道は見つからなかった。公式の交流サイトはInstagram（gabusokasoba）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%88%91%E9%83%A8%E7%A5%96%E6%B2%B3%E9%A3%9F%E5%A0%82%E3%80%80%E6%B3%A1%E7%80%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC1-2-29">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.gabusokasoba.com）より引用 / 外観: 写真なし / 参照元: <a href="https://www.okinawastory.jp/gourmet/600021059">住所・電話番号・営業時間・休業日・公式サイトとInstagramの所在、最終更新日 2025.12.10 の表示 2026-12-22 取得</a> / <a href="https://fbum803.gorp.jp/">店舗オフィシャルページ。席数70席・営業時間・定休日・子ども連れ可 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/7s7pj8a10000/menu1/">メニューと価格 2026-12-22 取得</a> / <a href="https://www.gabusokasoba.com/">公式サイト。通信販売と料理写真 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-komehachi">
+<img class="hero" src="img/okinawacity/okinawacity-soba-komehachi.jpg" alt="米八そば 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">2</span>米八そば<span class="yomi">こめはちそば</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">沖縄市泡瀬で昼のみ営業する沖縄そば店。営業は11:00から15:00までで、売り切れ次第その日の営業を終える。定休は木曜と金曜で、祝日は営業する。ソーキ・三枚肉・テビチ・炙りハーモー手羽先などのトッピングを後から足せるほか、紅生姜入りの卵焼きのような「紅玉」という独自のトッピングを置いている。ゆし豆腐そばを除く各品は持ち帰り用のパックでも同じ料金で受け取れ、年末には年越しそばの注文も受ける。5歳以下にはミニそばを無料で出す。公式サイトでは通信販売とグッズ販売も行い、Uber Eatsでの配達にも対応している。総席数は掲載ページでは35席とされている。</div>
+<div class="sig"><b>一皿:</b>ソーキそば（豚のあばら肉をのせた一杯）、ゆし豆腐そば（固める前のやわらかい豆腐をのせた一杯。持ち帰り不可）、紅玉（紅生姜入りの卵焼きのようなトッピング）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00～15:00（売り切れ次第終了）</td></tr>
+<tr><th>定休日</th><td class="off">木曜・金曜（祝日は営業）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬5-29-6</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の案内は無い。持ち帰りと年越しそばの注文は電話で受け付けている。 — <a href="tel:0989383266">☎ 098-938-3266</a> ／ <a href="https://www.komehatisoba.rocks/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>泡瀬の住宅地で昼だけ営業し、独自のトッピングと持ち帰りパックを用意している地元向けの沖縄そば店。営業の根拠は、店の公式サイトのお知らせ欄に 2026.11.01 付で「毎年恒例！年越しそばの受付開始！」、2026.02.08 付で「新メニュー“炙りハーモー手羽先”始めました。」が掲載されていること（2026-12-22 取得）。あわせて公式サイトを2026-12-22に読み、閉店・休業・移転の告知が無いことを確かめ、同日に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトはX（nidaimeKHS）とFacebook（komehatisoba）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%B1%B3%E5%85%AB%E3%81%9D%E3%81%B0%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC5-29-6">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（image.jimcdn.com）より引用 / 外観: 写真なし / 参照元: <a href="https://www.komehatisoba.rocks/">公式サイト。住所・電話番号・営業時間・定休日・お知らせ欄の 2026.11.01 と 2026.02.08 の掲載、料理写真 2026-12-22 取得</a> / <a href="https://www.komehatisoba.rocks/%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC/">公式サイトのメニュー案内。トッピング・紅玉200円・持ち帰りパック・5歳以下ミニそば無料 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/k2n24v400000/">住所・総席数35席の掲載 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-nankuru796">
+<img class="hero" src="img/okinawacity/okinawacity-soba-nankuru796.jpg" alt="796（ナンクル） 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">3</span>796（ナンクル）<span class="yomi">ナンクル</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1975年に沖縄で最初にアーケードになった商店街「一番街」の一角にある沖縄そば店。コンクリート打ちっぱなしの壁にランプの灯りという造りで、昔ながらの商店街の中では新しい部類に入る。スープは県産アグー豚の豚骨を超高圧の圧力鍋で炊き、県産やんばる若鶏を合わせる。麺は沖縄市の老舗「知念製麺所」の生麺を使う。品書きは「至高の沖縄そば」「二郎系アグー沖縄そば」「月替わり沖縄そば」「ハーブが香るバターチキンカレーそば」など。カレーそばにはライス・温泉卵・チーズの3点セットを付けられ、残ったスープでチーズリゾットにして締める食べ方を案内している。至高の沖縄そばは、のせる肉にラフテーを選べる。営業は昼のみで、ラストオーダーは14:30。通信販売では「ナンクルそば」の名で4食セットを扱う。</div>
+<div class="sig"><b>一皿:</b>至高の沖縄そば（アグー豚の豚骨とやんばる鶏の出汁の定番。のせる肉を選べる）、ハーブが香るバターチキンカレーそば（ハーブとスパイスを合わせたカレースープにやんばる鶏をのせる）、月替わり沖縄そば（毎月内容が変わる一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00～15:00（ラストオーダー14:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜日</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央1-2-3 神里ビル</td></tr>
+<tr><th>予約</th><td>予約の受け付けについては公式サイトにも取材記事にも記載が無く、2026-12-22 時点で確認できなかった。 — <a href="tel:08074716296">☎ 080-7471-6296</a> ／ <a href="https://nankuru796.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザの一番街で県産の食材と沖縄市の製麺所の生麺を使い、カレーそばや月替わりそばまで出す新しい形の沖縄そば店。営業の根拠は、沖縄観光コンベンションビューローが運営する「おきなわ物語」が掲載日 2026.06.03 でこの店を取材し、店長の話・住所・営業時間・定休日を載せた記事を出していること（2026-12-22 取得）と、店の公式オンラインショップのお知らせに更新日 2025/06/01 の記事があり、2026-12-22 に読んで閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトはInstagram（nankuru796）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=796%EF%BC%88%E3%83%8A%E3%83%B3%E3%82%AF%E3%83%AB%EF%BC%89%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE1-2-3%20%E7%A5%9E%E9%87%8C%E3%83%93%E3%83%AB">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（nankuru796.com）より引用 / 外観: 写真なし / 参照元: <a href="https://www.okinawastory.jp/news/tourism/4677">取材記事。住所・営業時間・定休日・品書き・店長の話。掲載日 2026.06.03 2026-12-22 取得</a> / <a href="https://nankuru796.com/">公式オンラインショップ。通販の価格・料理写真・お知らせ（更新日 2025/06/01） 2026-12-22 取得</a> / <a href="https://nankuru796.com/help/about">店舗情報（会社名・所在地・電話番号）と出汁・麺のこだわり 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-akamichi-nakanomachi">
+<img class="hero" src="img/okinawacity/okinawacity-soba-akamichi-nakanomachi.jpg" alt="屋台赤道ラーメン　中の町店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-soba-akamichi-nakanomachi_exterior.jpg" alt="屋台赤道ラーメン　中の町店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">4</span>屋台赤道ラーメン　中の町店<span class="yomi">やたいあかみちらーめん　なかのまちてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">屋台から始まった沖縄のラーメン店の中の町店。株式会社イクソス沖縄が運営し、北中城・泡瀬・中の町・首里駅前・石川・赤道に店を構える。中の町店は日曜から木曜が22:00から翌5:00（ラストオーダー翌4:50）、金曜と土曜が23:00から翌6:00（ラストオーダー翌5:50）で、コザの繁華街で飲んだあとの締めに使われる時間帯に開ける。定休日は無い。総席数は30席で個室がある。昭和の雰囲気を残した造りで、品書きはつけめん（冷・温）、こうぞうめん、チャーシューメン、スタミナラーメン、特製辛みそラーメン、濃厚エビ辛みそラーメンなど。自家製の餃子とウコンしゅうまい、マーボー丼・かつ丼・チャーハンといった飯ものも置く。夏は冷やしラーメンと冷やしつけ麺が加わり、時間帯によって割安になるメニューもある。</div>
+<div class="sig"><b>一皿:</b>濃厚エビ辛みそラーメン（エビの風味を効かせた辛い味噌スープの看板）、こうぞうめん（うま辛のまぜ麺）、自家製手作りあかみち餃子（店で包む餃子）</div>
+<table class="info">
+<tr><th>営業時間</th><td>日曜～木曜 22:00～翌5:00（ラストオーダー翌4:50）、金曜・土曜 23:00～翌6:00（ラストオーダー翌5:50）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市上地2-2-19</td></tr>
+<tr><th>予約</th><td>公式サイトに予約の案内は無い。席の予約の可否は電話で確認する。 — <a href="tel:0989301050">☎ 098-930-1050</a> ／ <a href="https://akamichi-ramen.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄そば以外の麺として、コザの繁華街で深夜から朝まで開ける屋台出自のラーメン店を入れた。営業の根拠は、赤道ラーメンの公式サイトのお知らせ欄に 2025.3.7 付の記事（首里駅前店のリニューアル開店）が掲載されていること（2026-12-22 取得）と、同サイトの店舗案内に中の町店の住所・電話番号・営業時間・席数が載っており、2026-12-22 に読んで閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%8B%E5%8F%B0%E8%B5%A4%E9%81%93%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E3%80%80%E4%B8%AD%E3%81%AE%E7%94%BA%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%8A%E5%9C%B02-2-19">Googleマップで開く</a>
+<div class="src">写真: ぐるなび（rimage.gnst.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://akamichi-ramen.com/">公式サイト。お知らせ欄の 2025.3.7 の掲載 2026-12-22 取得</a> / <a href="https://akamichi-ramen.com/shop.html">公式サイトの店舗案内。中の町店の住所・電話番号・営業時間・定休日・席数・駐車場 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/g602km2s0000/menu1/">メニューと価格 2026-12-22 取得</a> / <a href="https://fbwj206.gorp.jp/">店舗オフィシャルページ。席数30席・外観と料理の写真 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-oozakura-awase">
+<img class="hero" src="img/okinawacity/okinawacity-soba-oozakura-awase.jpg" alt="ラーメン大桜　泡瀬店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-soba-oozakura-awase_exterior.jpg" alt="ラーメン大桜　泡瀬店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">5</span>ラーメン大桜　泡瀬店<span class="yomi">らーめんおおざくら　あわせてん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">沖縄県内と首都圏に店を持つラーメン大桜の店舗で、沖縄県総合運動公園のすぐそばにある。入口に食券機があり、券を買ってから席に着く。総席数は39席で全席禁煙、個室は無い。営業は月曜から日曜まで11:00から22:00で、料理もドリンクもラストオーダーは21:30、定休日は無い。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB・ディスカバー・銀聯）、電子マネー（楽天Edy・Suica・PASMO・ICOCA・iD・QUICPay）、QRコード決済（PayPay・d払い・au PAY）に対応する。沖縄県内限定の品としてアーサを使ったつけ麺を置く。店の前にはシーサーが置かれている。</div>
+<div class="sig"><b>一皿:</b>のりたま（海苔と味玉をのせた豚骨ラーメン）、赤ラーメン（辛みを利かせた一杯）、アーサ塩つけ（沖縄のアーサを使った塩味のつけ麺）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月曜～日曜 11:00～22:00（料理ラストオーダー21:30、ドリンクラストオーダー21:30）</td></tr>
+<tr><th>定休日</th><td class="off">なし</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡北中城村美崎88-1</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約は受け付けていない。席の予約の可否は電話で確認する。 — <a href="tel:0989231981">☎ 098-923-1981</a> ／ <a href="https://oozakura.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄そばだけでなくラーメンも章に入れる方針で、沖縄市泡瀬地区のすぐ隣、総合運動公園の目の前という立地から選んだ。所在地は北中城村なので隣接市町村として扱う。営業の根拠は、ホットペッパーグルメの店舗ページに「2025/11/18 更新」と表示されていること（2026-12-22 取得）と、ラーメン大桜の公式サイトのお知らせ欄に 2026.12.18 付の記事があり、店舗案内に泡瀬店が現在も掲載されていることを2026-12-22に読んで確かめたこと。同サイトのお知らせには森野店と中山駅前店の閉店が載っているが、いずれも泡瀬店とは別の店舗である。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%E5%A4%A7%E6%A1%9C%E3%80%80%E6%B3%A1%E7%80%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%8C%97%E4%B8%AD%E5%9F%8E%E6%9D%91%E7%BE%8E%E5%B4%8E88-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001108471/">住所・アクセス・営業時間・定休日・席数・支払い方法・「2025/11/18 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001108471/tel/">電話番号 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001108471/photo/">店が掲載した料理と外観の写真一覧 2026-12-22 取得</a> / <a href="https://oozakura.co.jp/shop/">公式サイトの店舗案内。泡瀬店の掲載 2026-12-22 取得</a> / <a href="https://oozakura.co.jp/news/">公式サイトのお知らせ欄。2026.12.18 までの掲載 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-kamesoba-kadena">
+<img class="hero" src="img/okinawacity/okinawacity-soba-kamesoba-kadena.jpg" alt="本家亀そば　道の駅かでな店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">6</span>本家亀そば　道の駅かでな店<span class="yomi">ほんけかめそば　みちのえきかでなてん</span></div>
+<div class="chips"><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">県産あぐー豚から取った出汁を売りにする沖縄そば店で、道の駅かでなの中に入っている。総席数は15席で、店内は全面禁煙、建物の外に喫煙場所がある。子ども連れでの来店を受け付ける。営業は10:30から21:00で、定休日は無いが不定休がある。品書きは、素のそばにあたる「亀そば」に小と大があり、軟骨ソーキ・三枚肉・本ソーキ・肉野菜・あぐー肉と具で分かれる。マグロの中落ち丼、三枚肉丼、あぐーの生姜焼き丼にはそばが付くセットがある。携帯電話は3社とも通じる。</div>
+<div class="sig"><b>一皿:</b>亀そば（県産あぐー豚から取った出汁の基本の一杯。小と大がある）、本ソーキそば（豚のあばら肉をのせた一杯）、あぐー肉そば（あぐー豚の肉をのせた一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>10:30～21:00（ぐるなび店舗オフィシャルページには「時短営業中となるため、営業時間につきましては直接お店までお問合せください」という但し書きが付いている）</td></tr>
+<tr><th>定休日</th><td class="off">定休日なし（不定休日あり）</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡嘉手納町屋良1026-3 道の駅かでな</td></tr>
+<tr><th>予約</th><td>ぐるなびのネット予約は受け付けていない。席の予約の可否は電話で確認する。 — <a href="tel:09030108156">☎ 090-3010-8156</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の北西に隣接する嘉手納町の道の駅にあり、車で回るときに立ち寄れるあぐー出汁の沖縄そば店として入れた。所在地が嘉手納町なので隣接市町村として扱う。営業の根拠は、ぐるなびの店舗オフィシャルページに掲載されている写真の更新日が 2026-02-19 と記録されていること（2026-12-22 取得）と、同ページを2026-12-22に読んで閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトは対象なし。なお同ページの営業時間には時短営業中という古い但し書きが残っているため、時間は電話で確かめてから向かうとよい。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%9C%AC%E5%AE%B6%E4%BA%80%E3%81%9D%E3%81%B0%E3%80%80%E9%81%93%E3%81%AE%E9%A7%85%E3%81%8B%E3%81%A7%E3%81%AA%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%98%89%E6%89%8B%E7%B4%8D%E7%94%BA%E5%B1%8B%E8%89%AF1026-3%20%E9%81%93%E3%81%AE%E9%A7%85%E3%81%8B%E3%81%A7%E3%81%AA">Googleマップで開く</a>
+<div class="src">写真: ぐるなび（rimage.gnst.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://f243104.gorp.jp/">店舗オフィシャルページ。住所・営業時間・定休日・席数15席・禁煙・子ども連れ可、掲載写真の更新日 2026-02-19 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/2zt9aazb0000/">電話番号と掲載写真 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/2zt9aazb0000/menu1/">メニューと価格 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-yuyujuan">
+<img class="hero" src="img/okinawacity/okinawacity-soba-yuyujuan.jpg" alt="悠愉樹庵 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-soba-yuyujuan_exterior.jpg" alt="悠愉樹庵 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">7</span>悠愉樹庵<span class="yomi">ゆうゆじゅあん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">木々に囲まれた古民家を使った沖縄そばと沖縄郷土料理の店。2025年10月1日にリニューアル開店した。スープは豚だし骨・鶏ガラ・カツオ節をベースに化学調味料を使わずに仕上げる。三枚肉、テビチ、軟骨ソーキはいずれも自家製のタレで煮込む。席は全70席で、テーブル31席（6卓）、座敷20席（3卓）、掘りごたつ15席（3卓）、カウンター4席という内訳。支払いは現金のみで、クレジットカードと電子決済は使えない。予約は電話のみ受け付ける。そばのほかにテビチ定食・イナムドゥチ定食・ヘチマ定食といった定食や、豆腐チャンプルー・ゴーヤーチャンプルーなどの一品、自家製チーズケーキや黒糖ぜんざいも置く。品書きには特定原材料8品目のアレルゲン表示が付く。子ども用の椅子と畳の間があり、お子様そばも用意している。</div>
+<div class="sig"><b>一皿:</b>悠愉（ゆうゆ）そば（軟骨ソーキ・三枚肉・かまぼこをのせた看板の一杯）、軟骨ソーキそば（軟骨まで柔らかく煮込んだ特大の軟骨ソーキをのせた一杯）、テビチそば（下処理した県産豚の豚足をのせた一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00～15:00（悠愉樹庵 公式サイト 2026-12-22 取得）。おきなわ物語の施設ページは「11:00〜16:00（ラストオーダー15:30）」と記載しており、表記が異なる。</td></tr>
+<tr><th>定休日</th><td class="off">日曜日</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡中城村屋宜824-1</td></tr>
+<tr><th>予約</th><td>電話のみで受け付ける。 — <a href="tel:0988952280">☎ 098-895-2280</a> ／ <a href="https://jyuan.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の南東に隣接する中城村にあり、古民家の座敷と掘りごたつで沖縄そばと郷土料理をゆっくり食べられる店として入れた。所在地が中城村なので隣接市町村として扱う。営業の根拠は、公式サイトのお知らせに「2025年10月1日にリニューアルオープンしました。」と掲載され、新聞掲載の記録として沖縄タイムス2026年8月30日付の記事が挙げられていること（2026-12-22 取得）と、同サイトを2026-12-22に読んで閉店・休業・移転の告知が無いことを確かめたこと。沖縄観光コンベンションビューローが運営する「おきなわ物語」の施設ページも最終更新日 2025.10.17 と表示している。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトはInstagram（yuyu_jyuan）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%82%A0%E6%84%89%E6%A8%B9%E5%BA%B5%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E4%B8%AD%E5%9F%8E%E6%9D%91%E5%B1%8B%E5%AE%9C824-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（jyuan.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://jyuan.jp/">公式サイト。住所・電話番号・営業時間・定休日・席数・駐車場・支払い方法・予約方法、お知らせの「2025年10月1日にリニューアルオープン」と新聞掲載 2026年8月30日の記載、料理と外観の写真 2026-12-22 取得</a> / <a href="https://www.okinawastory.jp/gourmet/600020616">住所・電話番号・営業時間・定休日・駐車場・Instagramの所在、最終更新日 2025.10.17 の表示 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-fukuwarai">
+<img class="hero" src="img/okinawacity/okinawacity-soba-fukuwarai.jpg" alt="麻婆食堂　福笑い 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-soba-fukuwarai_exterior.jpg" alt="麻婆食堂　福笑い 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">8</span>麻婆食堂　福笑い<span class="yomi">まーぼーしょくどう　ふくわらい</span></div>
+<div class="chips"><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">麻婆豆腐と中華そばを並べて出す食堂。総席数25席でカウンター席があり、店内は全面禁煙、子ども連れでの来店を受け付ける。麻婆豆腐は数種類の香辛料を独自に配合し、強火で炒めて辛さと痺れを立てる。中華そばは鶏ガラと魚介の出汁をあわせたあっさりしたスープに自家製麺を合わせる。白醤油と鰆節を使う「中華そば白」のほか、新潟の燕三条系をうたう背脂とサバ煮干しの太麺、山岡家を意識したという「家系×ラーショ ピリ辛白とんこつ」、冷やしの担々麺やトムヤムヌードルなど、系統の違う麺を同時に置いているのが特徴。麻婆豆腐定食や麻婆丼と麺を組み合わせたセットもある。営業は平日が昼11:00から15:00と夜17:00から20:00の二部制で、水曜と金曜は昼のみ、土日祝は11:00から20:00の通しになる。</div>
+<div class="sig"><b>一皿:</b>福笑いの特製 濃厚麻婆担々麵（麻婆豆腐をのせた担々麺）、中華そば白（白醤油と鰆節をあわせたスープの一杯）、新潟燕三条系背脂サバ煮干しそば（背脂とサバ煮干しのスープに太麺を合わせた一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木 ランチ11:00～15:00（ラストオーダー15:00）、ディナー17:00～20:00（ラストオーダー20:00）／水曜・金曜はランチのみ／土曜・日曜・祝日 11:00～20:00（ラストオーダー20:00）</td></tr>
+<tr><th>定休日</th><td class="off">定休日なし（不定休日あり）</td></tr>
+<tr><th>住所</th><td>沖縄県宜野湾市大山2-29-21</td></tr>
+<tr><th>予約</th><td>ぐるなびのネット予約は受け付けていない。席の予約の可否は電話で確認する。 — <a href="tel:0989596822">☎ 098-959-6822</a> ／ <a href="https://fc41200.gorp.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>章に沖縄そば以外の麺を入れる方針で、宜野湾市大山にある麻婆豆腐と中華そばの食堂を選んだ。白醤油の中華そばから燕三条系の太麺まで系統の違う麺を同時に出しており、沖縄そばの店が並ぶ章の中で毛色が違う。所在地が宜野湾市なので隣接市町村として扱う。営業の根拠は、ぐるなびの店舗オフィシャルページに掲載されている写真の更新日が 2025-07-22 と記録されていること（2026-12-22 取得）と、同ページとぐるなびの店舗ページを2026-12-22に読んで閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%BA%BB%E5%A9%86%E9%A3%9F%E5%A0%82%E3%80%80%E7%A6%8F%E7%AC%91%E3%81%84%20%E6%B2%96%E7%B8%84%E7%9C%8C%E5%AE%9C%E9%87%8E%E6%B9%BE%E5%B8%82%E5%A4%A7%E5%B1%B12-29-21">Googleマップで開く</a>
+<div class="src">写真: ぐるなび（rimage.gnst.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://fc41200.gorp.jp/">店舗オフィシャルページ。住所・営業時間・定休日・席数25席・禁煙・子ども連れ可、掲載写真の更新日 2025-07-22 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/7bgeud500000/menu1/">メニューと価格 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/7bgeud500000/">電話番号と店が掲載した料理・店内・外観の写真 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-soba-kintiti">
+<img class="hero" src="img/okinawacity/okinawacity-soba-kintiti.jpg" alt="金月そば　読谷本店 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#0d366b;">9</span>金月そば　読谷本店<span class="yomi">きんちちそば　よみたんほんてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">2008年2月に読谷村喜名で始まった沖縄そばの店で、現在は読谷本店のほか恩納店・那覇店・Gala青い海店の4店を構える。麺は沖縄県産小麦「島麦かなさん」を配合した自家製の生麺で、出汁はかつお・さば・宗田節など8種類の魚節から取る。化学調味料は使わない。品書きは、三枚肉・ソーキ2枚・厚揚げがのる「金月そば」、三枚肉と厚揚げの「沖縄そば」、軟骨ソーキ3枚の「炙り軟骨ソーキそば」の3本柱で、それぞれ並・大・小から選べる。営業は11:00から16:00で、売り切れ次第その日の営業を終える。読谷本店は不定休。通信販売もあり、年越しそばの予約も受ける。店舗ごとに品書きが違うので、読谷本店にしかない品がある。</div>
+<div class="sig"><b>一皿:</b>金月そば（三枚肉・ソーキ2枚・厚揚げをのせた看板の一杯）、炙り軟骨ソーキそば（炙った軟骨ソーキを3枚のせた一杯）、沖縄そば（三枚肉と厚揚げをのせた基本の一杯）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00～16:00（売り切れ次第終了）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡読谷村喜名201</td></tr>
+<tr><th>予約</th><td>公式ブログに席の予約の案内は無い。年越しそばなどの注文は時期を限って受け付ける。 — <a href="tel:0989585896">☎ 098-958-5896</a> ／ <a href="https://kintiti.ti-da.net/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>県産小麦を配合した自家製生麺と8種の魚節の出汁という作りで、沖縄市周辺で麺から違いを出している店として入れた。所在地が読谷村なので隣接市町村として扱う。営業の根拠は、店の公式ブログのお知らせが 2026/12/20「【2026年】年内配送終了しました」、2026/11/25「2026年12/1よりスタート！年越しそばのご予約について」と直近まで更新されていること（2026-12-22 取得）と、同ブログを2026-12-22に読んで読谷本店の閉店・休業・移転の告知が無いことを確かめたこと。あわせて2026-12-22に閉店・移転・リニューアルの情報を調べたが該当する告知・報道は見つからなかった。公式の交流サイトはInstagram（kintitisoba）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%87%91%E6%9C%88%E3%81%9D%E3%81%B0%E3%80%80%E8%AA%AD%E8%B0%B7%E6%9C%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E8%AA%AD%E8%B0%B7%E6%9D%91%E5%96%9C%E5%90%8D201">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（img02.ti-da.net）より引用 / 外観: 写真なし / 参照元: <a href="https://kintiti.ti-da.net/">公式ブログ。住所・電話番号・営業時間・定休日、2026/12/20 までのお知らせ 2026-12-22 取得</a> / <a href="https://kintiti.ti-da.net/e12694826.html">公式ブログ「金月そば読谷本店メニュー」。読谷本店の品書きと価格（2024-03-14 掲載）2026-12-22 取得</a> / <a href="https://kintitisoba.com/">公式の通信販売サイト。創業の経緯と麺・出汁の説明 2026-12-22 取得</a></div>
+</div></div>
+<h2 id="s-niku" class="c-red">あぐー豚・県産牛・ステーキ・焼肉</h2>
+<div class="card" id="c-okinawacity-niku-yakiniku-tengu">
+<img class="hero" src="img/okinawacity/okinawacity-niku-yakiniku-tengu.jpg" alt="焼肉 天狗 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-yakiniku-tengu_exterior.jpg" alt="焼肉 天狗 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">10</span>焼肉 天狗<span class="yomi">やきにく てんぐ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">諸見里の国道330号沿いにある焼肉店で、総席数72席。ガスで熱したセラミック炭の遠赤外線で焼く無煙ロースターを全席に入れており、煙が出にくい。注文は全席タブレット式。店内に精米機を置き、その日使う分だけを毎日精米して17時の開店に合わせて炊き上げている。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB・Discover）、電子マネー（楽天Edy・WAON・Suica・PASMO・nanaco・iD・QUICPay）、QRコード決済（PayPay・楽天ペイ・d払い・au PAY）が使える。全席禁煙、Wi-Fiあり、英語メニューあり。週末は混み合うため2〜3日前の予約が案内されている。2025年9月1日でランチ営業は終了し、夜のみの営業。</div>
+<div class="sig"><b>一皿:</b>アグーカルビ（沖縄のブランド豚あぐーのバラ肉。豚トロ・ロースもあり部位の食べ比べができる）／上ハラミ（牛一頭から少量しか取れない横隔膜の希少部位）／肉寿司（薄切りの肉を酢飯にのせた一品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜日 17:00〜23:00（料理L.O. 22:00／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市諸見里1-1-5</td></tr>
+<tr><th>予約</th><td>予約可。電話またはホットペッパーグルメのネット予約（即予約は来店日当日21時まで、リクエスト予約は前日17時まで） — <a href="tel:0989301128">☎ 098-930-1128</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>石垣牛などの黒毛和牛とあぐー豚を同じ卓で味わえ、章の柱である県産牛とあぐー豚の両方を1店で押さえられる。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2026/08/07 更新、クーポン情報が2025/09/01 更新（2026-12-22 取得）。閉店・移転・リニューアルの告知は2026-12-22 時点で確認できず、同ページにも休業の記載なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%20%E5%A4%A9%E7%8B%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E8%AB%B8%E8%A6%8B%E9%87%8C1-1-5">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001036088/">店名・住所・電話・営業時間・定休日・席数・設備・価格（料理 2026/08/07 更新、クーポン 2025/09/01 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001036088/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-inamineya">
+<img class="hero" src="img/okinawacity/okinawacity-niku-inamineya.jpg" alt="稲嶺家 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-inamineya_exterior.jpg" alt="稲嶺家 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">11</span>稲嶺家<span class="yomi">いなみねや</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">自社牧場で育てた沖縄県産黒毛和牛を出す焼肉店。総席数52席で、テーブル4名席が6卓、掘りごたつ8名席が2つ、6〜12名の完全個室が1室あり、店舗奥のテーブル席は16〜24名で貸し切れる。多くの部位にハーフサイズ（1人前の半量）があり、少人数でも部位を食べ比べできる。霜降りあぐーの特上ロース・特上バラも置く。全席禁煙。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB・Discover・銀聯）が使える。来店のピークは19時ごろ。</div>
+<div class="sig"><b>一皿:</b>特上カルビ（自社牧場直送の県産黒毛和牛のバラ肉。ハーフと1人前を選べる）／ヒレ肉（赤身の希少部位。脂肪が少ない）／ミックスホルモン（牛の内臓の盛り合わせ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜日・祝日・祝前日 17:00〜22:30（料理L.O. 22:00／ドリンクL.O. 22:00）</td></tr>
+<tr><th>定休日</th><td class="off">水曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬4-21-6</td></tr>
+<tr><th>予約</th><td>予約可。ホットペッパーグルメのネット予約で受け付けている。電話番号は掲載ページに表示されないため未確認</td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>自社牧場で肥育した県産黒毛和牛を扱う店で、章の柱である県産牛を生産から出せる例として入れる。ハーフサイズがあり少人数でも部位を比べられる点も他店と違う。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2026/11/02 更新、店内写真が2026/11/19 更新（2026-12-22 取得）。閉店・移転・リニューアルの告知は2026-12-22 時点で確認できず。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%A8%B2%E5%B6%BA%E5%AE%B6%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC4-21-6">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004558981/">店名・住所・営業時間・定休日・席数・設備・価格（料理 2026/11/02 更新、店内写真 2026/11/19 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004558981/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-gyumon">
+<img class="hero" src="img/okinawacity/okinawacity-niku-gyumon.jpg" alt="ホルモン焼肉 牛モン 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-gyumon_exterior.jpg" alt="ホルモン焼肉 牛モン 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">12</span>ホルモン焼肉 牛モン<span class="yomi">ほるもんやきにく ぎゅうもん</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">牛・豚・鶏の内臓肉を部位ごとに並べる焼肉店で、焼き台は七輪の炭火。胃袋・小腸・大腸・心臓・動脈など、ふつうの焼肉店では見ない部位が多い。総席数36席で、カウンター6席、テーブル4名席と6名席、掘りごたつ4名席と6名席がある。貸し切りは最大36名まで。全席禁煙。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB）が使える。昼は弁当のテイクアウトを出していて、売り切れ次第終了。自宅用の焼肉セット（3,877円税込〜）の持ち帰りもある。来店のピークは19時ごろ。</div>
+<div class="sig"><b>一皿:</b>シマチョウ（牛の大腸。店の一番人気）／ホルモン3品盛り（内臓肉3種の盛り合わせ）／ちょい辛冷麺（締めに食べる辛味のある冷麺）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜土・祝日・祝前日 17:00〜23:30（料理L.O. 22:30／ドリンクL.O. 23:00）。昼は弁当のテイクアウトのみ</td></tr>
+<tr><th>定休日</th><td class="off">日曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市仲宗根町25-9</td></tr>
+<tr><th>予約</th><td>予約可。電話またはホットペッパーグルメのネット予約。掘りごたつ席は人気のため事前予約が案内されている — <a href="tel:0989371291">☎ 098-937-1291</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>あぐー豚や和牛の店が多いこの章に対し、内臓肉を七輪の炭火で焼かせる専門店として性格が違う。市役所の向かいで単身でも入れるカウンターがある点も使いやすい。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2025/05/23 更新、クーポン情報が2025/05/12 更新、店舗情報が2026/01/05 更新（2026-12-22 取得）。閉店・移転・リニューアルの告知は2026-12-22 時点で確認できず。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%AB%E3%83%A2%E3%83%B3%E7%84%BC%E8%82%89%20%E7%89%9B%E3%83%A2%E3%83%B3%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%BB%B2%E5%AE%97%E6%A0%B9%E7%94%BA25-9">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001162057/">店名・住所・電話・営業時間・定休日・席数・設備・価格（料理 2025/05/23 更新、クーポン 2025/05/12 更新、店舗情報 2026/01/05 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001162057/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-noborien-awase">
+<img class="hero" src="img/okinawacity/okinawacity-niku-noborien-awase.jpg" alt="焼肉ホルモン のぼり苑 泡瀬店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-noborien-awase_exterior.jpg" alt="焼肉ホルモン のぼり苑 泡瀬店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">13</span>焼肉ホルモン のぼり苑 泡瀬店<span class="yomi">やきにくほるもん のぼりえん あわせてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">店主が仕入れから選ぶ県産和牛と輸入牛の赤身、内臓肉を炭火で焼かせる店。総席数56席で、テーブル4名席が4卓（席ごとに仕切りあり）、掘りごたつ4名席が4つ、座敷4名席が8つ、2名の半個室が2室。座敷は最大16名まで同じ空間で使える。最大宴会収容は16人で、店全体の貸し切りは受けていない。全席禁煙で、入口横に屋外の喫煙スペースがある。Wi-Fiと英語メニューあり。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB・Discover・銀聯）が使える。来店のピークは19時ごろ。読谷村にも系列店がある。</div>
+<div class="sig"><b>一皿:</b>厚切り牛タン（牛1頭から1〜2人前しか取れない部位を厚切りにしたもの）／焼きすき（黒毛和牛を溶き卵にからめて食べるすき焼き風の一品）／本日のホルモン盛り（その日の内臓肉5品の盛り合わせ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火〜日・祝日・祝前日 16:00〜翌0:00（料理L.O. 23:15／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市比屋根1-2-6</td></tr>
+<tr><th>予約</th><td>予約可。電話（098-989-1131）またはネット予約。掘りごたつ・座敷は席数に限りがあり早めの予約が案内されている — <a href="tel:0989891131">☎ 098-989-1131</a> ／ <a href="https://noborien.owst.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>県産和牛の赤身と内臓肉を炭火で一度に出す店で、泡瀬・比屋根側から章を支える。座敷と掘りごたつが多く子ども連れでも使える点が、カウンター中心の他店と違う。営業の根拠＝ホットペッパーグルメの店舗ページの店舗情報が2026/04/16 更新（2026-12-22 取得）。店が自分で持つ公式ページ（noborien.owst.jp）を2026-12-22 に読み、閉店・休業・移転の告知が無いことを確認した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%83%9B%E3%83%AB%E3%83%A2%E3%83%B3%20%E3%81%AE%E3%81%BC%E3%82%8A%E8%8B%91%20%E6%B3%A1%E7%80%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%AF%94%E5%B1%8B%E6%A0%B91-2-6">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://noborien.owst.jp/">店の公式ページ。住所・電話・営業時間・定休日・価格（2026-12-22 取得）</a> / <a href="https://www.hotpepper.jp/strJ003893430/">席数・設備・支払い方法・価格（店舗情報 2026/04/16 更新、料理 2024/10/15 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003893430/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-kannichikan">
+<img class="hero" src="img/okinawacity/okinawacity-niku-kannichikan.jpg" alt="焼肉専門店 韓日館 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-kannichikan_exterior.jpg" alt="焼肉専門店 韓日館 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">14</span>焼肉専門店 韓日館<span class="yomi">やきにくせんもんてん かんにちかん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">創業47年の焼肉店で、肉は店で1枚ずつ手切りし、厚みを残して出す。たれは開店以来のレシピの自家製で、果実の甘みがある。昼も夜も焼肉食べ放題があり、夜は90分で全29品、昼は全25品。サラダバーとドリンクバーはセルフサービス。総席数89席で、7名までの個室が3部屋、座敷の大広間、掘りごたつ、他の席と接しないボックス型の洋風ソファ席がある。80名以上なら店ごと貸し切れる。全席禁煙で、屋外に喫煙スペースがある。車いすで入店でき、トイレも車いすで使える。英語と韓国語のメニューがあり、どちらも話せる従業員がいる。自家製キムチは持ち帰りができる。</div>
+<div class="sig"><b>一皿:</b>焼肉食べ放題（手切りの厚切り肉を夜は全29品、昼は全25品。サラダバー付き）／韓日館セット（焼肉と小鉢を組んだ看板のセット）／ユッケジャンスープ（辛い牛肉のスープ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日・祝日・祝前日 11:00〜15:00（料理L.O. 14:00／ドリンクL.O. 14:00）、17:00〜21:30（料理L.O. 21:00／ドリンクL.O. 21:00）</td></tr>
+<tr><th>定休日</th><td class="off">無休（お盆と1月1日は休み。ホットペッパーグルメの店舗ページでは「不定休」と記載）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬1-40-13</td></tr>
+<tr><th>予約</th><td>予約可。店の電話は098-938-2945。ぐるなびの公式ページに載る予約・問い合わせ用の番号は050-5493-2274。ホットペッパーグルメのネット予約は2026-12-22 時点で受け付けていない — <a href="tel:0989382945">☎ 098-938-2945</a> ／ <a href="https://fbwm700.gorp.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>手切りの厚切り肉を食べ放題で出す店で、1人前ずつ量り売りする他店とは使い方が違う。個室3部屋と座敷の大広間があり、家族連れや大人数の集まりを受けられる点も章の中で役割がある。営業の根拠＝ホットペッパーグルメの店舗ページが2026/11/20 更新で、その中身（食べ放題の品数・価格・持ち帰りのキムチ）を2026-12-22 に自分で読み直して確認した。店のぐるなび公式ページ（fbwm700.gorp.jp）も2026-12-22 に読み、閉店・休業・移転・リニューアルの語が1件も無いことを確認。閉店・移転の告知は2026-12-22 時点で他にも確認できず。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E5%B0%82%E9%96%80%E5%BA%97%20%E9%9F%93%E6%97%A5%E9%A4%A8%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC1-40-13">Googleマップで開く</a>
+<div class="src">写真: ぐるなび（rimage.gnst.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004026098/">食べ放題の品数・価格・席・設備・持ち帰り（2026/11/20 更新）2026-12-22 取得</a> / <a href="https://fbwm700.gorp.jp/">店のぐるなび公式ページ。店名の読み・住所・掲載写真（2026-12-22 取得）</a> / <a href="https://gurunavi.com/ja/fbwm700/rst/">電話番号・営業時間・定休日・駐車場・総席数・店名のカナ表記（2026-12-22 取得）</a> / <a href="https://www.hotpepper.jp/strJ004026098/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-ichikoro">
+<img class="hero" src="img/okinawacity/okinawacity-niku-ichikoro.jpg" alt="焼肉いちころ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-ichikoro_exterior.jpg" alt="焼肉いちころ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">15</span>焼肉いちころ<span class="yomi">やきにく いちころ</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">中の町の通り沿いにあるレンガ調の建物の焼肉店で、総席数17席。内訳はカウンター4席と2〜5名のテーブル席で、12名以上なら貸し切りもできる。沖縄県産黒毛和牛と部位ごとに選んだ輸入牛を使い、自家製のたれはニンニクを控えたフルーツベースの醤油だれ。全席喫煙可。テーブルチャージが1人330円（税込）かかる。支払いはクレジットカード（VISA・マスター・アメックス・JCB・銀聯）、電子マネー、QRコード決済が使える。コースは4,400円から。来店のピークは21時ごろで、カウンターは1人でも入りやすい。</div>
+<div class="sig"><b>一皿:</b>黒毛和牛十秒サーロイン（県産黒毛和牛を薄くスライスし、片面5秒ずつ焼いて黄身だれで食べる焼きしゃぶ）／いちころ盛り（牛）（カルビ・ハラミ・ロース・牛ヒレの4種盛り）／いちころ辛つけ麺（自家製麺の辛いつけ麺。辛さをマイルドから10辛まで選べる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜土 18:00〜23:00（料理L.O. 22:30／ドリンクL.O. 22:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市上地1-15-15</td></tr>
+<tr><th>予約</th><td>予約可。電話（098-959-9386）またはネット予約（即予約は来店日当日21時まで、リクエスト予約は前日17時まで）。12名以上で貸し切り可 — <a href="tel:0989599386">☎ 098-959-9386</a> ／ <a href="https://yakinikubar-ichikoro.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>県産黒毛和牛を薄切りにして数秒だけ焼く焼きしゃぶを出す店で、同じ県産牛でも厚切りを焼かせる他店と重ならない。コザの中心・中の町にあり、17席とカウンター中心なので1人や2人でも使える。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2026/11/14 更新、店舗情報が2026/11/17 更新、クーポン情報が2026/03/03 更新（2026-12-22 取得）。店が自分で持つ公式ページ（yakinikubar-ichikoro.owst.jp）を2026-12-22 に読み、閉店・休業・移転の告知が無いことを確認した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%81%84%E3%81%A1%E3%81%93%E3%82%8D%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%8A%E5%9C%B01-15-15">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003715977/">店名・住所・電話・営業時間・定休日・席数・支払い方法・価格（料理 2026/11/14 更新、店舗情報 2026/11/17 更新）2026-12-22 取得</a> / <a href="https://yakinikubar-ichikoro.owst.jp">店の公式ページ（2026-12-22 取得）</a> / <a href="https://www.hotpepper.jp/strJ003715977/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-shabushabu-hajimemashita">
+<img class="hero" src="img/okinawacity/okinawacity-niku-shabushabu-hajimemashita.jpg" alt="しゃぶしゃぶ居酒屋 しゃぶしゃぶはじめました。 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-shabushabu-hajimemashita_exterior.jpg" alt="しゃぶしゃぶ居酒屋 しゃぶしゃぶはじめました。 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">16</span>しゃぶしゃぶ居酒屋 しゃぶしゃぶはじめました。<span class="yomi">しゃぶしゃぶいざかや しゃぶしゃぶはじめました</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">2025年7月に開いたしゃぶしゃぶの店で、ゴヤ市場の建物の奥にある。豚肉は、昭和30年から同じゴヤ市場で営業している普久原精肉店から仕入れるあぐー豚と、アンデス高原豚（四元豚）の2種類。出汁は鶏ベースでラーメン職人が監修したもので、鍋は1人に1つずつ出すので自分の速さで食べられる。もつ鍋もある。総席数24席（テーブル20席・カウンター4席）で、20名まで貸し切れる。しゃぶしゃぶのほかに島らっきょうの天ぷらや島豆腐の厚揚げなど沖縄の居酒屋料理も置く。全席禁煙。年中無休。支払いはクレジットカード、電子マネー、PayPayが使える。来店のピークは21時ごろ。</div>
+<div class="sig"><b>一皿:</b>食べ比べコース（厳選豚とあぐー豚のバラ・ロースを食べ比べ、締めは沖縄そばの生麺）／あぐー豚のしゃぶしゃぶ（普久原精肉店から指定で仕入れる琉球在来豚系のブランド豚）／もつ鍋コース</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日・祝日・祝前日 17:00〜翌0:00（料理L.O. 23:00／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">無休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央1-10-7 中央卸市場106</td></tr>
+<tr><th>予約</th><td>予約可。店が掲げる問い合わせ・予約の電話番号は050-8881-7755。ホットペッパーグルメのネット予約（即予約は来店日当日23時まで、リクエスト予約は前日17時まで）も使える — <a href="tel:05088817755">☎ 050-8881-7755</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>同じゴヤ市場の中にある精肉店からあぐー豚を仕入れ、1人に1つずつ鍋を出す店。章の柱であるあぐー豚を、焼かずに鍋で出す形で押さえられる。コザのゲート通りからすぐで夜遅くまで開いている点も使いやすい。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した情報が2026/12/04 更新・2026/11/12 更新・2026/09/30 更新（2026-12-22 取得）。閉店・移転・リニューアルの告知は2026-12-22 時点で確認できず。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%97%E3%82%83%E3%81%B6%E3%81%97%E3%82%83%E3%81%B6%E5%B1%85%E9%85%92%E5%B1%8B%20%E3%81%97%E3%82%83%E3%81%B6%E3%81%97%E3%82%83%E3%81%B6%E3%81%AF%E3%81%98%E3%82%81%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE1-10-7%20%E4%B8%AD%E5%A4%AE%E5%8D%B8%E5%B8%82%E5%A0%B4106">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004469404/">店名・住所・営業時間・定休日・席数・支払い方法・価格（2026/12/04 更新・2026/11/12 更新・2026/09/30 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004469404/photo/">掲載写真一覧（料理・店内）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-akira-nakanomachi">
+<img class="hero" src="img/okinawacity/okinawacity-niku-akira-nakanomachi.jpg" alt="ホルモン焼道場 瑩 中の町店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-akira-nakanomachi_exterior.jpg" alt="ホルモン焼道場 瑩 中の町店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">17</span>ホルモン焼道場 瑩 中の町店<span class="yomi"></span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">中の町交差点に面した焼肉・ホルモンの店で、卓ごとに七輪を置いて炭火で焼く。胃袋・小腸・大腸など内臓の部位をそろえ、牛・豚・鶏の焼肉やサムギョプサルも出す。総席数22席で、2名・4名のテーブル席、2名のカウンター席、ソファー席の半個室（最大12名）がある。18時から翌3時までの営業なので、二次会以降にも使える。全席禁煙で、外に喫煙できる場所がある。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB）が使える。問い合わせは17時から閉店まで。宴会プランと飲み放題は店に相談する形。来店のピークは21時ごろ。</div>
+<div class="sig"><b>一皿:</b>ホルモン5種盛り（牛と豚の内臓5部位の盛り合わせ）／牛焼肉3種盛り（カルビ・ロース・ハラミ）／サムギョプサル（豚バラ・野菜・キムチのセット。サンチュで巻いて食べる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火〜日・祝日・祝前日 18:00〜翌3:00（料理L.O. 翌2:00／ドリンクL.O. 翌2:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜（祝日でも休み）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市上地2-9-1 1F</td></tr>
+<tr><th>予約</th><td>予約可。電話（098-930-0579。受付は17時から閉店まで）またはホットペッパーグルメのネット予約（即予約は来店日の前日18時まで） — <a href="tel:0989300579">☎ 098-930-0579</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>翌3時まで開いている数少ない焼肉店で、コザの飲み歩きの締めに使える。七輪の炭火と内臓の品ぞろえが章の中での役割。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2025/10/08 更新、店舗情報が2024/12/06 更新（2026-12-22 取得）。閉店・移転・リニューアルの告知は2026-12-22 時点で確認できず。なお店名の「瑩」のひらがなの読みは、店が出している資料のどこにも書かれておらず確認できなかったため、読みの欄は空にしてある。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%AB%E3%83%A2%E3%83%B3%E7%84%BC%E9%81%93%E5%A0%B4%20%E7%91%A9%20%E4%B8%AD%E3%81%AE%E7%94%BA%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%8A%E5%9C%B02-9-1%201F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001133440/">店名・住所・電話・営業時間・定休日・席数・支払い方法・価格（料理 2025/10/08 更新、店舗情報 2024/12/06 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001133440/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-niku-ijin">
+<img class="hero" src="img/okinawacity/okinawacity-niku-ijin.jpg" alt="焼肉居酒屋いじん 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-niku-ijin_exterior.jpg" alt="焼肉居酒屋いじん 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#e34948;">18</span>焼肉居酒屋いじん<span class="yomi">やきにくいざかや いじん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">知花にある七輪の炭火焼肉の店で、焼肉と居酒屋料理の両方を出す。定番のカルビ・ハラミ・ホルモンのほかに、狩猟の状況で内容が変わるジビエ肉を置くのが特徴で、入荷が無い時期もある。総席数28席で、暖簾で仕切れる掘りごたつ席があり、人数に合わせて区切って使える。店全体の貸し切りは最大28名まで（貸切宴会は15名から）。全席禁煙で、外に喫煙スペースがある。支払いはクレジットカード（VISA・マスター・アメックス・ダイナース・JCB・Discover・銀聯）が使える。客は男性が7割以上で、来店のピークは19時ごろ。</div>
+<div class="sig"><b>一皿:</b>厳選牛上ハラミ（牛の横隔膜の上質な部位）／馬肉ユッケ（特製だれと卵黄をからめる）／ジビエ肉（狩猟の状況によって種類が変わるため、入荷が無い日もある）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・金〜日 17:00〜翌0:00（料理L.O. 23:00／ドリンクL.O. 23:30）</td></tr>
+<tr><th>定休日</th><td class="off">水曜・木曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市知花6-8-5</td></tr>
+<tr><th>予約</th><td>予約可。店が公式ページに掲げる問い合わせ・予約の電話番号は050-8884-8947。ネット予約も使える。貸切宴会は15名から — <a href="tel:05088848947">☎ 050-8884-8947</a> ／ <a href="https://yakinikuizakayaijin.owst.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>同じ七輪の焼肉でも、ジビエ肉を常設の品書きに置く店はこの章で他に無い。市の北側・知花にあり、駐車場があるので車で行ける点も他店と役割が違う。営業の根拠＝ホットペッパーグルメの店舗ページで店が出した料理情報が2026/03/24 更新、店舗情報が2026/05/12 更新（2026-12-22 取得）。店が自分で持つ公式ページ（yakinikuizakayaijin.owst.jp）を2026-12-22 に読み、閉店・休業・移転の告知が無いことを確認した。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E5%B1%85%E9%85%92%E5%B1%8B%E3%81%84%E3%81%98%E3%82%93%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E7%9F%A5%E8%8A%B16-8-5">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://yakinikuizakayaijin.owst.jp/">店の公式ページ。電話・営業時間・定休日・価格（2026-12-22 取得）</a> / <a href="https://www.hotpepper.jp/strJ004558483/">住所・席数・設備・支払い方法・価格（料理 2026/03/24 更新、店舗情報 2026/05/12 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004558483/photo/">掲載写真一覧（料理・店内・外観）2026-12-22 取得</a></div>
+</div></div>
+<h2 id="s-izakaya" class="c-green">居酒屋・泡盛と肴・沖縄料理</h2>
+<div class="card" id="c-okinawacity-izakaya-ichibanza">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-ichibanza.jpg" alt="沖縄酒場　一番座 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-ichibanza_exterior.jpg" alt="沖縄酒場　一番座 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">19</span>沖縄酒場　一番座<span class="yomi">おきなわさかば　いちばんざ</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数50席で、カウンター席、テーブル席、店の外に出したテラス席がある。最大60人までの貸切に対応。クレジットカード（VISA、マスター、アメックス、ダイナース、JCB、ディスカバー、銀聯）、交通系をふくむ電子マネー、PayPayなどのコード決済が使える。営業は18時から翌1時まで、火曜が定休。20歳未満は同伴でも入店できない。席のみの予約は当日15時以降の取り消しに1人1,100円がかかる。名物の原始焼きは焼き上がりまで30分ほどかかるため、席に着いたらまず注文し、ほかの沖縄料理をつまみながら待つのが落ち着く。月曜は串物が50円引き、水曜は単品の注文でドリンク1杯無料、木曜は原始焼きが1匹500円という曜日ごとの割引がある。</div>
+<div class="sig"><b>一皿:</b>原始焼き（グルクン、トロイワシ、有頭えびなどを串に刺し、囲炉裏の炭火で立てて焼く。604円税込～）、沖縄酒場グルクンバター焼（県の魚グルクンを一尾まるごと熱した鉄板でバター焼きにする。1,330円税込）、刺身3点盛り（その日に仕入れた県産魚を3種。1,100円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・水〜日 18:00〜翌1:00（料理ラストオーダー翌0:00、ドリンクラストオーダー翌0:30）</td></tr>
+<tr><th>定休日</th><td class="off">火曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央1丁目7-11</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日22時まで受け付ける。 — <a href="tel:08064824909">☎ 080-6482-4909</a> ／ <a href="https://okinawaichibanja.owst.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザ一番街の商店街の中にあり、県産魚の原始焼きとチャンプルーを泡盛やオリオンビールで流し込める沖縄料理の大衆酒場で、1,100円のせんべろもあるため、沖縄市の酒場の章の入口にふさわしい。営業の根拠＝ホットペッパーグルメの店舗ページで、お店情報欄が2026/07/10更新、料理欄が2025/12/17更新と表示されている（2026-12-22 取得）。あわせて店の公式ページ（okinawaichibanja.owst.jp）を2026-12-22に読み、閉店・休業・移転の告知が無いことと電話番号080-6482-4909を確認した。2026-12-22 のウェブ検索でも閉店・移転・リニューアルの報道は見つからなかった。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E6%B2%96%E7%B8%84%E9%85%92%E5%A0%B4%E3%80%80%E4%B8%80%E7%95%AA%E5%BA%A7%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE1%E4%B8%81%E7%9B%AE7-11">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://okinawaichibanja.owst.jp/">店の公式ページ。営業時間・定休日・電話番号・閉店告知が無いことを確認 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004509535/">ホットペッパーグルメの店舗ページ。お店情報欄 2026/07/10 更新・料理欄 2025/12/17 更新。席数・支払い方法・価格 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-kozashuraku-eb">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-kozashuraku-eb.jpg" alt="コザ酒楽EB 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-kozashuraku-eb_exterior.jpg" alt="コザ酒楽EB 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">20</span>コザ酒楽EB<span class="yomi">こざしゅらく いーびー</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数55席で、カウンター3席、テーブル席、6人用の掘りごたつ4卓、8人用の半個室が1室、混み合ったときに案内する外のテラス席がある。最大55人の貸切ができる。店内は全席禁煙で、喫煙は外のテラス席のみ。クレジットカード、交通系をふくむ電子マネー、PayPayなどのコード決済が使え、インボイス制度に対応した領収書も出る。席料は1人250円（税込）。営業は火〜木が18時から翌0時、金・土が18時から翌1時までで、月曜と日曜、旧盆と正月が休み。店内の壁一面にエイサーの資料や写真、各青年会の法被が掛かっていて、飲みながら沖縄市のエイサー文化を眺められる。10人以上の予約は7日前から取り消し料がかかる。</div>
+<div class="sig"><b>一皿:</b>グルクンうに焼き（県の魚グルクンをうにをのせて焼き上げる。860円税込）、島らっきょうの塩漬け（季節限定。570円税込）、スクガラス豆腐（アイゴの稚魚の塩漬けを島豆腐にのせる。530円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火〜木 18:00〜翌0:00（料理ラストオーダー23:00、ドリンクラストオーダー23:30）／金・土 18:00〜翌1:00（料理ラストオーダー翌0:00、ドリンクラストオーダー翌0:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜・日曜、旧盆、正月</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央1丁目36-13</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日21時まで。店の公式サイトは見つからなかったので、ホットペッパーグルメの店舗ページか電話を使う。 — <a href="tel:0989758137">☎ 098-975-8137</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>エイサーのまち沖縄市を象徴する店で、壁の資料と法被を眺めながら県産の魚と島野菜を食べ飲み放題でも単品でも楽しめる。中央パークアベニュー沿いという立地も章の軸に合う。営業の根拠＝ホットペッパーグルメの店舗ページで、お店情報欄が2026/12/03更新、料理欄が2026/11/16更新と表示されている（2026-12-22 取得）。同じページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転・リニューアルの報道は見つからなかった。公式サイトは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%82%B6%E9%85%92%E6%A5%BDEB%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE1%E4%B8%81%E7%9B%AE36-13">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000833697/">ホットペッパーグルメの店舗ページ。お店情報欄 2026/12/03 更新・料理欄 2026/11/16 更新。住所・営業時間・席数・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-nakatee-koza">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-nakatee-koza.jpg" alt="居酒屋なかーてぃーコザ店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-nakatee-koza_exterior.jpg" alt="居酒屋なかーてぃーコザ店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">21</span>居酒屋なかーてぃーコザ店<span class="yomi">いざかやなかーてぃーこざてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数40席で、14席のカウンターとテーブル席がある。最大40人の貸切ができる。お通しは1人330円（税込）。クレジットカード、交通系をふくむ電子マネー、PayPayなどのコード決済が使える。加熱式たばこは全席で吸えるが、紙巻きは店の外になる。土・日・祝日は15時に開くので、昼から飲み始められるのがこの店の持ち味。鮮魚は毎日市場から仕入れ、メニューは月替わりで入れ替わる。名物の原始焼きは、魚の口を下にして炭火の囲炉裏に立て、余分な水分を落としながらじっくり焼く昔ながらの焼き方で、脂ののったとろいわしが看板になっている。日本酒と泡盛の品ぞろえにも力を入れている。飲み放題は3時間からと長め。</div>
+<div class="sig"><b>一皿:</b>とろいわしの原始焼き（脂ののったいわしを囲炉裏に立てて炭火で焼く。605円税込）、本日の鮮魚5点盛り（市場から仕入れた魚を5種。968円税込〜）、黒の手羽先（たれに漬け込んだ手羽先を焼く。5本539円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜金・祝前日 17:00〜翌0:00／土・日・祝日 15:00〜翌0:00（いずれも料理ラストオーダー23:00、ドリンクラストオーダー23:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央3丁目13-7</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日23時まで。 — <a href="tel:0989232380">☎ 098-923-2380</a> ／ <a href="https://nakathi-koza.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザで昼飲みができる数少ない沖縄料理の居酒屋で、囲炉裏の原始焼きと県産の鮮魚、泡盛と日本酒という組み合わせがこの章の中心に合う。カウンター14席があり一人でも入りやすい。営業の根拠＝ホットペッパーグルメの店舗ページで、料理欄が2026/09/09更新、お店情報欄が2025/10/01更新と表示されている（2026-12-22 取得）。あわせて店の公式ページ（nakathi-koza.owst.jp）を2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転・リニューアルの報道は見つからなかった。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%85%92%E5%B1%8B%E3%81%AA%E3%81%8B%E3%83%BC%E3%81%A6%E3%81%83%E3%83%BC%E3%82%B3%E3%82%B6%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE3%E4%B8%81%E7%9B%AE13-7">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://nakathi-koza.owst.jp">店の公式ページ。営業時間・電話番号・閉店告知が無いことを確認 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003872422/">ホットペッパーグルメの店舗ページ。料理欄 2026/09/09 更新・お店情報欄 2025/10/01 更新。住所・席数・支払い方法・価格 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-yonemaru">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-yonemaru.jpg" alt="路地裏キッチン よねまる 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-yonemaru_exterior.jpg" alt="路地裏キッチン よねまる 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">22</span>路地裏キッチン よねまる<span class="yomi">ろじうらきっちん よねまる</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数35席で、4席のカウンターと4〜8人掛けのテーブル席がある。店の奥には仕切られた半個室の席があり、模合や誕生日の集まりに使われている。最大30人までは相談に応じる。全席禁煙で、喫煙は店の外に設けた場所になる。席料は1人220円（税込）。クレジットカード（VISA、マスター、アメックス、ダイナース、JCB）、iD、PayPayなどのコード決済が使える。16時に開くので早い時間から飲める。串焼きは備長炭で焼き、塩、たれ、梅、わさびなど味付けを選べる。2026年11月24日に改装して店の奥を広げ、同年12月の利用者からも新しくなったという声が出ている。日曜が定休で、ほかに月曜が不定期に休みになる。</div>
+<div class="sig"><b>一皿:</b>本ソーキと島豆腐の味噌炒め（やわらかく煮た本ソーキと島豆腐、県産野菜を味噌だれで炒める。880円税込）、やわらかてびち唐揚げ（てびちをカリッと揚げ、にんにく醤油にからめる。660円税込）、イカスミ焼きそば（沖縄そばの麺と野菜をイカスミで炒める。630円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜土・祝日・祝前日 16:00〜翌0:00（料理ラストオーダー23:00、ドリンクラストオーダー23:30）</td></tr>
+<tr><th>定休日</th><td class="off">日曜（ほかに月曜が不定期で休み）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市上地1丁目13-20</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店前日23時まで、リクエスト予約は前日17時まで。 — <a href="tel:0989231744">☎ 098-923-1744</a> ／ <a href="https://rojiurakitchenyonemaru.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>泡盛と炭火串焼き、イカスミ焼きそばや本ソーキの味噌炒めといった沖縄の家庭料理を一緒に出す店で、中の町の路地という場所も含めて沖縄市の酒場の章に欠かせない。カウンター席があり一人でも入れる。営業の根拠＝ホットペッパーグルメの店舗ページで、料理欄が2026/12/10更新、お店情報欄が2026/11/26更新と表示されている（2026-12-22 取得）。あわせて店の公式ページ（rojiurakitchenyonemaru.owst.jp）を2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからず、2026年11月24日の改装開店の告知だけが出ていた。公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E8%B7%AF%E5%9C%B0%E8%A3%8F%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%20%E3%82%88%E3%81%AD%E3%81%BE%E3%82%8B%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%8A%E5%9C%B01%E4%B8%81%E7%9B%AE13-20">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://rojiurakitchenyonemaru.owst.jp">店の公式ページ。営業時間・電話番号・閉店告知が無いことを確認 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003624721/">ホットペッパーグルメの店舗ページ。料理欄 2026/12/10 更新・お店情報欄 2026/11/26 更新。住所・席数・支払い方法・価格・改装開店の告知 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-machinaka-sho">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-machinaka-sho.jpg" alt="まちなかダイニング尚 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-machinaka-sho_exterior.jpg" alt="まちなかダイニング尚 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">23</span>まちなかダイニング尚<span class="yomi">まちなかだいにんぐ しょう</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数24席の小さな店で、6席のカウンターと4人掛けのテーブル席がある。貸切は受け付けていない。全席禁煙。子ども連れでの利用はできない。クレジットカード（VISA、マスター、アメックス、ダイナース、JCB、ディスカバー、銀聯）、交通系をふくむ電子マネー、PayPayなどのコード決済が使える。泡盛はボトルでも置いていて、焼酎と日本酒、カクテルもそろう。味付けは酒に合わせた濃いめで、唐揚げやハツなど炭火と揚げ物のつまみが中心。営業は17時半から23時までと短く、月曜と火曜が休み。週末の繁華街のただ中にあるので、確実に座りたい日は予約しておくとよい。</div>
+<div class="sig"><b>一皿:</b>おつまみ盛り合わせ 4種（最初の一皿にちょうどよい小鉢の盛り合わせ。950円税込）、若鶏の唐揚（揚げたてを大ぶりに。650円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>水〜日 17:30〜23:00（料理ラストオーダー22:00、ドリンクラストオーダー22:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜・火曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市上地1丁目14-14</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日20時まで。店の公式サイトは見つからなかったので、ホットペッパーグルメの店舗ページか電話を使う。 — <a href="tel:0989320821">☎ 098-932-0821</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>中の町の繁華街で泡盛と焼酎、日本酒をそろえる24席の店で、はしご酒の途中に寄るのにちょうどよい小体な酒場として章に入れる。営業の根拠＝ホットペッパーグルメの店舗ページで、お店情報欄が2026/10/22更新と表示され、同じページに2026年12月19日来店の利用報告が載っている（2026-12-22 取得）。そのページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからなかった。公式サイト・公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%BE%E3%81%A1%E3%81%AA%E3%81%8B%E3%83%80%E3%82%A4%E3%83%8B%E3%83%B3%E3%82%B0%E5%B0%9A%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%8A%E5%9C%B01%E4%B8%81%E7%9B%AE14-14">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004660610/">ホットペッパーグルメの店舗ページ。お店情報欄 2026/10/22 更新、2026年12月19日来店の利用報告。住所・営業時間・席数・支払い方法・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-morihana">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-morihana.jpg" alt="居酒屋　もり花 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-morihana_exterior.jpg" alt="居酒屋　もり花 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">24</span>居酒屋　もり花<span class="yomi">いざかや もりはな</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数35席で、カウンターのほか4人用の掘りごたつ席が3つ、5人用の掘りごたつ個室が1室ある。貸切は最大30人まで。全席喫煙可の届け出をしているため20歳未満は入店できない。席料は1人500円（税込）。クレジットカード、交通系をふくむ電子マネー、PayPayなどのコード決済が使える。営業は17時からで、土曜だけ翌1時まで延びる。月曜と年末年始が休み。地元の客に24年通われてきた店で、刺身は大将が自分で市場に出て仕入れる。席のみの予約は来店当日17時以降の取り消しに1人3,000円がかかる。日によっては常連で埋まるので、掘りごたつ席を使いたいなら予約しておきたい。</div>
+<div class="sig"><b>一皿:</b>チキナー炒め（からし菜を島豆腐とツナと炒めた沖縄の家庭料理。550円税込）、お刺身盛り（大将が市場で選んだその日の魚。1,200円税込〜）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火〜金・日・祝日・祝前日 17:00〜翌0:00（料理ラストオーダー23:00、ドリンクラストオーダー23:30）／土 17:00〜翌1:00（料理ラストオーダー翌0:00、ドリンクラストオーダー翌0:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜、年末年始</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市胡屋5-12-7</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。電話の受付は16時から24時まで。インターネットの即時予約は来店当日17時まで。店の公式サイトは見つからなかったので、ホットペッパーグルメの店舗ページか電話を使う。 — <a href="tel:0989328913">☎ 098-932-8913</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>観光向けではなく地元の客が24年通ってきた胡屋の大衆居酒屋で、チキナー炒めのような沖縄の家庭料理と市場仕入れの刺身を出す。掘りごたつ席と専用駐車場があり、コザの中心から少し離れた住宅地側の飲み方を伝えられる。営業の根拠＝ホットペッパーグルメの店舗ページで、料理欄が2026/10/28更新と表示されている（2026-12-22 取得）。そのページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからなかった。公式サイト・公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%85%92%E5%B1%8B%E3%80%80%E3%82%82%E3%82%8A%E8%8A%B1%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E8%83%A1%E5%B1%8B5-12-7">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000600589/">ホットペッパーグルメの店舗ページ。料理欄 2026/10/28 更新。住所・営業時間・席数・駐車場・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-yorunokaze">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-yorunokaze.jpg" alt="ヨルノカゼ　～夜景と創作酒場～ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-yorunokaze_exterior.jpg" alt="ヨルノカゼ　～夜景と創作酒場～ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">25</span>ヨルノカゼ　～夜景と創作酒場～<span class="yomi">よるのかぜ　やけいとそうさくさかば</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数100席で、掘りごたつ席、カウンター席、ソファー席、仕切りのある半個室が並ぶ。最大150人までの宴会ができ、貸切も相談に応じる。窓際の席からは高台ごしに沖縄市の夜景が見える。全席禁煙で、灰皿は店の前に置かれている。支払いはクレジットカード（VISA、マスター、アメックス、ダイナース、JCB、銀聯）か現金で、電子マネーとコード決済は使えないので持ち合わせに注意したい。英語のメニューがあり、無線通信も使える。営業は17時からで、金・土・祝前日だけ16時に開く。火曜が定休だが、火曜が祝前日にあたる日は営業する。11月からは日・月・水・木・祝日の開店が17時になる。名物の刺身盛り合わせは壺に盛って出され、1人前550円から。</div>
+<div class="sig"><b>一皿:</b>ヨルノカゼ壺の刺身盛り合わせ（6種の鮮魚を壺に盛る。1人前550円税込〜）、パーナ貝の自家製ウニソース焼き（5個616円税込）、県産豚の焼きしゃぶサラダ（県産の豚肉を焼きしゃぶにして野菜と合わせる）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・水・木・日・祝日 17:00〜翌1:00／金・土・祝前日 16:00〜翌1:00（いずれも料理ラストオーダー翌0:00、ドリンクラストオーダー翌0:30）</td></tr>
+<tr><th>定休日</th><td class="off">火曜（火曜が祝前日にあたる日は営業）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市高原3丁目7-5 1F</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。電話の受付は15時から。インターネットの即時予約は来店当日の翌0時まで。店の公式サイトは見つからなかったので、ホットペッパーグルメの店舗ページか電話を使う。 — <a href="tel:0989878141">☎ 098-987-8141</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の高台にあって窓から市街の夜景が見える100席の酒場で、県産の魚と豚を使った料理を創作料理と並べて出す。胡屋や中の町の路地裏の店とは別の、車で向かう沖縄市の飲み方を章に加えられる。営業の根拠＝ホットペッパーグルメの店舗ページで、料理欄が2026/06/11更新と表示されている（2026-12-22 取得）。そのページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからなかった。公式サイト・公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A8%E3%83%AB%E3%83%8E%E3%82%AB%E3%82%BC%E3%80%80%EF%BD%9E%E5%A4%9C%E6%99%AF%E3%81%A8%E5%89%B5%E4%BD%9C%E9%85%92%E5%A0%B4%EF%BD%9E%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E9%AB%98%E5%8E%9F3%E4%B8%81%E7%9B%AE7-5%201F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003323333/">ホットペッパーグルメの店舗ページ。料理欄 2026/06/11 更新・お店情報欄 2025/03/04 更新。住所・営業時間・席数・駐車場・支払い方法・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-renmaro">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-renmaro.jpg" alt="居酒屋　れんまろ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-renmaro_exterior.jpg" alt="居酒屋　れんまろ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">26</span>居酒屋　れんまろ<span class="yomi">いざかや　れんまろ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数45席で全席が掘りごたつになっており、2人から10人まで卓の大きさを選べる。10人用の掘りごたつ個室が1室あるほか、調理の手元が見えるカウンター席、ペットを連れて入れるテラス席（2人席3つと6人席1つ）がある。店内は禁煙で、喫煙はテラス席のみ。席料は1人385円（税込）。クレジットカード、交通系をふくむ電子マネー、PayPayなどのコード決済が使える。英語・中国語・韓国語のメニューがある。年中無休で、料理のラストオーダーは平日が22時、金・土・祝前日が23時と曜日で変わる。刺身は毎日漁港から仕入れ、日替わりの黒板に並ぶ。ゴーヤーチャンプルーやラフティー、豆腐ようといった沖縄料理と、日本酒・焼酎の品ぞろえが同じ卓にのる。席のみの予約は当日17時以降の取り消しに1人3,000円がかかる。</div>
+<div class="sig"><b>一皿:</b>ぐるくん唐揚げ（県の魚グルクンを骨まで食べられるように揚げる。1,078円税込）、ラフティー（豚の三枚肉を箸でほぐれるまで煮込む。550円税込）、料理長の刺盛り（その日に漁港から仕入れた鮮魚）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜木・日・祝日 17:00〜翌0:00（料理ラストオーダー22:00、ドリンクラストオーダー22:30）／金・土・祝前日 17:00〜翌0:00（料理ラストオーダー23:00、ドリンクラストオーダー23:30）</td></tr>
+<tr><th>定休日</th><td class="off">無休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市比屋根2-13-1</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日17時まで。店の公式サイトは見つからなかったので、ホットペッパーグルメの店舗ページか電話を使う。 — <a href="tel:0989301887">☎ 098-930-1887</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄料理と県産の鮮魚を日本酒・焼酎と合わせる和食の居酒屋で、全席が掘りごたつ、個室もあり、年中無休という使いやすさがある。コザの中心から東の比屋根まで足をのばす読者に示せる一軒。営業の根拠＝ホットペッパーグルメの店舗ページで、お店情報欄が2026/07/13更新、料理欄が2025/12/22更新と表示されている（2026-12-22 取得）。そのページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからなかった。公式サイト・公式SNSは対象なし。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%85%92%E5%B1%8B%E3%80%80%E3%82%8C%E3%82%93%E3%81%BE%E3%82%8D%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%AF%94%E5%B1%8B%E6%A0%B92-13-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001028502/">ホットペッパーグルメの店舗ページ。お店情報欄 2026/07/13 更新・料理欄 2025/12/22 更新。住所・営業時間・席数・支払い方法・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-izakaya-hinoe">
+<img class="hero" src="img/okinawacity/okinawacity-izakaya-hinoe.jpg" alt="食材創肴 ひのえ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-izakaya-hinoe_exterior.jpg" alt="食材創肴 ひのえ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#3f7d20;">27</span>食材創肴 ひのえ<span class="yomi">しょくざいそうこう ひのえ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">総席数80席の大きな店で、掘りごたつの個室がある。着席なら80人、立食なら90人までの宴会ができる。カウンター席は無い。全席禁煙で、喫煙は店の外のスペースになる。席料は1人320円（税込）。クレジットカード（VISA、マスター、アメックス、JCB）とPayPayなどのコード決済が使えるが、電子マネーには対応していない。開店は17時半で、定休日は決まっていない。子ども連れを含めて未成年の客には21時までの退店をお願いしている。ゴーヤーは自家栽培のものを使い、夏の時期だけ出す。泡盛と黒糖で煮たラフテー、厚揚げ島豆腐といった沖縄料理に加え、握りやステーキ、ピザまで幅があり、人数の多い集まりに向く。3時間の飲み放題が2,200円（税込）、食べ飲み放題が4,500円（税込）で、いずれも2人から。</div>
+<div class="sig"><b>一皿:</b>泡盛と黒糖ラフテー（豚の三枚肉を泡盛と黒糖で煮込む。803円税込）、刺身五点盛り合わせ（その日の鮮魚を5種。1,518円税込。三点盛り858円税込もある）、ゴーヤチャンプルー（自家栽培のゴーヤーを使う夏季限定の一皿。748円税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜日・祝日・祝前日 17:30〜翌0:00（料理ラストオーダー23:00、ドリンクラストオーダー23:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市南桃原4-29-12</td></tr>
+<tr><th>予約</th><td>電話とインターネットの両方で予約できる。インターネットの即時予約は来店当日18時まで、リクエスト予約は前日17時まで。 — <a href="tel:0989330550">☎ 098-933-0550</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>泡盛と黒糖で煮たラフテー、自家栽培のゴーヤーを使うチャンプルーなど沖縄料理を軸に据えつつ、80席と掘りごたつ個室で模合や宴会にも応えられる一軒。沖縄南インターチェンジから近く駐車場も広いので、車で動く読者に案内しやすい。営業の根拠＝ホットペッパーグルメの店舗ページで、お店情報欄が2026/10/23更新と表示されている（2026-12-22 取得）。そのページを2026-12-22に読み、閉店・休業・移転の告知が無いことを確認した。2026-12-22 のウェブ検索でも閉店・移転の報道は見つからなかった。ホットペッパーグルメが公式ページとして載せているのは交流サイトのページで、2026-12-22 に開いたところ誰でも読める形になっていなかったため、website の欄は空にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%A3%9F%E6%9D%90%E5%89%B5%E8%82%B4%20%E3%81%B2%E3%81%AE%E3%81%88%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E5%8D%97%E6%A1%83%E5%8E%9F4-29-12">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000600605/">ホットペッパーグルメの店舗ページ。お店情報欄 2026/10/23 更新。住所・営業時間・席数・駐車場・支払い方法・価格・閉店告知が無いこと 2026-12-22 取得</a></div>
+</div></div>
+<h2 id="s-amerika" class="c-violet">コザのアメリカン（タコス・バーガー）</h2>
+<div class="card" id="c-okinawacity-amerika-charlie-tacos">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-charlie-tacos.jpg" alt="チャーリー多幸寿 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">28</span>チャーリー多幸寿<span class="yomi">ちゃーりーたこす</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">嘉手納基地の門前町として栄えたコザで1956年に開業した、沖縄で最初のタコス専門店。席数は、ホットペッパーグルメの店舗ページが総席数30席（店内8テーブルのほか屋外にもテーブル）、ぐるなびの店舗ページが36席と食い違う。個室は無く、貸切は受け付けていない。支払いはクレジットカード、電子マネーのQUICPay、QRコード決済のPayPayが使える。子ども連れ可で子ども向けの品もある。タコスが売り切れると表示の終了時刻より早く閉める。閉店時刻は3つの媒体で17時30分・18時・19時と食い違うので、遅い時間に行くなら電話で確かめたほうがよい。テイクアウトができる。</div>
+<div class="sig"><b>一皿:</b>タコス（ビーフ・チキン・ツナの3種から選ぶ）／タコライス（島唐辛子を利かせたスパイシー、パプリカを使ったマイルド、その中間のミックスの3種のソース）／エンチラーダ（トルティーヤで具を巻いてソースをかけた品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜18:00（ラストオーダー17:30）。タコスが売り切れた場合は17:30より前に終了（おきなわ物語 最終更新日2026.09.01・2026-12-22 取得）。ホットペッパーグルメの店舗ページは11:00〜17:30、ぐるなびの店舗ページは11:00〜19:00（ラストオーダー18:45）と記載</td></tr>
+<tr><th>定休日</th><td class="off">木曜（祝日を除く）。ぐるなびの店舗ページは木曜と元旦と記載</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央4-11-5</td></tr>
+<tr><th>予約</th><td>個室は無く貸切は不可。席の予約を受け付けるかどうかは、店が出している媒体でもホットペッパーグルメの店舗ページでも確認できなかった — <a href="tel:0989374627">☎ 098-937-4627</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>嘉手納基地の門前町コザでアメリカの食が根づいた流れの起点にあたる、沖縄で最初のタコス専門店。営業の根拠は、沖縄観光コンベンションビューロー（おきなわ物語）の店舗紹介ページが最終更新日2026年9月1日で営業時間・休業日・連絡先を掲載していること（2026-12-22 取得）、およびホットペッパーグルメの店舗ページが現在も営業時間・定休日・設備を掲載していること（2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。公式SNSはInstagram charlies_tacos_1956。 写真は0本。店の公式サイトが無く、ホットペッパーグルメに載る46枚は全部が利用者の投稿で、沖縄観光コンベンションビューロー（おきなわ物語）のページは「表示されている写真の一切の転用を禁止します」と明記しており、ぐるなびの店舗ページには写真が1枚も無かったため（2026-12-22 確認）。外観の写真も同じ理由で0本。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AA%E3%83%BC%E5%A4%9A%E5%B9%B8%E5%AF%BF%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE4-11-5">Googleマップで開く</a>
+<div class="src">写真: 公式サイト・公式SNS・掲載サイト等からの引用。出典は各カードに明記 / 外観: 写真なし / 参照元: <a href="https://www.okinawastory.jp/gourmet/600013254">営業時間・休業日・住所・電話・取扱品目（最終更新日2026.09.01）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ000114086/">住所・定休日・席数・支払い方法・駐車場・予算帯 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/erndf1k00000/">住所・電話・定休日・席数・平均予算・インターチェンジからの所要時間 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-jef-awase">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-jef-awase.jpg" alt="ジェフ 泡瀬店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-jef-awase_exterior.jpg" alt="ジェフ 泡瀬店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">29</span>ジェフ 泡瀬店<span class="yomi">じぇふ あわせてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">沖縄で生まれたドライブイン型のハンバーガー店で、泡瀬店は52席（テーブル席20、カウンター席8、座敷席24）。カウンター席にはコンセントとUSBの差込口がそれぞれ付き、小さい子ども連れ向けに座敷席がある。室内は終日禁煙。無線LANあり。支払いは現金、電子マネー、交通系電子マネー、クレジットカード、QRコード決済。平日は9時、土日祝は7時から深夜23時まで開いているので、朝食にも夜食にも使える。ゴーヤーバーガーのパティづくりやキャベツのカットを提供当日に店内で行い、フライドチキンは県産の若鶏を注文後に揚げる。</div>
+<div class="sig"><b>一皿:</b>ゴーヤーバーガー（ゴーヤーを混ぜた卵焼きをバンズにはさんだ看板商品）／ぬーやるバーガー（ゴーヤー入りの卵焼きにポークランチョンミートとチーズを重ねたもの）／ジェフ プレミアムバーガー（1,500円の最上位の品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>平日 9:00〜23:00／土日祝 7:00〜23:00</td></tr>
+<tr><th>定休日</th><td class="off">公式サイトの店舗情報に定休日の記載は無い</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市高原6丁目4-21</td></tr>
+<tr><th>予約</th><td>ファストフード店で、公式サイトに席の予約の案内は無い。クリスマス商品などの季節商品は公式サイトで予約を受け付ける — <a href="tel:05052688013">☎ 050-5268-8013</a> ／ <a href="https://jefokinawa.co.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>基地の町で広まったドライブイン型のハンバーガー店を、沖縄の食材で作り替えた店。ゴーヤーバーガーとぬーやるバーガーはこの店が生んだ品で、コザのアメリカ料理の章に外せない。営業の根拠は、公式サイトのお知らせ欄に2026年12月17日付の記事が載っていること、泡瀬店を名指しした告知（2026年6月4日「ジェフ泡瀬店限定デザートが販売開始」、2025年10月27日「ジェフ泡瀬店営業時間変更のお知らせ」）があること、公式の店舗情報ページに泡瀬店の住所・電話・営業時間・席数が載っていること（いずれも2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。公式SNSはInstagram jef_okinawa。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B8%E3%82%A7%E3%83%95%20%E6%B3%A1%E7%80%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E9%AB%98%E5%8E%9F6%E4%B8%81%E7%9B%AE4-21">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（jefokinawa.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://jefokinawa.co.jp/store-info/">泡瀬店の住所・電話・営業時間・席数・駐車場・支払い方法 2026-12-22 取得</a> / <a href="https://jefokinawa.co.jp/category/burger/">ハンバーガーの価格（税込）2026-12-22 取得</a> / <a href="https://jefokinawa.co.jp/news/">お知らせ欄（2026年12月17日の記事、泡瀬店を名指しした2026年6月4日・2025年10月27日の告知）2026-12-22 取得</a> / <a href="https://www.okinawastory.jp/gourmet/600021070">泡瀬店の設備と調理の説明（最終更新日2025.12.20）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-aw-plazahouse">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-aw-plazahouse.jpg" alt="A&amp;W Casual DINING プラザハウス店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-aw-plazahouse_exterior.jpg" alt="A&amp;W Casual DINING プラザハウス店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">30</span>A&amp;W Casual DINING プラザハウス店<span class="yomi">えいあんどだぶりゅー かじゅあるだいにんぐ ぷらざはうすてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1963年に日本へ入ったアメリカのファストフード店A&amp;Wが、2026年5月9日に初めて出した通し営業の食堂型の店。朝・昼・夜のどの時間帯も使える構成で、酒を出すのもこの業態が初めて。ひとりでも使えるバーカウンター、テーブル席、外気に触れる屋外のテラス席があり、店内にはA&amp;Wの歩みを示すパネルと手書きの装飾が掛かる。限定の品物を置く売り場を常設している。平日は10時、土日祝は9時に開き、22時まで通しで営業する。看板飲料のルートビアは独特の薬草の風味があり、店内飲食ならおかわりができる。</div>
+<div class="sig"><b>一皿:</b>The A&amp;Wバーガー（ベーコン、トマト、チーズ、オニオンリングを重ねた最上位のハンバーガー）／カーリーフライバーガー（渦巻き状のフライドポテトをはさんだもの）／ルートビア（14種の薬草と樹皮から作る炭酸飲料）</div>
+<table class="info">
+<tr><th>営業時間</th><td>平日 10:00〜22:00／土日祝 9:00〜22:00</td></tr>
+<tr><th>定休日</th><td class="off">公式サイトに定休日の記載は無い</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市久保田3丁目1-12 プラザハウス1F</td></tr>
+<tr><th>予約</th><td>公式サイトは、クリスマスの特別な夕食など期間を限った企画を予約制と案内している。通常営業の席の予約の可否は公式サイトに記載が無い — <a href="tel:0989338177">☎ 098-933-8177</a> ／ <a href="https://www.awok.co.jp/casual-dining/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザのアメリカ料理の章で、基地の町に入ってきたアメリカのファストフードそのものを担う一店。しかも全国どこにでもある型の店舗ではなく、A&amp;Wが初めて作った食堂型の業態で、場所も1954年開業のプラザハウス ショッピングセンターという土地の歴史に結びついた建物の中にある。営業の根拠は、公式サイトの店舗ページに2026年12月3日付のお知らせが載り、住所・電話・営業時間を掲載していること（2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。公式SNSはInstagram aw_casualdining。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=A%26W%20Casual%20DINING%20%E3%83%97%E3%83%A9%E3%82%B6%E3%83%8F%E3%82%A6%E3%82%B9%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B9%85%E4%BF%9D%E7%94%B03%E4%B8%81%E7%9B%AE1-12%20%E3%83%97%E3%83%A9%E3%82%B6%E3%83%8F%E3%82%A6%E3%82%B91F">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.awok.co.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.awok.co.jp/casual-dining/">住所・電話・営業時間・店内の構成・2026年12月3日付のお知らせ 2026-12-22 取得</a> / <a href="https://www.awok.co.jp/menu-list/humberger/">ハンバーガーの価格 2026-12-22 取得</a> / <a href="https://www.awok.co.jp/menu-list/drink-menu/">ルートビアの価格 2026-12-22 取得</a> / <a href="https://www.okinawastory.jp/gourmet/600022609">店舗の所在と営業時間（最終更新日2026.07.15）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-shiki-sonda">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-shiki-sonda.jpg" alt="ステーキハウス四季 園田本店 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-shiki-sonda_exterior.jpg" alt="ステーキハウス四季 園田本店 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">31</span>ステーキハウス四季 園田本店<span class="yomi">すてーきはうすしき そのだほんてん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1972年開業の鉄板焼きステーキ店の本店。目の前の鉄板で焼く形式で、ステーキにはスープ、サラダ、付合せ1種、おかわり自由のライスかパン、コーヒーか紅茶が付く。付合せはポテトと玉ねぎのソテー、もやしと青野菜のソテー、日替わりパスタなどから選ぶ。大人4名から使える個室が4室あり、ほりごたつの席もある。ランチが11時から16時までと長い。定休日は定めず、予約の入り方で休む日が変わるので、行く前に電話で確かめたほうがよい。クレジットカードが使える。米軍関係者や外国からの客も多い。</div>
+<div class="sig"><b>一皿:</b>四季ランプサイコロステーキ（牛すじを時間をかけて下処理したもも肉を角切りで焼く）／リブアイステーキ（脂ののったロース肉）／生ロブスターときのこの鉄板焼（半尾でコースに組み込める）</div>
+<table class="info">
+<tr><th>営業時間</th><td>平日 ランチ11:00〜16:00（最終入店・ラストオーダー15:00）、ディナー17:00〜21:30（最終入店20:30／ラストオーダー20:45）。金土日祝 ランチ11:00〜16:00（最終入店・ラストオーダー15:00）、ディナー17:00〜22:00（最終入店21:00／ラストオーダー21:15）</td></tr>
+<tr><th>定休日</th><td class="off">不定休（予約の状況によって変わる）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市園田3-1-25</td></tr>
+<tr><th>予約</th><td>電話で受け付ける。個室は4室あり、大人4名以上から予約できる — <a href="tel:0989335731">☎ 098-933-5731</a> ／ <a href="https://www.the4seasons.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザで1972年から続く鉄板焼きのステーキ店で、基地の町に根づいたアメリカ式のステーキハウスの形をいまに伝える一軒。和牛の焼肉やしゃぶしゃぶではなく、スープとサラダとライスを組み合わせて出す形式なのでこの章に置いた。営業の根拠は、公式サイトのお知らせ欄に2026年11月16日付の記事が載り、園田本店の住所・電話・営業時間・駐車場を掲載していること（2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%E3%83%8F%E3%82%A6%E3%82%B9%E5%9B%9B%E5%AD%A3%20%E5%9C%92%E7%94%B0%E6%9C%AC%E5%BA%97%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E5%9C%92%E7%94%B03-1-25">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.the4seasons.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.the4seasons.jp/shop/sonda.html">園田本店の住所・電話・営業時間・定休日・駐車場・個室、2026年11月16日付のお知らせ 2026-12-22 取得</a> / <a href="https://www.the4seasons.jp/">お知らせ欄の日付（2026.11.16／2026.10.1）2026-12-22 取得</a> / <a href="https://www.the4seasons.jp/menu/launch/">ランチの価格と付合せの内容 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-bbq-station">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-bbq-station.jpg" alt="BBQ STATION 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">32</span>BBQ STATION<span class="yomi">ばーべきゅー すてーしょん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">2023年7月12日に開業した、ビルの屋上でバーベキューをする店。食材も焼き道具も店が用意し、片付けもしてくれるので手ぶらで行ける。屋根が架かっているので日差しの強い日でも使える。総席数80席、テラス席と扉・壁のあるテーブル個室がある。貸切は着席80名、立食160名まで。全席喫煙可なので、煙草が苦手な人は注意がいる。クレジットカード・電子マネー・QRコード決済はいずれも使えず、現金での支払いになる。昼12時から翌0時まで通しで開いているので、昼から始めることもできる。カラオケ設備とテレビ・投影機があり、二次会にも使われる。</div>
+<div class="sig"><b>一皿:</b>2時間バーベキュー食べ飲み放題（肉と野菜を店が用意する基本の内容）／昼12時〜18時の食べ飲み放題（肉に6種の魚介が付く）／結婚式二次会向けの貸切の献立</div>
+<table class="info">
+<tr><th>営業時間</th><td>12:00〜翌0:00（料理ラストオーダー23:30／飲物ラストオーダー23:30）</td></tr>
+<tr><th>定休日</th><td class="off">定休日なし（不定休日あり）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市東1-5-17 4F</td></tr>
+<tr><th>予約</th><td>電話で受け付ける。ホットペッパーグルメのネット予約は受け付けていない。当日連絡なしの取消は、コース予約で代金の全額、席のみの予約で1名あたり2,000円の取消料がかかる — <a href="tel:05054877384">☎ 050-5487-7384</a> ／ <a href="https://fb62608.gorp.jp/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>基地の町で広まった屋外で肉を焼く食べ方を、ビルの屋上という沖縄市の街なかの形に置き換えた店。章の対象にバーベキューが入っているので、焼肉店ではなくこちらに置いた。営業の根拠は、ぐるなびの店舗オフィシャルページ（店が自分で出している面）の写真の更新日が2026年7月8日であること、ホットペッパーグルメの店舗ページに2026年3月2日更新の表示があること、おきなわ物語の店舗ページの最終更新日が2026年7月8日であること（いずれも2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。公式SNSはInstagram bbq_station_okinawa。 外観の写真は0本。ホットペッパーグルメに「外観写真」として登録されている2枚は、別の屋号の看板が出た建物を写しており、掲載されている住所の建物と一致すると確かめられなかったため外した（2026-12-22 確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=BBQ%20STATION%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%9D%B11-5-17%204F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://fb62608.gorp.jp/">開業日2023年7月12日・営業時間・定休日・席数・個室・喫煙・駐車場（写真の更新日2026-07-08）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003559921/">住所・営業時間・席数・支払い方法・貸切人数（2026/03/02 更新）2026-12-22 取得</a> / <a href="https://www.okinawastory.jp/gourmet/600018628">料金・最寄りバス停・連絡先（最終更新日2026.07.08）2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/4t9yz7s80000/">取消料・喫煙・個室の条件 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-rose-garden">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-rose-garden.jpg" alt="ローズガーデン 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-rose-garden_exterior.jpg" alt="ローズガーデン 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">33</span>ローズガーデン<span class="yomi">ろーずがーでん</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">赤い三角屋根が目印の、アメリカ式の食堂。朝8時から夜23時（ラストオーダー22時）まで年中無休で通しで開いているので、早い朝食にも遅い夕食にも使える。67席で店内は完全禁煙。駐車場は40台ある。卵料理やパンケーキ、ワッフル、フレンチトーストといった朝食の品が終日注文でき、トーストは自家製のイングリッシュマフィンに50円で替えられる。コーヒーはおかわり自由の品がある。自家製のソーセージとチーズケーキがあり、ケーキは持ち帰りもできる。隣に同じ経営のアメリカンキッチン（098-930-1313）がある。昼は待つことが多い。</div>
+<div class="sig"><b>一皿:</b>エッグベネディクト（イングリッシュマフィンに卵とオランデーズソースを重ねたもの。コーヒーか紅茶がおかわり自由で付く）／マリアおばあちゃんのトーストブレックファスト（卵料理に厚切りトーストとアラビカ種のコーヒーが付く）／ジャンボオムレツ（卵3個にマッシュルーム、玉ねぎ、ピーマン、数種のチーズを入れたもの）</div>
+<table class="info">
+<tr><th>営業時間</th><td>8:00〜23:00（ラストオーダー22:00）</td></tr>
+<tr><th>定休日</th><td class="off">年中無休</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡北中城村屋宜原165-1</td></tr>
+<tr><th>予約</th><td>公式サイトに席の予約の案内は無く、電話番号のみ掲載されている。コース料理は用意がある — <a href="tel:0989322800">☎ 098-932-2800</a> ／ <a href="https://www.rosegardenokinawa.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>コザの隣、北中城村にある赤い三角屋根のアメリカ式の食堂で、基地の町で広まったアメリカの朝食をそのまま出し続けている一軒。沖縄市の中にこの型の店が見つからなかったため、隣の自治体から採った。営業の根拠は、沖縄観光コンベンションビューロー（おきなわ物語）の店舗紹介ページが最終更新日2026年2月25日で営業時間・休業日・連絡先を掲載していること、公式サイトの会社案内に住所・電話・営業時間・席数・駐車場が載っていること（いずれも2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%AD%E3%83%BC%E3%82%BA%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%8C%97%E4%B8%AD%E5%9F%8E%E6%9D%91%E5%B1%8B%E5%AE%9C%E5%8E%9F165-1">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（www.rosegardenokinawa.com）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.rosegardenokinawa.com/company">住所・電話・営業時間・定休日・座席数・禁煙・駐車場 2026-12-22 取得</a> / <a href="https://www.rosegardenokinawa.com/breakfast_lunch">朝食と昼食の価格 2026-12-22 取得</a> / <a href="https://www.okinawastory.jp/gourmet/600011560">店の性格・営業時間・休業日・アクセス（最終更新日2026.02.25）2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-pizza-in-okinawa">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-pizza-in-okinawa.jpg" alt="Pizza in 沖縄 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-pizza-in-okinawa_exterior.jpg" alt="Pizza in 沖縄 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">34</span>Pizza in 沖縄<span class="yomi">ぴざ いん おきなわ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">嘉手納基地の第1ゲートの向かいにある、アメリカ式の薄焼きピザの店。92席で、仕切りのある箱型のテーブル席が並ぶ。個室は無く、全席禁煙。90名から店の貸切ができ、最大120名まで入る。直径75cmの特大ピザがあり、12〜15人で分ける前提の品として誕生日などに使われる。食べ放題の献立があり、3歳以下は無料、4〜5歳490円、6〜8歳990円、9〜10歳1,290円と子どもの料金が細かく分かれている。ピザは持ち帰りができ、持ち帰ると2枚目が半額になる。年中無休だが12月31日と1月1日は休む。</div>
+<div class="sig"><b>一皿:</b>ピザ（スペシャルミックス、ハワイアン、タコピザ、ハンバーガーピザなど。生地はS・M・Lの3寸法）／ステーキサンド（持ち帰りもできる）／タコス4枚</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜22:00（料理ラストオーダー21:30／飲物ラストオーダー21:30。ホットペッパーグルメ 2026-12-22 取得。ぐるなびの店舗ページはラストオーダー21:00と記載）</td></tr>
+<tr><th>定休日</th><td class="off">無休（12月31日と1月1日は休み）</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡北谷町砂辺368</td></tr>
+<tr><th>予約</th><td>電話のほかホットペッパーグルメのネット予約でも受け付ける。90名から店の貸切ができる — <a href="tel:0989367060">☎ 098-936-7060</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>嘉手納基地の第1ゲートの真向かいという立地そのものが、基地の町に根づいたアメリカの食を示す一軒。コザのアメリカ料理の章でピザを担う店として採った。沖縄市の中にこの型のピザ店が見つからなかったため、隣の北谷町から採った。営業の根拠は、ホットペッパーグルメの店舗ページに2026年3月27日更新の表示があり、住所・営業時間・席数・禁煙の別を掲載していること、ぐるなびの店舗ページに同じ住所と営業時間が載っていること（いずれも2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Pizza%20in%20%E6%B2%96%E7%B8%84%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%8C%97%E8%B0%B7%E7%94%BA%E7%A0%82%E8%BE%BA368">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ000872868/">住所・アクセス・営業時間・定休日・席数・禁煙・駐車場・貸切（2026/03/27 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ000872868/food/">ピザ・タコス・ハンバーガー・ステーキサンドの価格、食べ放題の子ども料金、75cmのピザ 2026-12-22 取得</a> / <a href="https://r.gnavi.co.jp/f250300/">住所・営業時間・定休日・駐車場・平均予算 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-riders-garage">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-riders-garage.jpg" alt="RIDER'S GARAGE CAFE&amp;DINER 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-riders-garage_exterior.jpg" alt="RIDER'S GARAGE CAFE&amp;DINER 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">35</span>RIDER'S GARAGE CAFE&amp;DINER<span class="yomi">らいだーずがれーじ かふぇあんどだいなー</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">ガレージを模した造りの食堂で、店内に古い自動車を置き、映画館から外した古い座席をそのまま客席に使っている。55席で、カウンター席と、半分屋外のガレージ部分のテラス席がある。全席禁煙で、入口に灰皿がある。英語のお品書きがあり、米軍関係者と地元客が混ざる。料理はアメリカ南部のガンボ、ニューヨーク州バッファローの手羽、ニューヨークの屋台で売るチキンオーバーライス、マカロニチーズ、チリチーズフライ、フライドピクルスなど、アメリカの地域料理を広く並べる。犬なら同伴できるが、しつけができていない場合は断られる。18名以上で喫茶側を貸切にでき、貸切は20名から。</div>
+<div class="sig"><b>一皿:</b>シーフードガンボライス（アメリカ・ルイジアナの郷土料理。トマト仕立ての汁に蟹や海老を入れる）／バッファローウイング（ニューヨーク州バッファローの手羽。辛味と酸味のたれをからめる）／チキンオーバーライス（ニューヨークの屋台の一品。ライスの大盛りが無料）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木〜土・祝前日 11:00〜23:00（料理ラストオーダー22:00／飲物ラストオーダー22:30）、日 11:00〜21:00（料理ラストオーダー20:00／飲物ラストオーダー20:30）。祝日の営業時間は店に問い合わせる</td></tr>
+<tr><th>定休日</th><td class="off">水曜（水曜以外に休む場合は店のブログとInstagramで知らせる）</td></tr>
+<tr><th>住所</th><td>沖縄県宜野湾市普天間1-5-1</td></tr>
+<tr><th>予約</th><td>電話のほかホットペッパーグルメのネット予約でも受け付ける。貸切は20名から、喫茶側だけの貸切は18名から — <a href="tel:0989438802">☎ 098-943-8802</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>基地の町に伝わったアメリカの食堂の形を、そのまま今に作り直している一軒。献立がルイジアナ、ニューヨーク、メキシコとアメリカの地域料理に広がっていて、コザのアメリカ料理の章の幅を担える。沖縄市の中にこの型のダイナーが見つからなかったため、普天間基地の門前にあたる宜野湾市から採った。営業の根拠は、ホットペッパーグルメの店舗ページの料理欄に2026年8月17日更新、店の特長欄に2025年8月5日更新の表示があり、住所・営業時間・定休日・席数を掲載していること（2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=RIDER%27S%20GARAGE%20CAFE%26DINER%20%E6%B2%96%E7%B8%84%E7%9C%8C%E5%AE%9C%E9%87%8E%E6%B9%BE%E5%B8%82%E6%99%AE%E5%A4%A9%E9%96%931-5-1">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001186616/">住所・アクセス・営業時間・定休日・席数・禁煙・駐車場・貸切（2026/08/17 更新・2025/08/05 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001186616/food/">ガンボ・バッファローウイング・チキンオーバーライスなどの価格と説明 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-amerika-flamingo">
+<img class="hero" src="img/okinawacity/okinawacity-amerika-flamingo.jpg" alt="Okinawan tacos FLAMINGO 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-amerika-flamingo_exterior.jpg" alt="Okinawan tacos FLAMINGO 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#4a3aa7;">36</span>Okinawan tacos FLAMINGO<span class="yomi">おきなわん たこす ふらみんご</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">タコスの生地を2種類用意し、揚げた固い皮と焼いた柔らかい皮のどちらかを選べる。タコライスの肉は塊のロース肉を手で切って仕込む。100席で個室があり、カラオケの設備もあるので二次会にも使える。全席禁煙で、喫煙はテラスのみ。無線LANと英語のお品書きがあり、子ども連れも受け入れる。11時から14時30分までは昼の献立になり、その後は深夜まで通しで開く。土曜は翌朝4時まで開いている。貸切ができる。</div>
+<div class="sig"><b>一皿:</b>おきなわんTACOS（揚げと焼きの2種の生地から選ぶ。1枚380円）／おきなわんタコライス（手切りのロース肉で作る肉をご飯にのせる）／メキシカンピザ（トルティーヤ生地のピザ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・木・金・日 11:00〜翌2:00（料理ラストオーダー翌1:00／飲物ラストオーダー翌1:30）、土 11:00〜翌4:00（料理ラストオーダー翌1:00／飲物ラストオーダー翌1:30）。11:00〜14:30は昼の献立</td></tr>
+<tr><th>定休日</th><td class="off">水曜</td></tr>
+<tr><th>住所</th><td>沖縄県宜野湾市真志喜3-4-15</td></tr>
+<tr><th>予約</th><td>電話のほかホットペッパーグルメのネット予約でも受け付ける。貸切ができる — <a href="tel:0988971777">☎ 098-897-1777</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄で育ったタコスとタコライスを看板に据えた店で、深夜まで開いているところも基地の町の食堂の性格を残している。コザのアメリカ料理の章で、昼のチャーリー多幸寿に対して夜の側を担える一軒。沖縄市の中に、この章の基準（店自身の2025〜2026年の情報が読めること）を満たすタコスの店がもう1軒見つからなかったため、隣接する宜野湾市から採った。営業の根拠は、ホットペッパーグルメの店舗ページの料理欄と店の特長欄がいずれも2026年11月5日更新で、住所・営業時間・定休日・席数を掲載していること（2026-12-22 取得）。閉店・移転の告知は2026-12-22 の検索でも見つからなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Okinawan%20tacos%20FLAMINGO%20%E6%B2%96%E7%B8%84%E7%9C%8C%E5%AE%9C%E9%87%8E%E6%B9%BE%E5%B8%82%E7%9C%9F%E5%BF%97%E5%96%9C3-4-15">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004469914/">住所・アクセス・営業時間・定休日・席数・個室・禁煙・駐車場（2026/11/05 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004469914/food/">タコス・タコライス・ケサディーヤ・ステーキの価格と説明（2026/11/05 更新）2026-12-22 取得</a></div>
+</div></div>
+<h2 id="s-cafe" class="c-yellow">喫茶・カフェ・ぜんざい・洋食</h2>
+<div class="card" id="c-okinawacity-cafe-dontworry">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-dontworry.jpg" alt="純喫茶ドント・ウォーリー 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-dontworry_exterior.jpg" alt="純喫茶ドント・ウォーリー 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">37</span>純喫茶ドント・ウォーリー<span class="yomi">じゅんきっさどんと・うぉーりー</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">13席（4人掛けテーブル1卓、2人掛けテーブル2卓、カウンター5席）の小さな店で、全席禁煙。9時から11時がモーニング、9時から15時がサンドイッチ、11時から15時がランチの時間帯に分かれている。モーニングセットはドリンク代金に400円（税込）を足す形で5種類から選ぶ。サンドイッチは容器代80円（税込）で持ち帰りもできる。クレジットカード（VISA・マスター・アメックス・DINERS・JCB・Discover・銀聯）、電子マネー（楽天Edy・WAON・Suica・PASMO・nanaco・ICOCA・iD・QUICPay・ApplePay）、QRコード決済（PayPay・楽天ペイ・d払い・au PAY・メルペイ・FamiPay・Alipay・WeChat Pay）が使える。子ども連れでの入店も可。</div>
+<div class="sig"><b>一皿:</b>ドント・ウォーリーモーニングプレート（トースト、アボカド、目玉焼き、ベーコン、サラダの一皿。ドリンク代金＋650円・税込）／メロンクリームソーダ（アイスクリームをのせた緑色のソーダ 680円・税込）／季節のパフェ（1000円・税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・水・木・土・日 9:00〜16:00（料理ラストオーダー15:30、ドリンクラストオーダー15:30）</td></tr>
+<tr><th>定休日</th><td class="off">金曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬2丁目41-11 1F</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約に対応。当日分は来店日の15時まで、リクエスト予約は来店日の前日17時まで受け付ける。13席と小さいので、人数が多いときは予約が無難。 — <a href="tel:0989602173">☎ 098-960-2173</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の章で「昔ながらの喫茶店」を担う1軒。ドリップコーヒーとクリームソーダ、分厚いトーストという喫茶店の定番を9時から16時まで通しで出し、カウンター5席があるので一人でも入れる。営業の根拠＝ホットペッパーグルメの店舗ページが2026年12月7日更新・2026年12月3日更新と表示されており（2026-12-22 取得）、同ページのネット予約も受付中。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E7%B4%94%E5%96%AB%E8%8C%B6%E3%83%89%E3%83%B3%E3%83%88%E3%83%BB%E3%82%A6%E3%82%A9%E3%83%BC%E3%83%AA%E3%83%BC%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC2%E4%B8%81%E7%9B%AE41-11%201F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ004660781/">営業時間・定休日・席数・支払方法・住所・電話番号と「2026/12/07 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004660781/food/">料理・ドリンクの価格（ドリップコーヒー520円、メロンクリームソーダ680円、オムライス1300円） 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ004660781/photo/">店内・外観・料理の掲載写真 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-creativefrenchtoast">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-creativefrenchtoast.jpg" alt="Creative French Toast in Okinawa 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-creativefrenchtoast_exterior.jpg" alt="Creative French Toast in Okinawa 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">38</span>Creative French Toast in Okinawa<span class="yomi">くりえいてぃぶふれんちとーすといんおきなわ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip official">公式サイトあり</span></div>
+<div class="desc">20席（2人掛けテーブル5卓、4人掛けソファ2卓、テラス席2人掛け2卓、カップルシート1卓）で全席禁煙。平日は8時から15時、土日祝は7時から16時と、朝が早い。朝10時までは Creative Break Fast という朝食限定の組み合わせがあり、バターのフレンチトーストにクリームブリュレとあんこをのせ、サラダ・ゆで卵・ポテトサラダ・フルーツとコーヒーまたはエッグスープが付く。クレジットカード（VISA・マスター・アメックス・DINERS・JCB・Discover・銀聯）、電子マネー（楽天Edy・WAON・Suica・PASMO・nanaco・ICOCA・iD・QUICPay・ApplePay）、QRコード決済（PayPay・楽天ペイ・d払い・au PAY・メルペイ・FamiPay・Alipay・WeChat Pay）が使える。子ども連れ歓迎。</div>
+<div class="sig"><b>一皿:</b>BENI IMO MONT BLANC（沖縄店限定。紅芋のクリームを絞ったフレンチトースト）／CREAM BRULEE（カスタードを表面で焦がしたフレンチトースト）／AN BUTTER（温かいあんことバターをのせた和風の一枚）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・水・木 8:00〜15:00（料理ラストオーダー14:30、ドリンクラストオーダー14:30）／土・日・祝 7:00〜16:00（料理ラストオーダー15:00、ドリンクラストオーダー15:00）</td></tr>
+<tr><th>定休日</th><td class="off">金曜、ほかに不定休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬3丁目43-32 1階</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約に対応。当日分は来店日の15時まで、リクエスト予約は来店日の前日17時まで受け付ける。 — <a href="tel:0989375611">☎ 098-937-5611</a> ／ <a href="https://yuiya.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>甘味の章として、沖縄の紅芋を使った一皿を出す専門店。朝7時（土日祝）から開くので、沖縄市に泊まった翌朝の行き先になる。営業の根拠＝ホットペッパーグルメの店舗ページが2026年12月1日更新・2026年11月12日更新と表示されており（2026-12-22 取得）、ネット予約も受付中。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Creative%20French%20Toast%20in%20Okinawa%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC3%E4%B8%81%E7%9B%AE43-32%201%E9%9A%8E">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ003984837/">営業時間・定休日・席数・支払方法・住所・電話番号と「2026/12/01 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003984837/food/">フレンチトーストの品書きと朝食の内容 2026-12-22 取得</a> / <a href="https://yuiya.owst.jp">店の公式ページ 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-harvest">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-harvest.jpg" alt="HARVEST 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-harvest_exterior.jpg" alt="HARVEST 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">39</span>HARVEST<span class="yomi">はーべすと</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span></div>
+<div class="desc">2階20席（4人掛けテーブル1卓、2人掛けテーブル3卓、カウンター8席、2人掛けテラス席5卓）で全席禁煙。窓から海が見える。ソース・ソーセージ・デザートまで店主が自分で作る。ランチは11時から15時、ディナーは18時から（金・土・日・祝前は23時まで）。モーニングは日曜のみ9時から10時30分で、フォカッチャかライ麦のパンを選び、県産地鶏のハム、自家製ツナとたまご、ローストビーフなど8種類から具材を選ぶサンドイッチのセット（880円〜1,100円・税込）になる。ディナーはワンドリンクの注文が必要。支払いはクレジットカード（VISA・マスター・アメックス）のみで、電子マネーとQRコード決済は使えない。</div>
+<div class="sig"><b>一皿:</b>ハーベストのハンバーグ（ミソ・デミグラス・トマトの3種から選ぶ鉄板焼きハンバーグ 180g・1,480円）／自家製ソーセージナポリタン（店主が作るソーセージを合わせたナポリタン 1,480円）／ビーフシチュー（長時間煮込んだ自家製 2,380円）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜木 11:00〜15:00（ラストオーダー14:30）／18:00〜22:00（ラストオーダー21:30）、金・祝日・祝前日 11:00〜15:00／18:00〜23:00（ラストオーダー22:00）、土・日 11:00〜15:00／18:00〜23:00（ラストオーダー22:30）。モーニングは日曜のみ 9:00〜10:30（ラストオーダー10:30）</td></tr>
+<tr><th>定休日</th><td class="off">不定休</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬3-12-26 2F</td></tr>
+<tr><th>予約</th><td>電話（10:00〜22:00）とホットペッパーグルメのネット予約。子ども連れの場合は人数に含めず、備考欄に人数と年齢を書くか電話で伝える。 — <a href="tel:0989885924">☎ 098-988-5924</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の洋食として、ハンバーグとオムライスを軸に据えた1軒。朝（日曜）・昼・夜で品書きが変わり、海の見えるテラス席がある。営業の根拠＝ホットペッパーグルメの店舗ページが2026年11月24日更新と表示され、ランチ欄は2025年7月28日更新（いずれも 2026-12-22 取得）。同ページのネット予約の空席表は2026年12月24日以降に受付が出ている。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。公式サイトとして掲載されていた harvest.okinawa は接続できなかったため website は空にした。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=HARVEST%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC3-12-26%202F">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001238699/">営業時間・定休日・席数・支払方法・住所・電話番号と「2026/11/24 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001238699/lunch/">ランチとモーニングの品名・価格（2025/07/28 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001238699/photo/">料理・店内・外観の掲載写真 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-yoshimotocoffee">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-yoshimotocoffee.jpg" alt="ヨシモトコーヒー 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-yoshimotocoffee_exterior.jpg" alt="ヨシモトコーヒー 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">40</span>ヨシモトコーヒー<span class="yomi">よしもとこーひー</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">1986年4月1日に沖縄市知花の自宅の一角で、2kgの焙煎機から始まった自家焙煎の店。1993年に現在地へ自社工場を新築し、2018年に2代目の吉本幸司が事業を継いだ。2026年4月1日で創業40年になる。創業時から「世界のコーヒーをKOZA CITYから」を掲げ、コザブレンドを売ってきた。現在は30kgの焙煎機を使い、豆の量り売り、飲食店・事業所への卸、コーヒーマシンの貸し出し、沖縄市の自社農園でのコーヒー栽培、キッチンカーまで手がける。公式サイトの取り扱い店舗一覧では県内8店のうち「コーヒーが飲めるお店」はこの本店だけ。日曜・祝日と年末年始・ゴールデンウィークは休み。</div>
+<div class="sig"><b>一皿:</b>本日の焙煎コーヒー（その日に焼いた豆で淹れる一杯。直営店のおすすめとして公式サイトに掲載）／コザブレンド（創業時からの看板のブレンド豆）／沖縄県産コーヒーのドリップバッグ（自社農園の豆を使った商品）</div>
+<table class="info">
+<tr><th>営業時間</th><td>9:00〜18:00</td></tr>
+<tr><th>定休日</th><td class="off">日曜・祝祭日、年末年始、ゴールデンウィーク</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市知花5-35-6</td></tr>
+<tr><th>予約</th><td>予約は不要。豆の相談や贈り物の包装は店頭で受け付ける。 — <a href="tel:0989372645">☎ 098-937-2645</a> ／ <a href="https://yoshimotocoffee.com/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の章で、コザの珈琲を40年焼いてきた焙煎所そのものを訪ねられる1軒。豆を買うだけでなく、焙煎所に併設した直営店で焼きたての一杯をその場で飲める。営業の根拠＝公式サイトのお知らせ欄に「2026.10.01 サイトリニューアルのお知らせ」が掲載され、会社概要・取り扱い店舗・本店のページに住所・電話・営業時間・定休日が載っている（いずれも 2026-12-22 取得）。公式Instagram は @yoshimotocoffee。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%A8%E3%82%B7%E3%83%A2%E3%83%88%E3%82%B3%E3%83%BC%E3%83%92%E3%83%BC%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E7%9F%A5%E8%8A%B15-35-6">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（mrsnsvgzlpiabpatujcg.supabase.co）より引用 / 外観: 出典ページ / 参照元: <a href="https://yoshimotocoffee.com/">住所・電話番号・営業時間・定休日と「2026.10.01」のお知らせ 2026-12-22 取得</a> / <a href="https://yoshimotocoffee.com/stores/yoshimoto-coffee-honten">本店が「コーヒーが飲めるお店」であること、所在地・連絡先・営業時間 2026-12-22 取得</a> / <a href="https://yoshimotocoffee.com/company">創業年・沿革（1986年創業、1993年に知花へ自社工場、2018年に2代目、2026年に創業40年） 2026-12-22 取得</a> / <a href="https://yoshimotocoffee.com/shop">ドリップバッグなどの価格 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-grandchariot">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-grandchariot.jpg" alt="ビストロ グランシャリオ 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-grandchariot_exterior.jpg" alt="ビストロ グランシャリオ 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">41</span>ビストロ グランシャリオ<span class="yomi">びすとろぐらんしゃりお</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip official">公式サイトあり</span></div>
+<div class="desc">40席（掘りごたつ、テーブル席、カウンター席）で全席禁煙。昼は11時30分から14時30分、夜は18時から22時で、日曜が定休。ただし10名以上の予約なら定休日でも受けると案内している。昼はコースと単品が選べ、コースのメインはサーモンのワイン蒸し、骨付き若鶏のフリカッセ、ビーフステーキ、四元豚のグリルから選ぶ。単品の前菜400円、スープ200円、デザート300円、コーヒー・紅茶などのソフトドリンク各300円（いずれも税込）。ワインはボトル2,500円（税込）から。支払いは現金のみで、クレジットカード・電子マネー・QRコード決済は使えない。シーミーや正月向けのオードブル（13種以上・5,940円〜）は前日までの予約制。</div>
+<div class="sig"><b>一皿:</b>ランチフルコース（前菜・スープ・パスタ・メイン・デザート・ドリンクまで付いて1,950円・税込）／黒毛和牛とアグー豚のハンバーグ（スープ・サラダ・パンかライス付 1,800円・税込）／海の幸のトマトスパゲッティ（海老や貝を使ったトマトソースのパスタ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月〜土・祝日・祝前日 11:30〜14:30（ラストオーダー14:30）／18:00〜22:00（ラストオーダー22:00）</td></tr>
+<tr><th>定休日</th><td class="off">日曜（10名以上の予約があれば受け付ける場合あり）</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市泡瀬3-6-15</td></tr>
+<tr><th>予約</th><td>電話（10:00〜24:00）とホットペッパーグルメのネット予約。当日分は来店日の17時まで受け付ける。オードブルは前日までの予約。 — <a href="tel:0989345303">☎ 098-934-5303</a> ／ <a href="https://grand-chariot.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の章の「洋食」を受け持つ1軒。前菜からデザートまでのコースを2千円以下で通しており、掘りごたつ席があるので家族連れでも使える。営業の根拠＝ホットペッパーグルメの店舗ページが2026年8月27日更新・2026年6月12日更新と表示され、店の公式ページ（grand-chariot.owst.jp）も開く（いずれも 2026-12-22 取得）。ネット予約の空席表は2027年2月まで出ている。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%83%93%E3%82%B9%E3%83%88%E3%83%AD%20%E3%82%B0%E3%83%A9%E3%83%B3%E3%82%B7%E3%83%A3%E3%83%AA%E3%82%AA%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E6%B3%A1%E7%80%AC3-6-15">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001168327/">営業時間・定休日・席数・支払方法・住所・電話番号と「2026/08/27 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001168327/lunch/">ランチのコース・単品の価格（2024/06/07 更新）2026-12-22 取得</a> / <a href="https://grand-chariot.owst.jp">店の公式ページ 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-cliffgaro">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-cliffgaro.jpg" alt="CLIFF GARO EATERY 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">42</span>CLIFF GARO EATERY<span class="yomi">くりふがろいーたりー</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip official">公式サイトあり</span></div>
+<div class="desc">25席（2人掛けテーブル10卓、4人掛け4卓）で全席禁煙。ガラス越しに醸造タンクが見える造りで、自分のところで造ったビールを注ぐ。開くのは木曜から日曜と祝前日の15時から22時だけで、月・火・水は休み。料理は沖縄県産の素材を使う。パスタは自家製の生麺で、カチョエペペには同じ沖縄市中央のシャルキュトリー「TESIO」のソーセージを合わせる。フィッシュ＆チップスは沖縄近海のマグロとグルクンを使い、衣に自家製ビールと柑橘のカーブチーを混ぜる。クレジットカード（VISA・マスター・アメックス・JCB）、電子マネー（Suica・PASMO・ICOCA・iD・QUICPay）、QRコード決済（PayPay・楽天ペイ・au PAY）が使える。適格請求書の要件を満たした領収書を発行する。</div>
+<div class="sig"><b>一皿:</b>沖縄県産魚のフィッシュ＆チップス（マグロとグルクンを自家製ビールとカーブチー入りの衣で揚げる。S 1,000円／L 1,600円・税込）／自家製麺のカチョエペペ（生麺にチーズと黒胡椒、TESIOのソーセージを合わせたパスタ 1,500円・税込）／県産豚のポルケッタ グァバソース和え（県産ハーブで味付けして低温で焼いた豚肉 2,400円・税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>木・金・土・日・祝前日 15:00〜22:00（料理ラストオーダー21:00、ドリンクラストオーダー21:30）</td></tr>
+<tr><th>定休日</th><td class="off">月曜・火曜・水曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市高原6-2-8</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約に対応。当日分は来店日の20時まで、リクエスト予約は来店日の3日前まで受け付ける。 — <a href="tel:0989537237">☎ 098-953-7237</a> ／ <a href="https://cliffgaro-eatery.owst.jp">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の章で、県産の魚・豚・柑橘を一皿ごとに使い分ける洋食の店。市内のシャルキュトリーの肉を使うなど、沖縄市の中でのつながりが品書きに出ている。営業の根拠＝ホットペッパーグルメの店舗ページが2026年9月28日更新・2026年8月21日更新と表示され、料理欄の最終更新日も2026年9月28日。店の公式ページ（cliffgaro-eatery.owst.jp）も開く（いずれも 2026-12-22 取得）。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。外観の写真は、店とホットペッパーグルメのどちらの掲載写真にも1枚も無かった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=CLIFF%20GARO%20EATERY%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E9%AB%98%E5%8E%9F6-2-8">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ003893038/">営業時間・定休日・席数・支払方法・住所・電話番号と「2026/09/28 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ003893038/food/">料理の品名と価格（2026/09/28 更新）2026-12-22 取得</a> / <a href="https://cliffgaro-eatery.owst.jp">店の公式ページ 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-tesio">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-tesio.jpg" alt="TESIO 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">43</span>TESIO<span class="yomi">てしお</span></div>
+<div class="chips"><span class="chip official">公式サイトあり</span></div>
+<div class="desc">沖縄市内の養豚農家「喜納農場」の豚肉を主な材料に、ドイツ製法でハム・ソーセージ・パテ・アウフシュニット（スライスした加工肉）を作る専門店。同じ住所に TESIO SNACK STAND と、犬向けの PETICUTERI を併設する。ドイツで120年続く国際品評会IFFAに2019年・2022年・2025年と出品し、金賞を含む9つの賞を受けた。2025年の金賞はヴァイスヴルスト、ボローニャ、スモークドハムの3品。店頭で売るほか、オンラインストアからクール便で全国に送る。支払いはアメリカン・エキスプレス、JCB、Mastercard、VISAに対応。那覇にあった2号店「TESIO2×」は2026年6月1日付の告知で閉店しており、現在はこの沖縄市中央の店が本拠。</div>
+<div class="sig"><b>一皿:</b>スモークドハム（ロース肉を7日間熟成させて燻したハム。IFFA2025金賞。100g 680円・税込）／ヴァイスヴルスト（IFFA2025金賞の白ソーセージ）／ボローニャ（IFFA2025金賞の大型ソーセージ）</div>
+<table class="info">
+<tr><th>営業時間</th><td>11:00〜17:00</td></tr>
+<tr><th>定休日</th><td class="off">月曜</td></tr>
+<tr><th>住所</th><td>沖縄県沖縄市中央1丁目10-3</td></tr>
+<tr><th>予約</th><td>予約は不要。贈答用の詰め合わせはオンラインストアから注文でき、クール便で届く。 — <a href="tel:0989531131">☎ 098-953-1131</a> ／ <a href="https://tesio.okinawa/">公式サイト</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の章で、市内の農場の豚を市内で加工して売る1軒。肉売り場であると同時に、併設のスナックスタンドで買ってすぐ食べられる。市内のイタリアンでもここのソーセージが使われている。営業の根拠＝公式サイトのTOPICSに「那覇店 TESIO2×閉店のお知らせ 2026.06.01」が掲載され、同じページの下に沖縄市中央の店の住所・電話・営業時間・定休日が出ている。商品ページにもIFFA2025受賞の記載がある（いずれも 2026-12-22 取得）。公式Instagram は @tesio_sausage。閉店・移転・リニューアルの告知は、那覇の2号店の分を除いて見あたらなかった（2026-12-22 確認）。外観の写真は公式サイトに1枚も載っていなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=TESIO%20%E6%B2%96%E7%B8%84%E7%9C%8C%E6%B2%96%E7%B8%84%E5%B8%82%E4%B8%AD%E5%A4%AE1%E4%B8%81%E7%9B%AE10-3">Googleマップで開く</a>
+<div class="src">写真: 公式サイト（tesio.okinawa）より引用 / 外観: 写真なし / 参照元: <a href="https://tesio.okinawa/">住所・電話番号・営業時間・定休日・駐車場の案内と「那覇店 TESIO2×閉店のお知らせ 2026.06.01」 2026-12-22 取得</a> / <a href="https://tesio.okinawa/pages/about">喜納農場の豚肉を使うこと、IFFAでの受賞歴 2026-12-22 取得</a> / <a href="https://tesio.okinawa/collections/single-item/products/smoked-ham">スモークドハムの価格・内容量・原材料 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-mothercoffee">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-mothercoffee.jpg" alt="MOTHER COFFEE 料理・店内写真">
+<figure class="extfig"><img class="ext" src="img/okinawacity/okinawacity-cafe-mothercoffee_exterior.jpg" alt="MOTHER COFFEE 外観写真"><figcaption>外観</figcaption></figure>
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">44</span>MOTHER COFFEE<span class="yomi">まざーこーひー</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">沖縄市の西隣、北中城村の木立の中にある30席の店。全席禁煙で子ども連れ歓迎。朝8時に開き、11時までがモーニングの時間帯。看板はスキレットごとオーブンで焼き上げるダッチベイビーパンケーキで、甘い系（プレーン、ベリーベリー、チョコレートバナナ、アップルキャラメル、おいもパンケーキ）と食事系（ベーコン、ソーセージ、めんたいポテトもち、テリヤキチキン、マカロニグラタン）に分かれる。アイスクリームの追加は100円。自家ブレンドの「マザーブレンド」のほか、エスプレッソ、ラテ、スムージーがあり、ドリンクは持ち帰りもできる。支払いはクレジットカード（VISA・マスター）のみで、電子マネーとQRコード決済は使えない。木曜が休みで、臨時の休みは店のInstagramで案内している。</div>
+<div class="sig"><b>一皿:</b>ダッチベイビーパンケーキ ベリーベリー（焼きたてのパンケーキにクリームとベリーをのせる 1,078円・税込）／モーニングプレート（トースト・ゆでたまご・サラダ 968円・税込。8時から11時まで）／マザーブレンド（店のブレンドコーヒー。ホット／アイス）</div>
+<table class="info">
+<tr><th>営業時間</th><td>月・火・水・金・土・日・祝・祝前日 8:00〜17:00（料理ラストオーダー16:30、ドリンクラストオーダー16:30）。モーニングは11:00まで</td></tr>
+<tr><th>定休日</th><td class="off">木曜</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡北中城村瑞慶覧588</td></tr>
+<tr><th>予約</th><td>ホットペッパーグルメのネット予約は受け付けていない。席の相談は営業時間内に電話で。 — <a href="tel:0989233723">☎ 098-923-3723</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市内に、朝から開いて一皿ずつ焼くパンケーキの店が見あたらなかったため、隣の北中城村から入れた1軒。沖縄市中心部から車で10分ほどで、朝の行き先になる。営業の根拠＝ホットペッパーグルメの店舗ページが2026年2月18日更新・2025年7月23日更新と表示され、料理欄の最終更新日も2026年2月18日（いずれも 2026-12-22 取得）。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。公式サイトとして掲載されていた mother-coffee.com は、現在まったく別の事業者のページに転送されるため website は空にした。店のInstagramのアカウント名は、店自身が出している情報からは読み取れなかった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=MOTHER%20COFFEE%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%8C%97%E4%B8%AD%E5%9F%8E%E6%9D%91%E7%91%9E%E6%85%B6%E8%A6%A7588">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 出典ページ / 参照元: <a href="https://www.hotpepper.jp/strJ001119036/">営業時間・定休日・席数・支払方法・住所・道順と「2026/02/18 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001119036/food/">ダッチベイビーパンケーキとモーニングの品名・価格（2026/02/18 更新）2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001119036/tel/">電話番号 2026-12-22 取得</a></div>
+</div></div>
+<div class="card" id="c-okinawacity-cafe-rainbowterrace">
+<img class="hero" src="img/okinawacity/okinawacity-cafe-rainbowterrace.jpg" alt="Rainbow Terrace OKINAWA 料理・店内写真">
+<div class="body">
+<div class="nm"><span class="pinno" style="background:#eda100;">45</span>Rainbow Terrace OKINAWA<span class="yomi">れいんぼーてらすおきなわ</span></div>
+<div class="chips"><span class="chip hotpepper">掲載ページあり</span><span class="chip rinsetsu">隣接市</span></div>
+<div class="desc">高台の施設の2階にあり、テラス40席と店内20席の計60席。テラス席のみ喫煙可で、店内は禁煙。子ども連れ歓迎でお子様メニュー（デミハンバーグカレー825円・税込、デザートとドリンク付）がある。昼の11時から15時のランチはサラダ・スープ・デザート・コーヒーか紅茶が付き、242円足すと好きなドリンクに替えられる。北中城産のあーさを使うクリームパスタや、EM卵を使うナシゴレン（1,815円・税込）など地元の材料を使った品がある。夜は17時30分から22時で、テラスでのバーベキューコース（2,970円・税込〜）や飲み放題付きのコースも扱う。火曜は昼が12時開店。月曜が定休で、慰霊の日（6月23日）も休む。クレジットカード（VISA・マスター・アメックス・DINERS・JCB）、電子マネー（楽天Edy・WAON・Suica・PASMO・nanaco・ICOCA・iD）、QRコード決済（PayPay・楽天ペイ・d払い）が使える。</div>
+<div class="sig"><b>一皿:</b>北中城産アーサのクリームパスタ（地元のあーさを使い、レモンの香りを効かせたクリームのパスタ。パン付 1,375円・税込）／レインボーテラスのナシゴレン（自家製サンバルで炒めた焼き飯。EM卵使用 1,815円・税込）／ハニートーストボール（蜂蜜のトーストにバニラアイス 680円・税込）</div>
+<table class="info">
+<tr><th>営業時間</th><td>火 12:00〜15:30（料理ラストオーダー14:30）／17:30〜22:00（料理ラストオーダー21:00）、水〜日 11:30〜15:30（料理ラストオーダー14:30）／17:30〜22:00（料理ラストオーダー21:00）</td></tr>
+<tr><th>定休日</th><td class="off">月曜、慰霊の日（6月23日）</td></tr>
+<tr><th>住所</th><td>沖縄県中頭郡北中城村喜舎場1214 あやかりの杜 2Fテラス</td></tr>
+<tr><th>予約</th><td>電話（営業時間内）とホットペッパーグルメのネット予約。バーベキューや貸切は早めの予約を勧めている。ケータリングは希望日の3日前までに問い合わせる。 — <a href="tel:0989331475">☎ 098-933-1475</a></td></tr>
+</table>
+<div class="reason"><b>選定理由:</b>沖縄市の東隣にあたる北中城村から、眺めの良いテラス席でゆっくり食べられる1軒として入れた。沖縄市中心部やイオンモール沖縄ライカムから車で数分。地元の素材（北中城産のあーさ、EM卵）を品書きに書いている。営業の根拠＝ホットペッパーグルメの店舗ページが2026年5月11日更新・2025年1月23日更新と表示され、ネット予約の空席表も先の月まで出ている（2026-12-22 取得）。店自身がホットペッパーの営業時間欄に「Instagramも更新中！『@okinawarainbowterrace』をご確認ください」と書いている。閉店・移転・リニューアルの告知は見あたらなかった（2026-12-22 確認）。rainbow-terrace.okinawa はHTTP 404だったので website は空にした。建物の正面・入口を写した写真は掲載写真に無かった。</div>
+<a class="map" href="https://www.google.com/maps/search/?api=1&query=Rainbow%20Terrace%20OKINAWA%20%E6%B2%96%E7%B8%84%E7%9C%8C%E4%B8%AD%E9%A0%AD%E9%83%A1%E5%8C%97%E4%B8%AD%E5%9F%8E%E6%9D%91%E5%96%9C%E8%88%8E%E5%A0%B41214%20%E3%81%82%E3%82%84%E3%81%8B%E3%82%8A%E3%81%AE%E6%9D%9C%202F%E3%83%86%E3%83%A9%E3%82%B9">Googleマップで開く</a>
+<div class="src">写真: ホットペッパーグルメ（imgfp.hotp.jp）より引用 / 外観: 写真なし / 参照元: <a href="https://www.hotpepper.jp/strJ001176392/">営業時間・定休日・席数・支払方法・住所・道順・Instagramのアカウント名と「2026/05/11 更新」の表示 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001176392/food/">ランチとデザートの品名・価格 2026-12-22 取得</a> / <a href="https://www.hotpepper.jp/strJ001176392/tel/">電話番号 2026-12-22 取得</a></div>
+</div></div>
+
+<p class="tiny" style="margin-top:4mm;">本ガイドは個人利用目的で作成。掲載情報は2026年12月時点の調査に基づく。写真出典: 各店の公式サイト・公式通信販売サイト・公式SNS、およびホットペッパーグルメ・ぐるなび等の掲載写真（著作権は各サイト・各撮影者に帰属）。引用元は店ごとにカード内へ明記。</p>
+<script>
+(function(){
+  var K='rg-view-mode', order=['auto','phone','pc'];
+  var label={auto:'\u8868\u793a: \u81ea\u52d5', phone:'\u8868\u793a: \u30b9\u30de\u30db', pc:'\u8868\u793a: PC'};
+  function get(){ try{ var v=localStorage.getItem(K); return order.indexOf(v)>=0?v:'auto'; }catch(e){ return 'auto'; } }
+  function set(v){ try{ localStorage.setItem(K,v); }catch(e){} }
+  function vp(){
+    var m=document.querySelector('meta[name=viewport]');
+    if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    return m;
+  }
+  function apply(v){
+    var h=document.documentElement;
+    h.classList.remove('vm-phone','vm-pc');
+    if(v==='phone') h.classList.add('vm-phone');
+    if(v==='pc') h.classList.add('vm-pc');
+    vp().setAttribute('content', v==='pc' ? 'width=1100' : 'width=device-width, initial-scale=1');
+    var b=document.querySelector('.vmsw');
+    if(b){ b.textContent=label[v]; b.setAttribute('aria-label', label[v]+'\uff08\u62bc\u3059\u3068\u5207\u308a\u66ff\u308f\u308a\u307e\u3059\uff09'); }
+  }
+  window.__rgApply=apply;
+  apply(get());
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.vmsw') : null;
+    if(!b) return;
+    var v=order[(order.indexOf(get())+1)%order.length];
+    set(v); apply(v);
+  });
+})();
+</script>
+</body>
+</html>
