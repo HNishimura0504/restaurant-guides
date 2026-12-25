@@ -53,6 +53,8 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 
 @@IMG:north_america/usa/img/honolulu_other/rainbow_drive_in.jpg@@
 
+@@IMG:north_america/usa/img/honolulu_other/rainbow_drive_in_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出` `老舗・歴史` `地元密着` `子連れ歓迎`
 
 1961年に日系のイフク夫妻が開いたカパフルの老舗ドライブイン。看板はロコモコ(ご飯にハンバーグと目玉焼きを載せ、特製グレービーをかけたもの)と、BBQビーフ・骨なしチキン・マヒマヒ(シイラのフライ)が一皿に載るミックスプレート。屋外のベンチで食べる気取らない雰囲気で、地元の家族客が朝から並ぶ。昼のピーク(11:30〜13時)を外すとほぼ待たずに買える。ワイキキから徒歩圏で観光の合間に使いやすい。
@@ -64,11 +66,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 737-0177 ／ [公式サイト](https://rainbowdrivein.com/?y_source=1_NDU2MzM5MTYtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D)
 - **選定理由**: Honolulu Magazine が2025年の記事で「プレートランチの象徴」として取り上げ、Wanderlustyle(在住者ガイド2026)が「島で最も安定した一皿」と評価。アロハストリート2025年版プレートランチ特集にも掲載。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Rainbow%20Drive-In%203308%20Kanaina%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.rainbowdrivein.com/) / [Honolulu Magazine(2025年 プレートランチ価格の記事)](https://www.honolulumagazine.com/why-your-plate-lunch-becoming-luxury/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/)
+- **参照元**: 外観写真: Honolulu Magazine / アロハストリート / KAUKAU / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.rainbowdrivein.com/) / [Honolulu Magazine(2025年 プレートランチ価格の記事)](https://www.honolulumagazine.com/why-your-plate-lunch-becoming-luxury/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/)
 
 ### 2. Ono Seafood（オノ・シーフード）
 
 @@IMG:north_america/usa/img/honolulu_other/ono_seafood.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/ono_seafood_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `地元密着`
 
@@ -81,11 +85,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不可 — ☎ (808) 732-4806 ／ [公式サイト](https://onoseafood.site/)
 - **選定理由**: Honolulu Magazine の読者投票「ポケ店トップ5」(2020)で4位、同誌カパフル通りガイド(2019)で紹介。Hawaii Magazine が「Yelpで全米最高評価のシーフード店」と報道。Wanderlustyle(2026)のシーフード特集にも掲載。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ono%20Seafood%20747%20Kapahulu%20Ave%2C%20Honolulu%2C%20HI%2096816)
-- **参照元**: [Honolulu Magazine(カパフル通りガイド)](https://www.honolulumagazine.com/your-oahu-neighborhood-guide-kaimukis-kapahulu-avenue-in-honolulu/) / [Honolulu Magazine(読者投票ポケ トップ5)](https://www.honolulumagazine.com/you-voted-heres-your-top-5-poke-shops/) / [Hawaii Magazine](https://www.hawaiimagazine.com/the-countrys-best-reviewed-seafood-restaurant-on-yelp-is-in-hawaii/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-seafood-restaurants-oahu/) / [KAUKAU(カパフル通り特集)](https://www.kaukauhawaii.com/editornews/184318/)
+- **参照元**: 外観写真: KAUKAU / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine(カパフル通りガイド)](https://www.honolulumagazine.com/your-oahu-neighborhood-guide-kaimukis-kapahulu-avenue-in-honolulu/) / [Honolulu Magazine(読者投票ポケ トップ5)](https://www.honolulumagazine.com/you-voted-heres-your-top-5-poke-shops/) / [Hawaii Magazine](https://www.hawaiimagazine.com/the-countrys-best-reviewed-seafood-restaurant-on-yelp-is-in-hawaii/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-seafood-restaurants-oahu/) / [KAUKAU(カパフル通り特集)](https://www.kaukauhawaii.com/editornews/184318/)
 
 ### 3. Guava Smoked（グアバ・スモークド）
 
 @@IMG:north_america/usa/img/honolulu_other/guava_smoked.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/guava_smoked_exterior.jpg@@
 
 `ブログ推薦` `地元密着`
 
@@ -98,11 +104,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 913-2100 ／ [公式サイト](http://guavasmoked.com/)
 - **選定理由**: アロハストリート2025年版プレートランチ特集で「グアバの木の煙で炙った肉」として紹介。公式サイトで2011年創業と毎日営業を確認。KAUKAUのカパフル通り特集でも人気店として言及。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Guava%20Smoked%20567%20Kapahulu%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.guavasmoked.com/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [KAUKAU(カパフル通り特集)](https://www.kaukauhawaii.com/editornews/184318/)
+- **参照元**: 外観写真: KAUKAU / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.guavasmoked.com/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [KAUKAU(カパフル通り特集)](https://www.kaukauhawaii.com/editornews/184318/)
 
 ### 4. Pioneer Saloon（パイオニア・サルーン）
 
 @@IMG:north_america/usa/img/honolulu_other/pioneer_saloon.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/pioneer_saloon_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -115,11 +123,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 732-4001 ／ [公式サイト](http://www.pioneer-saloon.net/)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2021 で「Best Takeout (Affordable)」銀賞、同誌2026年「ホノルルのベストレストラン」リストに掲載。アロハストリート2025年版と Wanderlustyle 2026 のプレートランチ特集の両方で推薦。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Pioneer%20Saloon%203046%20Monsarrat%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://pioneer-saloon.net/) / [Honolulu Magazine(店舗リスティング・Hale ʻAina 2021)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/pioneer-saloon/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://pioneer-saloon.net/) / [Honolulu Magazine(店舗リスティング・Hale ʻAina 2021)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/pioneer-saloon/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/)
 
 ### 5. Diamond Head Market & Grill（ダイヤモンドヘッド・マーケット＆グリル）
 
 @@IMG:north_america/usa/img/honolulu_other/diamond_head_market_grill.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/diamond_head_market_grill_exterior.jpg@@
 
 `ブログ推薦` `地元密着` `子連れ歓迎`
 
@@ -132,7 +142,7 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 732-0077 ／ [公式サイト](http://www.diamondheadmarket.com/)
 - **選定理由**: Honolulu Magazine が2026年4月に「ジェイソン・ピール氏が老舗に何をもたらすか」と特集。アロハストリート2025年版プレートランチ特集、KAUKAU店舗ページ(営業時間の出典)にも掲載。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Diamond%20Head%20Market%20%26%20Grill%203158%20Monsarrat%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [Honolulu Magazine 2026](https://www.honolulumagazine.com/diamond-head-market-grill-jason-peel/) / [KAUKAU 店舗ページ](https://www.kaukauhawaii.com/storedetail/2032/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [公式サイト](https://www.diamondheadmarket.com/)
+- **参照元**: 外観写真: KAUKAU / 公式サイト / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine 2026](https://www.honolulumagazine.com/diamond-head-market-grill-jason-peel/) / [KAUKAU 店舗ページ](https://www.kaukauhawaii.com/storedetail/2032/) / [アロハストリート 2025](https://www.aloha-street.com/article/2018/01/270824/) / [公式サイト](https://www.diamondheadmarket.com/)
 
 ### 6. Helena's Hawaiian Food（ヘレナズ・ハワイアン・フード）
 
@@ -172,6 +182,8 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 
 @@IMG:north_america/usa/img/honolulu_other/alicias_market.jpg@@
 
+@@IMG:north_america/usa/img/honolulu_other/alicias_market_exterior.jpg@@
+
 `ブログ推薦` `老舗・歴史` `地元密着`
 
 1947年にアリシアとレイモンドのカム夫妻が開いた食料品店で、いまは3代目が営む。2018年の火事で焼失し、2025年1月に元のカウンターを再建して復活した。名物は1日50〜70ポンド売れるローストポーク(皮をパリパリに焼いた豚のかたまり肉)と、スパイシーアヒやワサビ・マサゴ(トビコ入りワサビ味)など多彩なポケ(生魚の角切りをタレで和えたもの)。6種のポケを一箱に詰めたサンプラーが新登場。フライドチキンも「骨まで味が染みた」と評判で、14時の閉店前に売り切れる。
@@ -183,11 +195,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不可 — ☎ (808) 841-1921 ／ [公式サイト](http://www.aliciasmarket.com/)
 - **選定理由**: Honolulu Magazine が2025年1月に再開を特集(火災前の半分の規模で復活)。Wanderlustyle 2026 のプレートランチ特集で「伝説のフライドチキン」と推薦。ハワイアンタウンズにも営業時間掲載。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Alicia%27s%20Market%20267%20Mokauea%20St%2C%20Honolulu%2C%20HI%2096819)
-- **参照元**: [Honolulu Magazine 2025](https://www.honolulumagazine.com/alicias-market-reopened-original-counter/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/alicias-market/)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine 2025](https://www.honolulumagazine.com/alicias-market-reopened-original-counter/) / [Wanderlustyle 2026](https://wanderlustyle.com/best-plate-lunch-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/alicias-market/)
 
 ### 9. Young's Fish Market（ヤングズ・フィッシュ・マーケット）
 
 @@IMG:north_america/usa/img/honolulu_other/youngs_fish_market.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/youngs_fish_market_exterior.jpg@@
 
 `ブログ推薦` `老舗・歴史` `地元密着`
 
@@ -200,11 +214,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 841-4885 ／ [公式サイト](http://youngsfishmarket.com/)
 - **選定理由**: Wanderlustyle 2026 ハワイ料理特集で「1ポンドのラウラウはそれだけで一食」と推薦。公式サイトに2026年7月付の最新メニューを掲載。ハワイアンタウンズでも地元の人気店として紹介。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Young%27s%20Fish%20Market%201286%20Kalani%20St%2C%20Honolulu%2C%20HI%2096817)
-- **参照元**: [公式サイト](https://www.youngsfishmarket.com/) / [公式テイクアウトメニュー(2026年7月)](https://cdn.prod.website-files.com/64a70d0130e87feb388ea007/6a50050217e7fbc81047db94_Young%27s%20Takeout%20Menu%20(2026-9July).pdf) / [Wanderlustyle 2026](https://wanderlustyle.com/best-hawaiian-food-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/youngs-fish-market-city-square/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.youngsfishmarket.com/) / [公式テイクアウトメニュー(2026年7月)](https://cdn.prod.website-files.com/64a70d0130e87feb388ea007/6a50050217e7fbc81047db94_Young%27s%20Takeout%20Menu%20(2026-9July).pdf) / [Wanderlustyle 2026](https://wanderlustyle.com/best-hawaiian-food-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/youngs-fish-market-city-square/)
 
 ### 10. W&M Bar-B-Q Burger（W&M バーベキュー・バーガー）
 
 @@IMG:north_america/usa/img/honolulu_other/wm_bar_b_q_burger.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/wm_bar_b_q_burger_exterior.jpg@@
 
 `ブログ推薦` `老舗・歴史` `地元密着`
 
@@ -217,13 +233,15 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不可 — ☎ (808) 734-3350 ／ [公式サイト](http://wmburger.com/)
 - **選定理由**: Wanderlustyle(在住者ガイド2026)のオアフ・ベストバーガー特集で「ローカルバーガー伝統の礎」と紹介。ハワイアンタウンズが「カイムキの老舗、癖になる甘いBBQソース」と掲載。Honolulu Magazine の読者投稿(2008)でも言及。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=W%26M%20Bar-B-Q%20Burger%203104%20Waialae%20Ave%2C%20Honolulu%2C%20HI%2096816)
-- **参照元**: [Wanderlustyle 2026(ベストバーガー特集)](https://wanderlustyle.com/best-burgers-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/wandm-bbq-burger/)
+- **参照元**: 外観写真: Tasting Table / 写真: Google Maps投稿写真 / 参照元: [Wanderlustyle 2026(ベストバーガー特集)](https://wanderlustyle.com/best-burgers-oahu/) / [ハワイアンタウンズ](https://www.hawaiiantowns.com/restaurants/wandm-bbq-burger/)
 
 ## パンケーキ・ブランチ・カフェ・スイーツ(マラサダ・シェイブアイス・アサイー)
 
 ### 11. Leonard's Bakery（レナーズ・ベーカリー）
 
 @@IMG:north_america/usa/img/honolulu_other/leonards_bakery.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/leonards_bakery_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `老舗・歴史`
 
@@ -236,11 +254,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — ☎ (808) 737-5591 ／ [公式サイト](http://www.leonardshawaii.com/)
 - **選定理由**: ハワイでマラサダを普及させた元祖として Wikipedia・Honolulu Magazine(2024年「Fat Tuesday のマラサダ8選」)が筆頭に挙げ、KAUKAU 等の日本語在住者メディアも「言わずと知れたローカルフード」と紹介。Yelp 口コミ1万件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Leonard%27s%20Bakery%20933%20Kapahulu%20Ave%2C%20Honolulu%2C%20HI%2096816)
-- **参照元**: [公式サイト(店舗・営業時間)](https://leonardshawaii.com/locations/) / [Honolulu Magazine(Fat Tuesday マラサダ8選 2024)](https://www.honolulumagazine.com/fat-tuesday-malasadas/) / [Wikipedia(創業1952年)](https://en.wikipedia.org/wiki/Leonard%27s_Bakery) / [KAUKAU(日本語)](https://www.kaukauhawaii.com/storedetail/2222/)
+- **参照元**: 外観写真: KAUKAU / 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗・営業時間)](https://leonardshawaii.com/locations/) / [Honolulu Magazine(Fat Tuesday マラサダ8選 2024)](https://www.honolulumagazine.com/fat-tuesday-malasadas/) / [Wikipedia(創業1952年)](https://en.wikipedia.org/wiki/Leonard%27s_Bakery) / [KAUKAU(日本語)](https://www.kaukauhawaii.com/storedetail/2222/)
 
 ### 12. Waiola Shave Ice (Kapahulu)（ワイオラ・シェイブアイス(カパフル店)）
 
 @@IMG:north_america/usa/img/honolulu_other/waiola_shave_ice.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/waiola_shave_ice_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `老舗・歴史` `地元密着`
 
@@ -253,11 +273,13 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不要 — [公式サイト](http://waiolashaveice.co/)
 - **選定理由**: Honolulu Magazine の読者投票「オアフのシェイブアイス トップ5」(2024)で2位、同誌2021年の「カパフルの老舗シェイブアイス2軒」特集でも紹介。KAUKAU など日本語在住者メディアも掲載。Yelp 口コミ3,300件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Waiola%20Shave%20Ice%20%28Kapahulu%29%203113%20Mokihana%20St%2C%20Honolulu%2C%20HI%2096816)
-- **参照元**: [公式サイト(営業時間・店舗)](https://www.waiolashaveice.co/hours-and-locations) / [Honolulu Magazine(読者投票 トップ5 2024)](https://www.honolulumagazine.com/you-voted-top-5-shave-ice-oahu/) / [Honolulu Magazine(カパフルの老舗シェイブアイス2軒 2021)](https://www.honolulumagazine.com/shades-of-shave-ice-kapahulu-is-home-to-two-old-school-shave-ice-institutions/) / [KAUKAU(日本語)](https://www.kaukauhawaii.com/editornews/36379/)
+- **参照元**: 外観写真: KAUKAU / Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [公式サイト(営業時間・店舗)](https://www.waiolashaveice.co/hours-and-locations) / [Honolulu Magazine(読者投票 トップ5 2024)](https://www.honolulumagazine.com/you-voted-top-5-shave-ice-oahu/) / [Honolulu Magazine(カパフルの老舗シェイブアイス2軒 2021)](https://www.honolulumagazine.com/shades-of-shave-ice-kapahulu-is-home-to-two-old-school-shave-ice-institutions/) / [KAUKAU(日本語)](https://www.kaukauhawaii.com/editornews/36379/)
 
 ### 13. Liliha Bakery (Original)（リリハ・ベーカリー(本店)）
 
 @@IMG:north_america/usa/img/honolulu_other/liliha_bakery.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/liliha_bakery_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `老舗・歴史` `地元密着`
 
@@ -270,21 +292,4 @@ USA / HAWAII・ホノルル(ダウンタウン・チャイナタウン・カイ�
 - **予約**: 不可 — ☎ (808) 531-1651 ／ [公式サイト](http://www.lilihabakery.com/)
 - **選定理由**: Honolulu Magazine 2024年「リリハベーカリーで一番人気の料理は?」特集で全店の筆頭に挙がる本店。アロハストリート・KAUKAU など日本語在住者メディアも「ロコがこよなく愛する店」として掲載。Yelp 口コミ4,100件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Liliha%20Bakery%20%28Original%29%20515%20N%20Kuakini%20St%2C%20Honolulu%2C%20HI%2096817)
-- **参照元**: [公式サイト(店舗・営業時間)](https://www.lilihabakery.com/locations) / [Honolulu Magazine(人気メニュー特集 2024)](https://www.honolulumagazine.com/liliha-bakery-most-popular-dishes/) / [アロハストリート(日本語)](https://www.aloha-street.com/shop/1160/) / [KAUKAU(日本語・本店)](https://www.kaukauhawaii.com/storedetail/1707/)
-
-### 14. Morning Glass Coffee + Café（モーニング・グラス・コーヒー・アンド・カフェ）
-
-@@IMG:north_america/usa/img/honolulu_other/morning_glass_coffee.jpg@@
-
-`ブログ推薦` `地元密着`
-
-2011年開業、緑深いマノア渓谷の入口にある地元密着のカフェ。スペシャルティコーヒーと自家製ペストリー、朝食が評判で、名物は「マック&チーズ・パンケーキ」(マカロニとチェダーチーズを焼き込んだ甘じょっぱいパンケーキにメープルシロップを添える)。イングリッシュマフィンにベーコン・グリュイエール・トマトジャムを挟んだエッグ・ア・マフィン、ブルーベリースコーンも定番。屋根付きのテラス席から山を眺めながら過ごせるが席数は少なく、週末は早めに行くのが無難。マノア滝ハイキングの前後に立ち寄る朝食スポット。
-
-- **一皿**: マック&チーズ・パンケーキ(マカロニとチェダーチーズを焼き込んだパンケーキ。メープルシロップをかけて甘じょっぱく食べる)
-- **営業時間**: 火・水・木・金 7:00〜14:00 ／ 土・日 8:00〜14:00
-- **定休日**: 月曜
-- **住所**: 2955 E Manoa Rd, Honolulu, HI 96822
-- **予約**: 不可 — ☎ (808) 673-0065 ／ [公式サイト](http://www.morningglasscoffee.com/)
-- **選定理由**: Honolulu Magazine が2013年に「マック&チーズ・パンケーキ」を特集し、同誌レストランガイドにも掲載。Yelp 口コミ960件超で、在住者の「マノアの朝食」定番として複数の個人ブログが推薦。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Morning%20Glass%20Coffee%20%2B%20Caf%C3%A9%202955%20E%20Manoa%20Rd%2C%20Honolulu%2C%20HI%2096822)
-- **参照元**: [公式サイト(営業時間)](https://www.morningglasscoffee.com/) / [Honolulu Magazine(マック&チーズ・パンケーキ)](https://www.honolulumagazine.com/mac-n-cheese-pancakes-at-morning-glass/) / [Honolulu Magazine(レストランガイド掲載)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/morning-glass-coffee/)
+- **参照元**: 外観写真: アロハストリート / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗・営業時間)](https://www.lilihabakery.com/locations) / [Honolulu Magazine(人気メニュー特集 2024)](https://www.honolulumagazine.com/liliha-bakery-most-popular-dishes/) / [アロハストリート(日本語)](https://www.aloha-street.com/shop/1160/) / [KAUKAU(日本語・本店)](https://www.kaukauhawaii.com/storedetail/1707/)
