@@ -1,3 +1,56 @@
+### 41. O'Kims Korean Kitchen（オキムズ・コリアン・キッチン）
+
+@@IMG:north_america/usa/img/honolulu_other/okims_korean_kitchen.jpg@@
+
+`ブログ推薦`
+
+カピオラニ・コミュニティカレッジ出身でシェフ・マヴロやモリモトの厨房を経たヒョン・キム氏が、スミス通りの小さな店から2019年にヌウアヌ通りへ移した創作韓国料理店。トリュフ・マンドゥ(キノコとカボチャを包んだ韓国餃子)、石鍋ビビンバ、サツマイモとチーズを重ねたトンカツ、海苔パン粉衣のサーモンなど、韓国の家庭料理をフレンチの技で仕立て直す。屋内席と中庭席があり持ち込み可。2026年Hale ʻAina Awards韓国料理部門でファイナリスト。予約はOpenTableで、日曜定休。
+
+- **一皿**: トリュフ・マンドゥ(3種のキノコと2種のカボチャを包んだヴィーガンの韓国餃子にトリュフを効かせた前菜)
+- **営業時間**: 月・火・水・木・金・土 11:00〜15:00, 17:00〜21:00
+- **定休日**: 日曜
+- **住所**: 1028 Nuuanu Ave, Honolulu, HI 96817
+- **予約**: 推奨 — ☎ (808) 824-5536 ／ [公式サイト](http://www.okimshawaii.com/) ／ [予約サイト](https://www.opentable.com/restref/client/?restref=1205908)
+- **選定理由**: Honolulu Magazine 2026 Hale ʻAina Awards 韓国料理部門ファイナリスト。同誌2019年の移転記事とブランチ記事で「チャイナタウン端の人気ランチ店」と紹介。公式サイトで営業時間・OpenTable予約を公表。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=O%27Kims%20Korean%20Kitchen%201028%20Nuuanu%20Ave%2C%20Honolulu%2C%20HI%2096817)
+- **参照元**: [公式サイト](https://www.okimshawaii.com/) / [Honolulu Magazine(移転記事)](https://www.honolulumagazine.com/okims-fusion-korean-plates-are-now-on-nuuanu-avenue/) / [Honolulu Magazine 2026 Hale ʻAina Award Winners](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/)
+
+### 42. Olive Tree Café（オリーブ・ツリー・カフェ）
+
+@@IMG:north_america/usa/img/honolulu_other/olive_tree_cafe.jpg@@
+
+`ブログ推薦` `老舗・歴史` `地元密着`
+
+1995年1月にサバス・モジャラド氏が開き、2016年の氏の死後はスティーブン・イイダ氏が「サバスの始めたものを変えない」と献立も内装も守るギリシャ料理店。カウンターで注文して席で待つ半セルフ方式で、ラム・スブラキ(串焼き子羊のピタ包み)、アヴゴレモノ(卵とレモンのチキンスープ)、タブーレ(パセリと挽き割り小麦のサラダ)、自家製バクラヴァ(ナッツ入り蜜パイ)がほぼ手作り。酒は隣の店で買って持ち込むBYOBが地元の流儀。2018年Hale ʻAina地中海部門金賞、2026年も銀賞。
+
+- **一皿**: ラム・スブラキ(炭火で焼いた子羊の串をピタパンとヨーグルトソースで)
+- **営業時間**: 月・火・水・木・金・土・日 17:00〜21:00
+- **定休日**: なし(要最終確認)
+- **住所**: 4614 Kilauea Ave, Honolulu, HI 96816
+- **予約**: 不可 — ☎ (808) 737-0303 ／ [公式サイト](http://olive-tree-cafe.square.site/)
+- **選定理由**: Honolulu Magazine 2026 Hale ʻAina Awards 地中海料理部門 銀賞(2018年 金賞・2021年 銀賞)。同誌2021年「Classic, Comfort, Greek」で26年目の特集記事。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Olive%20Tree%20Caf%C3%A9%204614%20Kilauea%20Ave%2C%20Honolulu%2C%20HI%2096816)
+- **参照元**: [Honolulu Magazine 2026 Hale ʻAina Award Winners](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [Honolulu Magazine(2021年特集)](https://www.honolulumagazine.com/olive-tree-cafe-classic-comfort-greek/) / [Honolulu Magazine 店舗リスト](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/olive-tree-cafe/)
+
+### 43. Pizza Mamo（ピザ・マモ）
+
+@@IMG:north_america/usa/img/honolulu_other/pizza_mamo.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/pizza_mamo_exterior.jpg@@
+
+`ブログ推薦` `口コミ突出`
+
+元ブリック・ファイア・タバーンのマシュー・レシック氏とエンコア・サルーンのダニー・カアイアリイ氏が2020年12月に開いたスライス専門店。四角い深皿で焼き縁のチーズを焦がす「デトロイト風」と、薄く折って食べる16インチの「ブルックリン風」の2本立てで、Honolulu Magazineの2025年5月のピザ特集で「ふわっとソースたっぷり、縁は焦げる寸前のチーズ」と評された。2021年Hale ʻAina Awardsでオーナー2人がレストラター・オブ・ザ・イヤー。夕方のみの営業で持ち帰り中心。
+
+- **一皿**: デトロイト風ソーセージ&ペスト(ウィスコンシン産ブリックチーズとモッツァレラ、イタリアンソーセージ、トマトソースにペストを載せた角型ピザ)
+- **営業時間**: 月・水・木 11:00〜22:00 ／ 金・土 11:00〜23:00 ／ 日 14:00〜22:00
+- **定休日**: 火曜
+- **住所**: 16 N Hotel St, Honolulu, HI 96817
+- **予約**: 不要 — ☎ (808) 369-2445 ／ [公式サイト](http://eatpizzamamo.com/)
+- **選定理由**: Honolulu Magazine 2025年5月「All Our Favorite Pizzas in Honolulu」に選出。2021 Hale ʻAina Awards Restaurateurs of the Year(オーナー)。同誌2020年12月の開店記事。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Pizza%20Mamo%2016%20N%20Hotel%20St%2C%20Honolulu%2C%20HI%2096817)
+- **参照元**: 外観写真: Aloha State Daily / 写真: Google Maps投稿写真 / 参照元: [Honolulu Magazine ピザ特集(2025年5月)](https://www.honolulumagazine.com/our-favorite-pizza-honolulu/) / [Honolulu Magazine 開店記事(2020年12月)](https://www.honolulumagazine.com/find-detroit-and-brooklyn-style-pizzas-at-chinatowns-new-slice-shop/) / [Honolulu Magazine 2021 Hale ʻAina Restaurateurs of the Year](https://www.honolulumagazine.com/2021-hale-aina-award-winners-danny-kaaialii-and-jonny-vasquez-of-encore-saloon-the-daley-and-pizza-mamo-win-restaurateurs-of-the-year/)
+
 ### 44. Himalayan Kitchen（ヒマラヤン・キッチン）
 
 @@IMG:north_america/usa/img/honolulu_other/himalayan_kitchen.jpg@@
@@ -19,6 +72,8 @@
 
 @@IMG:north_america/usa/img/honolulu_other/sergs_mexican_kitchen.jpg@@
 
+@@IMG:north_america/usa/img/honolulu_other/sergs_mexican_kitchen_exterior.jpg@@
+
 `ブログ推薦` `地元密着` `子連れ歓迎`
 
 マノア渓谷の住宅街、イースト・マノア・ロードにある家族経営のメキシコ料理店で、ハワイ大学の学生や近所の家族の普段使いの店。注文口で頼んで屋外席で食べる気楽な形式で、名物は細く巻いて揚げたトルティーヤの「フラウタ」、カルネ・アサダ(炭火牛肉)プレート、チリ・レジェーノ(青唐辛子のチーズ詰め揚げ)、メキシコシティ風の小さなタコス。火曜はタコスが割引の「タコ・チューズデー」で賑わう。持ち込み可(BYOB)。2018年Hale ʻAina Awardsメキシコ料理部門ファイナリスト。
@@ -30,7 +85,7 @@
 - **予約**: 不要 — ☎ (808) 988-8118 ／ [公式サイト](https://sergsmexican.com/)
 - **選定理由**: Honolulu Magazine Hale ʻAina Awards 2018 メキシコ料理部門ファイナリスト、同誌店舗リストに掲載。公式サイトで現行メニュー・価格とオンライン注文を公開(2025年現在営業中)。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Serg%27s%20Mexican%20Kitchen%202740%20E%20Manoa%20Rd%2C%20Honolulu%2C%20HI%2096822)
-- **参照元**: [公式サイト](https://www.sergsmexicankitchen.com/) / [公式サイト(メニュー)](https://www.sergsmexicankitchen.com/menu) / [Honolulu Magazine 店舗リスト(Hale ʻAina)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/sergs-mexican-kitchen/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.sergsmexicankitchen.com/) / [公式サイト(メニュー)](https://www.sergsmexicankitchen.com/menu) / [Honolulu Magazine 店舗リスト(Hale ʻAina)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/sergs-mexican-kitchen/)
 
 ## バー・ブルワリー・ライブミュージック
 
@@ -72,6 +127,8 @@
 
 @@IMG:north_america/usa/img/honolulu_other/kona_brewing_hawaii_kai.jpg@@
 
+@@IMG:north_america/usa/img/honolulu_other/kona_brewing_hawaii_kai_exterior.jpg@@
+
 `ブログ推薦` `地元密着`
 
 ハワイ島発のクラフトビール「コナ・ブリューイング」が2003年に開いたオアフ島の直営パブで、ココマリーナの桟橋に開放的な建物が立つ。定番のロングボード・ラガーに加え、パッションフルーツとグアバを効かせたハナレイIPAなど十数種を樽から注ぎ、4種の飲み比べが人気。フードはカルアポーク(蒸し焼きにした豚のほぐし身)とパイナップルを載せた「ハワイカイ・パイ」など手ごねピザ、和牛ブレンドの「ココバーガー」、魚のタコス。金・日の17〜19時は生演奏があり、マリーナに沈む夕日とビールの写真が撮れる。
@@ -83,11 +140,13 @@
 - **予約**: 可 — ☎ (808) 396-5662 ／ [公式サイト](http://www.konabrewinghawaii.com/) ／ [予約サイト](https://www.opentable.com/r/kona-brewing-oahu-reservations-honolulu)
 - **選定理由**: Honolulu Magazine の Hale ʻAina Awards 2021 受賞(屋外ダイニング部門ファイナリスト)、同誌2020年「ハワイカイで屋外で食べるベスト3」で「オアフの醸造所で最高の眺め」と評価。公式サイトが金・日のライブ演奏を告知。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Kona%20Brewing%20Co.%20Hawai%CA%BBi%20Kai%20Pub%207192%20Kalaniana%CA%BBole%20Hwy%20Bldg%20I%2C%20Honolulu%2C%20HI%2096825)
-- **参照元**: [公式サイト(ハワイカイ・パブ)](https://konabrewinghawaii.com/locations/hawaii-kai) / [公式メニュー(2026年春)](https://konabrewinghawaii.com/assets/resources/locations/menus/Hawai%E2%80%98i-Kai-Pub/KBH-Hawaii-Kai-Pub-Menu-Spring-2026.pdf) / [Honolulu Magazine(ハワイカイ屋外ダイニング3選)](https://www.honolulumagazine.com/the-3-best-places-to-eat-outside-in-hawaii-kai/) / [Honolulu Magazine(Hale ʻAina 受賞歴)](https://www.honolulumagazine.com/listings/bars/kona-brewing-co/)
+- **参照元**: 外観写真: Honolulu Magazine / 写真: Google Maps投稿写真 / 参照元: [公式サイト(ハワイカイ・パブ)](https://konabrewinghawaii.com/locations/hawaii-kai) / [公式メニュー(2026年春)](https://konabrewinghawaii.com/assets/resources/locations/menus/Hawai%E2%80%98i-Kai-Pub/KBH-Hawaii-Kai-Pub-Menu-Spring-2026.pdf) / [Honolulu Magazine(ハワイカイ屋外ダイニング3選)](https://www.honolulumagazine.com/the-3-best-places-to-eat-outside-in-hawaii-kai/) / [Honolulu Magazine(Hale ʻAina 受賞歴)](https://www.honolulumagazine.com/listings/bars/kona-brewing-co/)
 
 ### 49. BREW'd Craft Pub（ブリュード・クラフト・パブ）
 
 @@IMG:north_america/usa/img/honolulu_other/brewd_craft_pub.jpg@@
+
+@@IMG:north_america/usa/img/honolulu_other/brewd_craft_pub_exterior.jpg@@
 
 `ブログ推薦` `地元密着`
 
@@ -100,7 +159,7 @@
 - **予約**: 可 — ☎ (808) 732-2337 ／ [公式サイト](http://www.brewdcraftpub.com/) ／ [予約サイト](https://www.opentable.com/r/brewd-craft-pub-reservations-honolulu)
 - **選定理由**: Honolulu Magazine が開店時(2014)に「16タップと数百本の瓶」と紹介、2017年の Hale ʻAina Happenings にも掲載。公式サイトは2026年9月の全米オープンテニス観戦イベントを告知しており営業継続を確認。Yelp でカイムキのバー上位。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=BREW%27d%20Craft%20Pub%203441%20Waialae%20Ave%20Unit%20A%2C%20Honolulu%2C%20HI%2096816)
-- **参照元**: [公式サイト(営業時間・メニュー)](https://www.brewdcraftpub.com/) / [Honolulu Magazine(First Look 2014)](https://www.honolulumagazine.com/first-look-brewd-craft-pub-in-kaimuki/) / [Honolulu Magazine(Hale ʻAina Happenings 2017)](https://www.honolulumagazine.com/hale-aina-happenings-whats-new-with-hawaii-restaurants-in-july-2017/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(営業時間・メニュー)](https://www.brewdcraftpub.com/) / [Honolulu Magazine(First Look 2014)](https://www.honolulumagazine.com/first-look-brewd-craft-pub-in-kaimuki/) / [Honolulu Magazine(Hale ʻAina Happenings 2017)](https://www.honolulumagazine.com/hale-aina-happenings-whats-new-with-hawaii-restaurants-in-july-2017/)
 
 ### 50. 8 Fat Fat 8 Bar & Grille（エイト・ファット・ファット・エイト・バー・アンド・グリル）
 
