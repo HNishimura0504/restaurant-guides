@@ -41,6 +41,8 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 
 @@IMG:north_america/usa/img/waikiki/steak_shack.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/steak_shack_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出` `地元密着`
 
 フォート・デルッシー・ビーチの砂浜に面した小さな窓口で、注文を受けてから鉄板で焼く6オンス(約170g)のステーキをご飯とグリーンサラダに添えて出す、ワイキキで最も安く肉が食べられるプレートランチ(=ご飯と主菜を一箱に詰めたハワイ流の弁当)の店。ソースはランチかイタリアン。席は無く、浜辺のベンチや砂の上で海を見ながら食べるのが流儀。金曜はヒルトンの花火を待つ客で列が伸びる。地元のサーファーも通う。
@@ -52,11 +54,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不可 — ☎ (808) 861-9966 ／ [公式サイト](https://www.steakshackhawaii.com/)
 - **選定理由**: アロハストリート「ワイキキで$10台のランチ20選」(2026年5月更新)と「プレートランチまとめ」(2025年)が掲載、Shaka Guide が『TripAdvisor五つ星レビュー数百件』と紹介、Yelp口コミ1,400件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Steak%20Shack%202161%20K%C4%81lia%20Rd%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.steakshackhawaii.com/location/steaks-hack-hawaii/) / [アロハストリート($10台ランチ20選)](https://www.aloha-street.com/article/2024/05/400440/) / [アロハストリート(プレートランチまとめ)](https://www.aloha-street.com/article/2018/01/270824/) / [Shaka Guide](https://www.shakaguide.com/article/oahu/where-to-eat-in-waikiki-for-any-budget) / [Yelp](https://www.yelp.com/biz/steak-shack-honolulu)
+- **参照元**: 外観写真: Next Stop Hawaii（旅行ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.steakshackhawaii.com/location/steaks-hack-hawaii/) / [アロハストリート($10台ランチ20選)](https://www.aloha-street.com/article/2024/05/400440/) / [アロハストリート(プレートランチまとめ)](https://www.aloha-street.com/article/2018/01/270824/) / [Shaka Guide](https://www.shakaguide.com/article/oahu/where-to-eat-in-waikiki-for-any-budget) / [Yelp](https://www.yelp.com/biz/steak-shack-honolulu)
 
 ### 2. ME BBQ (Me's BBQ)（ミーズ・バーベキュー）
 
 @@IMG:north_america/usa/img/waikiki/mes_bbq.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/mes_bbq_exterior.jpg@@
 
 `老舗・歴史` `地元密着` `口コミ突出` `ブログ推薦`
 
@@ -69,11 +73,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — ☎ (808) 926-9717 ／ [公式サイト](https://me-bbq.wixsite.com/waikiki)
 - **選定理由**: Hawaii News Now「What's Cooking」(2026年1月)が創業30年超の家族経営店として特集、Honolulu Civil Beat(2025年7月)が移転と類似店問題を報道、Yelp口コミ1,200件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=ME%20BBQ%20%28Me%27s%20BBQ%29%202427%20K%C5%ABhi%C5%8D%20Ave.%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://mesbbq.com/) / [Hawaii News Now](https://www.hawaiinewsnow.com/2026/01/11/whats-cooking-35-years-korean-food-waikiki-with-me-bbq/) / [Honolulu Civil Beat](https://www.civilbeat.org/2025/07/waikiki-restaurant-war-reveals-gaps-in-hawai%CA%BBi-business-protections/) / [Yelp](https://www.yelp.com/biz/mes-bbq-honolulu-2)
+- **参照元**: 外観写真: Hawaii News Now / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://mesbbq.com/) / [Hawaii News Now](https://www.hawaiinewsnow.com/2026/01/11/whats-cooking-35-years-korean-food-waikiki-with-me-bbq/) / [Honolulu Civil Beat](https://www.civilbeat.org/2025/07/waikiki-restaurant-war-reveals-gaps-in-hawai%CA%BBi-business-protections/) / [Yelp](https://www.yelp.com/biz/mes-bbq-honolulu-2)
 
 ### 3. Sam's Kitchen（サムズ・キッチン）
 
 @@IMG:north_america/usa/img/waikiki/sams_kitchen.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/sams_kitchen_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -86,11 +92,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — ☎ (808) 444-3636 ／ [公式サイト](http://www.hawaiisam.com/)
 - **選定理由**: LaniLani「ワイキキ周辺のガーリックシュリンプ4選」(2025年4月30日)が推薦、日本人ブログ(korokichi 等)多数、Yelp口コミ1,400件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Sam%27s%20Kitchen%202425%20K%C5%ABhi%C5%8D%20Ave.%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://hawaiisam.com/) / [LaniLani](https://www.lanilanihawaii.com/gourmet/garlicshrimp/garlic-shrimp.html) / [Yelp](https://www.yelp.com/biz/sams-kitchen-honolulu) / [korokichi(在住者ブログ)](https://korokichi.com/waikiki-samskitchen/)
+- **参照元**: 外観写真: ころきち（個人ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://hawaiisam.com/) / [LaniLani](https://www.lanilanihawaii.com/gourmet/garlicshrimp/garlic-shrimp.html) / [Yelp](https://www.yelp.com/biz/sams-kitchen-honolulu) / [korokichi(在住者ブログ)](https://korokichi.com/waikiki-samskitchen/)
 
 ### 4. Waikiki Market (Foodland)（ワイキキ・マーケット(フードランド)）
 
 @@IMG:north_america/usa/img/waikiki/waikiki_market.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/waikiki_market_exterior.jpg@@
 
 `ブログ推薦` `地元密着`
 
@@ -103,11 +111,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — ☎ (808) 923-2022 ／ [公式サイト](https://www.waikikimarkethawaii.com/sm/planning/rsid/1001/)
 - **選定理由**: Honolulu Magazine が開業時に特集(2023年1月)、HAWAIʻI Magazine が『Foodland はハワイのポケの本家』と紹介、Yelp口コミ200件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Waikiki%20Market%20%28Foodland%29%202380%20K%C5%ABhi%C5%8D%20Ave.%202nd%20Floor%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.waikikimarkethawaii.com/) / [Honolulu Magazine](https://www.honolulumagazine.com/waikiki-market-and-piko-kitchen/) / [HAWAIʻI Magazine](https://www.hawaiimagazine.com/find-everything-you-need-and-poke-too-at-foodland-in-hawaii/) / [フードランド日本語ページ](https://jp.foodland.com/waikikimarket)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.waikikimarkethawaii.com/) / [Honolulu Magazine](https://www.honolulumagazine.com/waikiki-market-and-piko-kitchen/) / [HAWAIʻI Magazine](https://www.hawaiimagazine.com/find-everything-you-need-and-poke-too-at-foodland-in-hawaii/) / [フードランド日本語ページ](https://jp.foodland.com/waikikimarket)
 
 ### 5. Barefoot Beach Cafe（ベアフット・ビーチ・カフェ）
 
 @@IMG:north_america/usa/img/waikiki/barefoot_beach_cafe.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/barefoot_beach_cafe_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -120,11 +130,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不可 — ☎ (808) 924-2233 ／ [公式サイト](http://barefootbeachcafe.com/)
 - **選定理由**: Next Stop Hawaii「ワイキキの安くて旨い店トップ10」で1位(ビーチフロントの名店)、Honolulu Travels が『家族向きの気軽な浜辺の食事』として紹介、Yelp口コミ1,400件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Barefoot%20Beach%20Cafe%202699%20Kal%C4%81kaua%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.barefootbeachcafe.com/) / [Next Stop Hawaii](https://nextstophawaii.com/cheap-eats-waikiki/) / [Honolulu Travels](https://honolulutravels.com/barefoot-beach-cafe-waikiki/) / [Yelp](https://www.yelp.com/biz/barefoot-beach-cafe-honolulu-3)
+- **参照元**: 外観写真: Honolulu Travels / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.barefootbeachcafe.com/) / [Next Stop Hawaii](https://nextstophawaii.com/cheap-eats-waikiki/) / [Honolulu Travels](https://honolulutravels.com/barefoot-beach-cafe-waikiki/) / [Yelp](https://www.yelp.com/biz/barefoot-beach-cafe-honolulu-3)
 
 ### 6. Musubi Cafe Iyasume（むすびカフェ・いやす夢）
 
 @@IMG:north_america/usa/img/waikiki/musubi_cafe_iyasume.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/musubi_cafe_iyasume_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -137,7 +149,7 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — ☎ (808) 921-0168 ／ [公式サイト](https://iyasumehawaii.com/)
 - **選定理由**: Honolulu Magazine「Honolulu's King of Spam Musubi」(2019年)ほか同誌のむすび特集で常連、Star-Advertiser が『ハワイ最高のスパムむすび』と紹介、アロハストリート$10台ランチ20選(2026年)掲載、Yelp口コミ5,400件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Musubi%20Cafe%20Iyasume%202427%20K%C5%ABhi%C5%8D%20Ave.%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://iyasumehawaii.com/) / [Honolulu Magazine](https://www.honolulumagazine.com/honolulus-king-of-spam-musubi-now-serves-23-varieties-at-7-spots-on-oahu/) / [Honolulu Star-Advertiser](https://local.staradvertiser.com/business/hawaii-s-best-spam-musubi-at-musubi-cafe-iyasume) / [Yelp](https://www.yelp.com/biz/musubi-cafe-iyasume-honolulu-24)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://iyasumehawaii.com/) / [Honolulu Magazine](https://www.honolulumagazine.com/honolulus-king-of-spam-musubi-now-serves-23-varieties-at-7-spots-on-oahu/) / [Honolulu Star-Advertiser](https://local.staradvertiser.com/business/hawaii-s-best-spam-musubi-at-musubi-cafe-iyasume) / [Yelp](https://www.yelp.com/biz/musubi-cafe-iyasume-honolulu-24)
 
 ### 7. Kono's Northshore - Waikiki（コノズ・ノースショア(ワイキキ店)）
 
@@ -160,6 +172,8 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 
 @@IMG:north_america/usa/img/waikiki/forty_niner_waikiki.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/forty_niner_waikiki_exterior.jpg@@
+
 `老舗・歴史` `地元密着` `ブログ推薦`
 
 1947年にアイエアで開業した「Local Food Made By Local People」を掲げる老舗ダイナーのワイキキ店。牛と豚の合い挽きパティを使ったロコモコ、カルアポークとラウラウ(豚肉をタロイモの葉で包んで蒸したハワイ料理)を盛ったハワイアンプレート、サイミン(ハワイ独自のだし麺)、ウベ(紫芋)パンケーキなど、ロコの日常食が一通り揃う。7時から14時までの朝・昼営業で、観光客向けの店が並ぶ中で地元の味を手頃に食べられる。予約不可。
@@ -171,13 +185,15 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不可 — ☎ (808) 520-7940 ／ [公式サイト](https://www.fortyniner808.com/)
 - **選定理由**: アロハストリート「ロコモコ特集16選」(2025年)で『ロコが認める絶品』、同「プレートランチまとめ」で45年以上愛される店として掲載、Yelp口コミ300件弱で4点台。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Forty%20Niner%20Waikiki%20445%20Seaside%20Ave%20Apt%203C%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.fortyniner808.com/) / [アロハストリート(ロコモコ特集)](https://www.aloha-street.com/article/2019/05/321529/) / [アロハストリート(プレートランチまとめ)](https://www.aloha-street.com/article/2018/01/270824/) / [Skyline at Island Colony](https://www.skylineislandcolony.com/forty-niner)
+- **参照元**: 外観写真: KAUKAU / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.fortyniner808.com/) / [アロハストリート(ロコモコ特集)](https://www.aloha-street.com/article/2019/05/321529/) / [アロハストリート(プレートランチまとめ)](https://www.aloha-street.com/article/2018/01/270824/) / [Skyline at Island Colony](https://www.skylineislandcolony.com/forty-niner)
 
 ## パンケーキ・ブランチ・カフェ・スイーツ(マラサダ・シェイブアイス・アサイー)
 
 ### 9. Eggs 'n Things Saratoga（エッグスン・シングス サラトガ店）
 
 @@IMG:north_america/usa/img/waikiki/eggs_n_things_saratoga.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/eggs_n_things_saratoga_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出` `老舗・歴史`
 
@@ -190,11 +206,13 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不可 — ☎ (808) 923-3447 ／ [公式サイト](http://www.eggsnthings.com/)
 - **選定理由**: KAUKAU「2026年最新 パンケーキ19選」(2026年2月更新)とアロハストリートの在住者メディアが定番として掲載。在住者ブログ Nate Eats Hawaii(2026年4月更新)が「ワイキキで最も人気の朝食」として待ち時間30〜60分と紹介。Yelp口コミ3,000件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Eggs%20%27n%20Things%20Saratoga%20343%20Saratoga%20Rd%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト(店舗一覧)](https://eggsnthings.com/locations/) / [KAUKAU パンケーキ19選](https://www.kaukauhawaii.com/editornews/151111/) / [Nate Eats Hawaii](https://nateeatshawaii.com/best-breakfast-waikiki)
+- **参照元**: 外観写真: ピピノブ（個人ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗一覧)](https://eggsnthings.com/locations/) / [KAUKAU パンケーキ19選](https://www.kaukauhawaii.com/editornews/151111/) / [Nate Eats Hawaii](https://nateeatshawaii.com/best-breakfast-waikiki)
 
 ### 10. Cream Pot（クリーム・ポット）
 
 @@IMG:north_america/usa/img/waikiki/cream_pot.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/cream_pot_exterior.jpg@@
 
 `ブログ推薦` `口コミ突出`
 
@@ -207,7 +225,7 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 推奨 — ☎ (808) 429-0945 ／ [公式サイト](http://creampothawaii.com/) ／ [予約サイト](https://creampothawaii.com/)
 - **選定理由**: KAUKAU「2026年最新 パンケーキ19選」がスフレパンケーキの代表格として掲載、オリオリハワイやアロハストリートの在住者向けパンケーキ特集の常連。Yelp口コミ1,800件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Cream%20Pot%20444%20Niu%20St%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://creampothawaii.com/) / [KAUKAU パンケーキ19選](https://www.kaukauhawaii.com/editornews/151111/) / [Yelp](https://www.yelp.com/biz/cream-pot-honolulu)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://creampothawaii.com/) / [KAUKAU パンケーキ19選](https://www.kaukauhawaii.com/editornews/151111/) / [Yelp](https://www.yelp.com/biz/cream-pot-honolulu)
 
 ### 11. Liliha Bakery Waikiki（リリハ・ベーカリー ワイキキ店）
 
@@ -230,6 +248,8 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 
 @@IMG:north_america/usa/img/waikiki/island_vintage_coffee_rhc.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/island_vintage_coffee_rhc_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 1996年創業、100%コナコーヒー(ハワイ島コナ地区産の高級豆)を看板にするカフェ。ワイキキの中心、ロイヤル・ハワイアン・センターの2階にあり朝5時から開く。アサイーボウル=アマゾン原産のアサイーの実を凍らせて練ったものにグラノーラ、バナナ、ベリー、蜂蜜を載せた朝食ボウルで、オーガニック素材で酸味控えめの味が定番。リリコイ(パッションフルーツ)やハウピア(ココナッツミルクのプリン)味も選べる。行列するので公式サイトの事前オーダーが便利。1階には同系列のシェイブアイス店もある。
@@ -241,7 +261,7 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — [公式サイト](http://www.islandvintagecoffee.com/)
 - **選定理由**: KAUKAU「2026 ハワイのおすすめアサイーボウル18選」(2026年7月更新)、アロハストリートのシェイブアイス特集(2026年9月更新)に掲載。在住者ブログ Nate Eats Hawaii の2026年ワイキキ朝食ガイドにも登場。Yelp口コミ多数で行列店。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Island%20Vintage%20Coffee%20%28Royal%20Hawaiian%20Center%29%202301%20Kal%C4%81kaua%20Ave%20%23C215%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト(店舗一覧)](https://www.islandvintagecoffee.com/pages/locations) / [KAUKAU アサイーボウル18選](https://www.kaukauhawaii.com/editornews/74516/) / [アロハストリート シェイブアイス特集](https://www.aloha-street.com/article/2021/03/359647/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト(店舗一覧)](https://www.islandvintagecoffee.com/pages/locations) / [KAUKAU アサイーボウル18選](https://www.kaukauhawaii.com/editornews/74516/) / [アロハストリート シェイブアイス特集](https://www.aloha-street.com/article/2021/03/359647/)
 
 ### 13. Kai Coffee Hawaii (Hyatt Regency Waikiki)（カイ・コーヒー・ハワイ ハイアット・リージェンシー店）
 
@@ -264,6 +284,8 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 
 @@IMG:north_america/usa/img/waikiki/pennys_waikiki_malasadas.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/pennys_waikiki_malasadas_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 2018年にオアフ島北東部のライエでフードトラックとして始まり、2022年にロイヤル・ハワイアン・センターのフードコートに常設店を構えたマラサダ専門店。マラサダ=ポルトガル移民が伝えた穴のない揚げドーナツで、ハワイの国民的おやつ。ここは注文を受けてから揚げるので、砂糖をまぶした熱々を頬張れる。ハウピア(ココナッツプリン)、あずき、ウベ(紫芋)、ヌテラなどのクリーム入りと、パイナップルやグアバホイップの日替わりがある。カパフル通りの老舗まで行かずに済むワイキキ内の選択肢。
@@ -275,21 +297,4 @@ USA / HAWAII・ホノルル(ワイキキ) 🇺🇸
 - **予約**: 不要 — ☎ (808) 744-0422 ／ [公式サイト](http://pennyswaikiki.com/)
 - **選定理由**: アロハストリート「2026年最新版 人気マラサダ11選」(2026年1月更新)がワイキキ内の代表として掲載。オリオリハワイ、LaniLani、KAUKAU の在住者メディアも紹介。Yelp口コミ550件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Penny%27s%20Waikiki%20Malasadas%202233%20Kal%C4%81kaua%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [Royal Hawaiian Center(店舗ページ)](https://www.royalhawaiiancenter.com/pennys-waikiki-malasadas) / [公式サイト](https://pennyswaikiki.com/) / [アロハストリート マラサダ11選](https://www.aloha-street.com/article/2021/01/358042/)
-
-### 15. Ululani's Hawaiian Shave Ice Waikiki（ウルラニズ・ハワイアン・シェイブアイス ワイキキ店）
-
-@@IMG:north_america/usa/img/waikiki/ululanis_shave_ice_waikiki.jpg@@
-
-`ブログ推薦` `口コミ突出`
-
-2008年にマウイ島ラハイナで開業し、Hawaii Magazine やマウイの地元誌で「ベスト・シェイブアイス」を重ねて受賞してきた名店が、2025年10月にワイキキに出した15店舗目。シェイブアイス=薄く削った氷にシロップをかけるハワイの氷菓で、純水を極細に削る「サラふわ」の氷と、きび砂糖と果実ピューレの自家製シロップが自慢。イチゴ・パイナップル・バニラの「ハワイアン・レインボー」や、ココナッツと練乳の「ハレアカラ」が定番。餅(モチ)やハウピアクリーム(ココナッツクリーム)のトッピングも。
-
-- **一皿**: ハレアカラ(削り氷にココナッツとレチェ(練乳)のシロップをかけ、練乳のスノーキャップで覆ったもの・$8.99〜)
-- **営業時間**: 月・火・水・木・金・土・日 11:00〜22:30
-- **定休日**: なし(要最終確認)
-- **住所**: 349 Seaside Ave, Honolulu, HI 96815
-- **予約**: 不要 — ☎ (808) 683-6229 ／ [公式サイト](https://www.ululanishawaiianshaveice.com/)
-- **選定理由**: Aloha State Daily が2025年10月の開店を報道。アロハストリート「2025年最新版 シェイブアイスまとめ」(2026年9月更新)に掲載。公式によれば Hawaii Magazine とマウイの Maui No Ka 'Oi 誌でベスト・シェイブアイスを複数回受賞、TripAdvisor 殿堂入り。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ululani%27s%20Hawaiian%20Shave%20Ice%20Waikiki%20349%20Seaside%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [Aloha State Daily(開店記事)](https://alohastatedaily.com/2025/10/02/ululanis-hawaiian-shave-ice-just-opened-in-waikiki/) / [アロハストリート シェイブアイス特集](https://www.aloha-street.com/article/2021/03/359647/) / [公式サイト(会社概要)](https://www.ululanishawaiianshaveice.com/about-us/)
+- **参照元**: 外観写真: アロハストリート / 写真: Google Maps投稿写真 / 参照元: [Royal Hawaiian Center(店舗ページ)](https://www.royalhawaiiancenter.com/pennys-waikiki-malasadas) / [公式サイト](https://pennyswaikiki.com/) / [アロハストリート マラサダ11選](https://www.aloha-street.com/article/2021/01/358042/)

@@ -1,3 +1,22 @@
+### 15. Ululani's Hawaiian Shave Ice Waikiki（ウルラニズ・ハワイアン・シェイブアイス ワイキキ店）
+
+@@IMG:north_america/usa/img/waikiki/ululanis_shave_ice_waikiki.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/ululanis_shave_ice_waikiki_exterior.jpg@@
+
+`ブログ推薦` `口コミ突出`
+
+2008年にマウイ島ラハイナで開業し、Hawaii Magazine やマウイの地元誌で「ベスト・シェイブアイス」を重ねて受賞してきた名店が、2025年10月にワイキキに出した15店舗目。シェイブアイス=薄く削った氷にシロップをかけるハワイの氷菓で、純水を極細に削る「サラふわ」の氷と、きび砂糖と果実ピューレの自家製シロップが自慢。イチゴ・パイナップル・バニラの「ハワイアン・レインボー」や、ココナッツと練乳の「ハレアカラ」が定番。餅(モチ)やハウピアクリーム(ココナッツクリーム)のトッピングも。
+
+- **一皿**: ハレアカラ(削り氷にココナッツとレチェ(練乳)のシロップをかけ、練乳のスノーキャップで覆ったもの・$8.99〜)
+- **営業時間**: 月・火・水・木・金・土・日 11:00〜22:30
+- **定休日**: なし(要最終確認)
+- **住所**: 349 Seaside Ave, Honolulu, HI 96815
+- **予約**: 不要 — ☎ (808) 683-6229 ／ [公式サイト](https://www.ululanishawaiianshaveice.com/)
+- **選定理由**: Aloha State Daily が2025年10月の開店を報道。アロハストリート「2025年最新版 シェイブアイスまとめ」(2026年9月更新)に掲載。公式によれば Hawaii Magazine とマウイの Maui No Ka 'Oi 誌でベスト・シェイブアイスを複数回受賞、TripAdvisor 殿堂入り。
+- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Ululani%27s%20Hawaiian%20Shave%20Ice%20Waikiki%20349%20Seaside%20Ave%2C%20Honolulu%2C%20HI%2096815)
+- **参照元**: 外観写真: Aloha State Daily / 写真: Google Maps投稿写真 / 参照元: [Aloha State Daily(開店記事)](https://alohastatedaily.com/2025/10/02/ululanis-hawaiian-shave-ice-just-opened-in-waikiki/) / [アロハストリート シェイブアイス特集](https://www.aloha-street.com/article/2021/03/359647/) / [公式サイト(会社概要)](https://www.ululanishawaiianshaveice.com/about-us/)
+
 ### 16. Kona Coffee Purveyors | b. patisserie（コナ・コーヒー・パーベイヤーズ/ビー・パティスリー）
 
 @@IMG:north_america/usa/img/waikiki/kona_coffee_purveyors.jpg@@
@@ -19,6 +38,8 @@
 
 @@IMG:north_america/usa/img/waikiki/goofy_cafe_and_dine.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/goofy_cafe_and_dine_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出` `地元密着`
 
 ヒルトン・ハワイアン・ビレッジの隣、アラモアナ大通り沿いのビル2階にあるサーファー風のカフェ。「ローカル第一、できる限りオーガニック」を掲げ、ハワイ島産牛肉やハワイ産卵、オアフの農家の野菜を使う。名物はカルアピッグ(豚肉を蒸し焼きにしてほぐしたハワイ料理)を載せたエッグベネディクト=イングリッシュマフィンにポーチドエッグとオランデーズソースを載せた料理で、ケールとオキナワ芋を添える。プナルウの甘いパンのフレンチトーストやアサイーボウルも人気で、夜も営業する。
@@ -30,13 +51,15 @@
 - **予約**: 可 — ☎ (808) 943-0077 ／ [公式サイト](http://www.goofy-honolulu.com/) ／ [予約サイト](https://book.toasttab.com/r/goofy_cafe&dine)
 - **選定理由**: Honolulu Magazine「Best Bites」(2024年6月)が「朝食好きの地元民の隠れ家」として特集、同誌が夜営業の開始も記事化。Yelp口コミ3,900件超で高評価。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Goofy%20Cafe%20%26%20Dine%201831%20Ala%20Moana%20Blvd%20%23201%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.goofy-honolulu.com/) / [Honolulu Magazine Best Bites](https://www.honolulumagazine.com/best-bites-goofys-cafe-and-dine-is-a-hidden-gem-for-breakfast-loving-locals/) / [Honolulu Magazine(夜営業)](https://www.honolulumagazine.com/waikiki-quirky-brunch-cafe-now-serves-dinner/)
+- **参照元**: 外観写真: ピピノブ（個人ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.goofy-honolulu.com/) / [Honolulu Magazine Best Bites](https://www.honolulumagazine.com/best-bites-goofys-cafe-and-dine-is-a-hidden-gem-for-breakfast-loving-locals/) / [Honolulu Magazine(夜営業)](https://www.honolulumagazine.com/waikiki-quirky-brunch-cafe-now-serves-dinner/)
 
 ## ステーキ・シーフード・ファインダイニング
 
 ### 18. Hy's Steak House（ハイズ・ステーキハウス）
 
 @@IMG:north_america/usa/img/waikiki/hys_steak_house.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/hys_steak_house_exterior.jpg@@
 
 `老舗・歴史` `ブログ推薦` `口コミ突出`
 
@@ -49,11 +72,13 @@
 - **予約**: 要 — ☎ (808) 922-5555 ／ [公式サイト](https://hyswaikiki.com/) ／ [予約サイト](https://www.opentable.com/hys-steak-house-waikiki)
 - **選定理由**: Honolulu Magazine ハレアイナ賞 2025年・2026年ベストステーキ金賞、アロハストリート「おすすめステーキハウス12選」(2026年)、KAUKAU「人気ステーキ店17選」(2026年)掲載、Yelp口コミ2,000件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Hy%27s%20Steak%20House%202440%20K%C5%ABhi%C5%8D%20Ave.%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://hyswaikiki.com/) / [Honolulu Magazine (2026 Hale ʻAina)](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [Honolulu Magazine (2025 Hale ʻAina)](https://www.honolulumagazine.com/2025-hale-aina-award-winners/) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [Go Hawaii](https://www.gohawaii.com/listing/hys-steak-house/345)
+- **参照元**: 外観写真: ピピノブ（個人ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://hyswaikiki.com/) / [Honolulu Magazine (2026 Hale ʻAina)](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [Honolulu Magazine (2025 Hale ʻAina)](https://www.honolulumagazine.com/2025-hale-aina-award-winners/) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [Go Hawaii](https://www.gohawaii.com/listing/hys-steak-house/345)
 
 ### 19. Aloha Steak House（アロハ・ステーキハウス）
 
 @@IMG:north_america/usa/img/waikiki/aloha_steak_house.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/aloha_steak_house_exterior.jpg@@
 
 `ブログ推薦`
 
@@ -66,11 +91,13 @@
 - **予約**: 推奨 — ☎ (808) 600-3431 ／ [公式サイト](http://www.alohasteakhousewaikiki.com/) ／ [予約サイト](https://www.opentable.com/r/aloha-steakhouse-honolulu)
 - **選定理由**: Honolulu Magazine ハレアイナ賞2026年ベストステーキ銀賞、アロハストリート「ステーキハウス12選」(2026年)とKAUKAU「ステーキ店17選」(2026年)がコスパ枠で掲載、Yelp口コミ660件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Aloha%20Steak%20House%20364%20Seaside%20Ave%201st%20Floor%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.alohasteakhousewaikiki.com/) / [Honolulu Magazine (2026 Hale ʻAina)](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [KAUKAU](https://www.kaukauhawaii.com/editornews/77244/)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.alohasteakhousewaikiki.com/) / [Honolulu Magazine (2026 Hale ʻAina)](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [KAUKAU](https://www.kaukauhawaii.com/editornews/77244/)
 
 ### 20. Wolfgang's Steakhouse Waikiki（ウルフギャング・ステーキハウス(ワイキキ店)）
 
 @@IMG:north_america/usa/img/waikiki/wolfgangs_steakhouse_waikiki.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/wolfgangs_steakhouse_waikiki_exterior.jpg@@
 
 `口コミ突出` `ブログ推薦`
 
@@ -83,7 +110,7 @@
 - **予約**: 要 — ☎ (808) 922-3600 ／ [公式サイト](https://wolfgangssteakhouse.jp/waikiki/en/) ／ [予約サイト](https://www.opentable.com/wolfgangs-steak-house-waikiki-beach)
 - **選定理由**: アロハストリート「ステーキハウス12選」(2026年)で記念日向けの筆頭、KAUKAU「人気ステーキ店17選」(2026年)で1位掲載、Yelp口コミ1,450件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Wolfgang%27s%20Steakhouse%20Waikiki%202301%20Kal%C4%81kaua%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.wolfgangssteakhousehawaii.com/waikiki) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [KAUKAU](https://www.kaukauhawaii.com/editornews/77244/) / [Honolulu Magazine (店舗情報)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/wolfgangs-steakhouse/)
+- **参照元**: 外観写真: ピピノブ（個人ブログ） / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.wolfgangssteakhousehawaii.com/waikiki) / [アロハストリート](https://www.aloha-street.com/article/2016/03/134825/) / [KAUKAU](https://www.kaukauhawaii.com/editornews/77244/) / [Honolulu Magazine (店舗情報)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/wolfgangs-steakhouse/)
 
 ### 21. Azure Restaurant（アズュール・レストラン）
 
@@ -123,6 +150,8 @@
 
 @@IMG:north_america/usa/img/waikiki/roys_waikiki.jpg@@
 
+@@IMG:north_america/usa/img/waikiki/roys_waikiki_exterior.jpg@@
+
 `ブログ推薦` `口コミ突出`
 
 1988年にハワイ・リージョナル・キュイジーヌ(ハワイの食材を日本・欧州・アジアの技法で仕上げる料理運動)を立ち上げた料理人ロイ・ヤマグチ氏が2007年にワイキキ・ビーチ・ウォークに開いた旗艦店。名物のミソヤキ・バターフィッシュ(銀ダラの味噌漬け焼き)、ブラックンド・アヒ(スパイスをまぶして表面だけ焼いたマグロ)、ホットチョコレート・スフレは創業時から続く定番。ラナイ席や寿司カウンターもあり、11時半からのランチと14〜16時半のハッピーアワーは手頃。
@@ -134,11 +163,13 @@
 - **予約**: 推奨 — ☎ (808) 923-7697 ／ [公式サイト](https://www.royyamaguchi.com/roys-waikiki-oahu) ／ [予約サイト](https://www.opentable.com/roys-waikiki)
 - **選定理由**: Honolulu Magazine ハレアイナ賞を複数回受賞(2018年ベスト・オアフ・レストラン銀賞ほか)、Shaka Guide が『ワイキキで最良のフュージョン』と推薦、Yelp口コミ3,600件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Roy%27s%20Waikiki%20226%20Lewers%20St%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.royyamaguchi.com/roys-waikiki-oahu) / [Honolulu Magazine (店舗情報)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/roys-waikiki/) / [Shaka Guide](https://www.shakaguide.com/article/oahu/where-to-eat-in-waikiki-for-any-budget) / [Yelp](https://www.yelp.com/biz/roys-waikiki-honolulu)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://www.royyamaguchi.com/roys-waikiki-oahu) / [Honolulu Magazine (店舗情報)](https://www.honolulumagazine.com/listings/2020-hawaii-restaurant-guide/roys-waikiki/) / [Shaka Guide](https://www.shakaguide.com/article/oahu/where-to-eat-in-waikiki-for-any-budget) / [Yelp](https://www.yelp.com/biz/roys-waikiki-honolulu)
 
 ### 24. Chart House Waikiki（チャート・ハウス・ワイキキ）
 
 @@IMG:north_america/usa/img/waikiki/chart_house_waikiki.jpg@@
+
+@@IMG:north_america/usa/img/waikiki/chart_house_waikiki_exterior.jpg@@
 
 `老舗・歴史` `ブログ推薦` `地元密着`
 
@@ -151,7 +182,7 @@
 - **予約**: 推奨 — ☎ (808) 941-6669 ／ [公式サイト](https://charthousewaikiki.com/?utm_source=google_profile&utm_medium=google_profile&utm_campaign=google_profile&utm_content=website) ／ [予約サイト](https://www.opentable.com/chart-house-waikiki)
 - **選定理由**: 創業57年の老舗としてKAUKAU「ハッピーアワー40選」(2026年更新)が掲載、OpenTable「ワイキキのウォーターフロント・レストラン9選」に選出、Yelp口コミ1,400件超。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Chart%20House%20Waikiki%201765%20Ala%20Moana%20Blvd%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://charthousewaikiki.com/) / [KAUKAU(ハッピーアワー40選)](https://www.kaukauhawaii.com/editornews/164345/) / [OpenTable(ウォーターフロント9選)](https://www.opentable.com/features/best-waterfront-restaurants-waikiki-hi) / [Yelp](https://www.yelp.com/biz/chart-house-waikiki-honolulu)
+- **参照元**: 外観写真: 公式サイト / 写真: Google Maps投稿写真 / 参照元: [公式サイト](https://charthousewaikiki.com/) / [KAUKAU(ハッピーアワー40選)](https://www.kaukauhawaii.com/editornews/164345/) / [OpenTable(ウォーターフロント9選)](https://www.opentable.com/features/best-waterfront-restaurants-waikiki-hi) / [Yelp](https://www.yelp.com/biz/chart-house-waikiki-honolulu)
 
 ### 25. Herringbone Waikiki（ヘリンボーン・ワイキキ）
 
@@ -205,37 +236,3 @@
 - **選定理由**: Honolulu Magazine が開業時から「リッツ・カールトンにすし匠」と特集、World's 50 Best Discovery に掲載、在住ブロガー(Jeffsetter 等)が「世界で最も独創的な寿司」と評価。Yelp口コミ280件超で高評価。
 - **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Sushi%20Sho%20383%20Kalaimoku%20St%2C%20Honolulu%2C%20HI%2096815)
 - **参照元**: [公式(リッツ・カールトン ダイニング)](https://www.ritzcarlton.com/en/hotels/hawaii/waikiki/dining/sushi-sho) / [Honolulu Magazine](https://www.honolulumagazine.com/now-at-the-ritz-carlton-sushi-sho/) / [World's 50 Best Discovery](https://www.theworlds50best.com/discovery/Establishments/US/Honolulu/Sushi-Sho.html) / [Jeffsetter Travel](https://www.jeffsetter.com/sushi-sho-waikiki-the-worlds-most-unique-sushi/)
-
-### 28. Maguro Brothers Hawaii (Waikiki)（マグロ・ブラザーズ・ワイキキ）
-
-@@IMG:north_america/usa/img/waikiki/maguro_brothers_waikiki.jpg@@
-
-`ブログ推薦` `口コミ突出` `地元密着`
-
-2014年にチャイナタウンの魚市場で創業した土屋兄弟の店の2号店。市場仕込みの目利きで仕入れた魚を使い、中トロやキングサーモンの刺身を酢飯に載せたどんぶり(ちらし)や、しょうゆ・ネギ・スパイシーマヨ味のアヒ(マグロ)ポケ(生魚を角切りにして和えたハワイ料理)を$15前後で出す。ハマチやサーモンのカマ焼きの丼も人気。持ち帰り専門で夜のみの営業なので、買ってインターナショナル・マーケットプレイスのベンチで食べるか、部屋に持ち帰るのが在住者流。
-
-- **一皿**: 中トロ&ポケ・コンボ丼(中トロ刺身と好みのポケを半分ずつ酢飯に載せた丼)
-- **営業時間**: 月・土 17:00〜20:00 ／ 火・水・木・金 11:30〜14:00, 17:00〜20:00
-- **定休日**: 日曜
-- **住所**: 2250 Kalakaua Avenue by, Royal Hawaiian Ave, Honolulu, HI 96815
-- **予約**: 不可 — ☎ (808) 230-3470 ／ [公式サイト](https://magurobrothershawaii.com/)
-- **選定理由**: Onolicious Hawaiʻi が「ワイキキのベストレストラン2026」で刺身・ポケ丼の店として推薦し、単独記事でも詳しく紹介。在住者ブログ複数がチャイナタウン本店とともに常連推し。持ち帰り専門で座席は無い。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=Maguro%20Brothers%20Hawaii%20%28Waikiki%29%202250%20Kalakaua%20Avenue%20by%2C%20Royal%20Hawaiian%20Ave%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.magurobrothershawaii.com/) / [Onolicious Hawaiʻi(店舗記事)](https://onolicioushawaii.com/maguro-brothers/) / [Onolicious Hawaiʻi(ワイキキ・ベスト)](https://onolicioushawaii.com/best-restaurants-waikiki/)
-
-### 29. ZIGU（ジグ）
-
-@@IMG:north_america/usa/img/waikiki/zigu.jpg@@
-
-`ブログ推薦` `口コミ突出`
-
-2018年開業。ハワイ産の魚・野菜・肉だけを使って日本の居酒屋料理に仕立てる方針で、Honolulu Magazine の Hale ʻAina Awards では2023〜2025年に和食総合の金賞、2026年に和食総合・居酒屋・深夜営業の3部門で銀賞を獲得した常連店。看板は自家製ラー油と挽き肉、卵黄を載せた冷やし担々そば、ハワイ産アヒ(マグロ)のカツ、モチコチキン(米粉の衣で揚げたハワイ風唐揚げ)、A5和牛の卓上焼肉など。中庭テラス席があり、16〜18時のハッピーアワーは在住者にも人気。
-
-- **一皿**: 冷やし担々そば(自家製ラー油とハワイ産スパイスの挽き肉、卵黄を載せた冷たいそば)
-- **営業時間**: 月・火・水・木・金・土・日 16:00〜23:00
-- **定休日**: なし(要最終確認)
-- **住所**: 413 Seaside Ave #1f, Honolulu, HI 96815
-- **予約**: 推奨 — ☎ (808) 212-9252 ／ [公式サイト](http://www.zigu.us/) ／ [予約サイト](https://www.opentable.com/r/zigu-honolulu)
-- **選定理由**: Honolulu Magazine「Hale ʻAina Awards」2026 で和食総合・居酒屋・深夜営業の3部門銀賞、2025年は和食総合の金賞。OpenTable Diners' Choice 受賞。Yelp口コミ880件超で高評価。
-- **地図**: [Googleマップで開く](https://www.google.com/maps/search/?api=1&query=ZIGU%20413%20Seaside%20Ave%20%231f%2C%20Honolulu%2C%20HI%2096815)
-- **参照元**: [公式サイト](https://www.zigu.us/) / [Honolulu Magazine(Hale ʻAina 2026)](https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/) / [Yelp](https://www.yelp.com/biz/zigu-honolulu-2)
